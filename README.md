@@ -8,8 +8,12 @@ só conteúdo (`game.py` + `script.scu`) e o teste dele (`play.py`). Todo jogo s
 | Jogo | O que é |
 |---|---|
 | `games/estacao-kraken` | *Estação Kraken — Contagem Regressiva em Titã* ([roteiro](games/estacao-kraken/ROTEIRO.md), [solução](games/estacao-kraken/solucao/index.html)): salas bitmap pintadas em cor real; 3 atos e 2 finais (15 salas, 3 personagens jogáveis) |
+| `games/festa-do-arthur` | *A Festa do Arthur — Convites por Itu* ([roteiro](games/festa-do-arthur/ROTEIRO.md), [solução](games/festa-do-arthur/solucao/index.html)): Itu de verdade em salas pintadas pelo Codex; 2 jogáveis (Arthur e o buldogue Loper), 9 amigos para convidar |
 | [`games/serra-fria`](games/serra-fria/README.md) | *Serra Fria — Rádio Fantasma*: 8 salas, 2 personagens jogáveis, NPCs, som, senha |
 | `games/demo` | a demo do POC (HALL → GARDEN, capacho/chave/porta), portada para o engine v2 |
+
+**Jogue no navegador:** https://xandroalmeida.github.io/msx1-scumm/ (site gerado por `make site` e
+publicado pelo GitHub Actions a cada push na `main`).
 
 ## Build
 
@@ -23,6 +27,7 @@ make [GAME=serra-fria]     # build/<jogo>/<jogo>.rom
 make test [GAME=...]       # joga o jogo inteiro num MSX emulado headless
 make all-games | test-all  # todos os jogos de games/
 make run [GAME=...]        # WebMSX em http://127.0.0.1:8765/index.html?game=<jogo> (links p/ os outros)
+make site | site-run       # site do GitHub Pages em build/site | servido em http://127.0.0.1:8766/
 make clean                 # apaga build/ e as ROMs copiadas para web/
 make distclean             # apaga também tudo que o setup baixou (sobra só o código-fonte)
 ```

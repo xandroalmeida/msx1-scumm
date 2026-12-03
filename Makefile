@@ -5,6 +5,8 @@
 #   make test [GAME=...]       joga o jogo inteiro num MSX emulado headless
 #   make run  [GAME=...]       WebMSX em http://127.0.0.1:8765/index.html?game=<jogo>
 #   make all-games / test-all  todos os jogos de games/
+#   make site                  site do GitHub Pages em build/site (jogos com site.json)
+#   make site-run              serve o site em http://127.0.0.1:8766/
 #
 # Tudo que o projeto precisa fica DENTRO desta pasta:
 #   .tools/sdcc-4.6.0  compilador Z80 (bottle do Homebrew extraido, sem `brew install`)
@@ -47,7 +49,7 @@ $(SDCC):
 
 $(PY):
 	python3 -m venv $(VENV)
-	$(VENV)/bin/pip -q install z80 pillow numpy
+	$(VENV)/bin/pip -q install z80 pillow numpy fonttools
 
 $(WMSX):
 	curl -sSfL -o $@ $(WMSX_URL)
@@ -86,6 +88,16 @@ run: all-games | $(WMSX)
 	@echo "WebMSX em http://127.0.0.1:$(PORT)/index.html?game=$(GAME)  (Ctrl+C para parar)"
 	cd web && python3 -m http.server $(PORT) --bind 127.0.0.1
 
+# ------------------------------------------------------------------ site (GitHub Pages)
+# testa todos os jogos (gera os screenshots usados nas paginas) e monta build/site
+site: test-all | $(WMSX)
+	@$(PY) -c "import fontTools" 2>/dev/null || $(VENV)/bin/pip -q install fonttools
+	$(PY) tools/mksite.py build/site
+
+site-run: site
+	@echo "site em http://127.0.0.1:8766/  (Ctrl+C para parar)"
+	cd build/site && python3 -m http.server 8766 --bind 127.0.0.1
+
 # ------------------------------------------------------------------ limpeza
 clean:
 	rm -rf build web/*.rom
@@ -93,4 +105,4 @@ clean:
 distclean: clean
 	rm -rf $(TOOLS) $(VENV) $(WMSX)
 
-.PHONY: all setup test all-games test-all run clean distclean
+.PHONY: all setup test all-games test-all run site site-run clean distclean

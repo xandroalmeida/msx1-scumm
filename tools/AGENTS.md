@@ -9,6 +9,8 @@
 | `screen2.mjs` | **cópia** de `../msx1-image/web/screen2.mjs` (conversor de imagens reais para Screen 2) |
 | `codex_art.py` | arte gerada pelo Codex e versionada em `games/<jogo>/art/` (skill `imagens-codex`); `apply()` é chamado pelo `sfc.py` |
 | `sc2enc.mjs` | ponte Node: `node sc2enc.mjs MÉTODO in.rgba out.vram [...]` |
+| `mksite.py` | site do GitHub Pages (`make site` → `build/site/`): lê `games/*/site.json`, ROMs, screenshots do teste e `web/wmsx.js`; gera as fontes TTF a partir do `FONT` dos jogos (fontTools) |
+| `site/` | CSS e JS estáticos do site (`msx.css`, `jogar.css`, `jogar.js` = player em tela cheia com efeito de TV) |
 
 `sfc.py` roda com o Python do `.venv` (Pillow, numpy) — `make` já faz isso.
 

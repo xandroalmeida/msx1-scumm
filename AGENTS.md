@@ -12,6 +12,8 @@ AY-3-8910, 64 KB) e os jogos feitos com ele. Saída: MegaROM **ASCII16** (128, 2
 | `test/` | MSX headless (Z80 + VDP + PSG + mapper) e helpers dos playthroughs | [test/AGENTS.md](test/AGENTS.md) |
 | `games/<jogo>/` | conteúdo de cada jogo: `game.py`, `script.scu`, `play.py` | [games/AGENTS.md](games/AGENTS.md) |
 | `web/` | página do WebMSX (`index.html`, jogo por `?game=`); ROMs copiadas pelo `make run` | — |
+| `tools/mksite.py` + `tools/site/` | **site do GitHub Pages** (capa com os jogos, página por jogo, jogar em tela cheia com efeito de TV, solução) | [games/AGENTS.md](games/AGENTS.md#site-github-pages) |
+| `.github/workflows/pages.yml` | publica o site a cada push na `main` (runner macOS: `make setup && make site`) | — |
 | `build/` | saídas (gerado; nunca editar) | — |
 
 Um engine só e um compilador só; cada jogo é só conteúdo. **Não copie o engine para dentro de um jogo.**
@@ -39,6 +41,7 @@ make [GAME=serra-fria]      # build/<jogo>/<jogo>.rom
 make test [GAME=...]        # playthrough completo no MSX emulado headless (games/<jogo>/play.py)
 make test-all               # todos os jogos — rode antes de dar algo por pronto
 make run                    # WebMSX em http://127.0.0.1:8765/index.html?game=<jogo>
+make site | site-run        # site do GitHub Pages em build/site (testa tudo antes) | serve em :8766
 make clean | distclean      # apaga build/ | apaga também tudo que o setup baixou
 ```
 
@@ -65,6 +68,11 @@ make clean | distclean      # apaga build/ | apaga também tudo que o setup baix
   Senhas de jogos antigos devem continuar válidas (compatibilidade da senha de até 64 bits).
 - Textos dos jogos e documentação em **PT-BR**. Comentários de código em PT-BR **sem acento** (C/Python
   existentes seguem isso); strings exibidas no jogo usam acentos via a tabela `ACCENTS` do `sfc.py`.
+- **Site**: todo jogo (menos a demo/POC) tem `games/<jogo>/site.json` e aparece no site do GitHub Pages
+  (https://xandroalmeida.github.io/msx1-scumm/). Jogo novo, sala nova, tela nova no `play.py`, roteiro
+  ou solução mudou? Atualize o `site.json` (telas, história, personagens, passos da solução) e rode
+  **`make site`**: ele falha se faltar ROM, tela ou `wmsx.js`. Detalhes em
+  [games/AGENTS.md](games/AGENTS.md#site-github-pages).
 - O usuário valida rodando no WebMSX antes de seguir para a próxima etapa: entregue o link
   `http://127.0.0.1:8765/index.html?game=<jogo>` (copie a ROM nova para `web/`).
 - Respostas ao usuário: diretas e curtas.

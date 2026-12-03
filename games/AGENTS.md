@@ -7,6 +7,8 @@ Cada subpasta é um jogo (o Makefile descobre por `games/*/script.scu`): só con
 | `game.py` | arte, salas, objetos, atores, costumes, fonte, verbos e papéis, som, música, SAVE, textos da UI |
 | `script.scu` | scripts (DSL documentada em [tools/AGENTS.md](../tools/AGENTS.md)) |
 | `play.py` | playthrough automático do início ao fim (`make test GAME=<jogo>`) |
+| `site.json` | página do jogo no site do GitHub Pages (obrigatório, menos na demo/POC) |
+| `solucao/index.html` | opcional: página de solução própria (com `gerar.py` para as imagens); sem ela, a solução sai dos `passos` do `site.json` |
 | `README.md` / `ROTEIRO.md` | opcional: solução, roteiro |
 
 Jogos: `demo` (POC, salas tile, inglês), `serra-fria` (salas tile, 2 jogáveis), `estacao-kraken`
@@ -31,6 +33,7 @@ Jogos: `demo` (POC, salas tile, inglês), `serra-fria` (salas tile, 2 jogáveis)
    reposicionados por script de entrada de sala (`room X enter`), não pela senha.
 7. Acrescente o jogo ao mapa `GAMES` de `web/index.html`, escreva o `play.py` cobrindo a solução
    inteira + senha, e rode `make test-all`.
+8. Crie o `site.json` e a solução (ver abaixo) e rode `make site`; confira em `make site-run`.
 
 ## Tela de abertura e menu (opcional)
 
@@ -47,3 +50,36 @@ Jogos: `demo` (POC, salas tile, inglês), `serra-fria` (salas tile, 2 jogáveis)
   `clash_*.png` se alguma linha de 8 px tiver mais de 2 cores — mantenha 0.
 - Salas bitmap: ver tools/AGENTS.md. Confira `build/<jogo>/preview_*.png` (o que o MSX mostra) contra
   `source_*.png` (a pintura) e os screenshots do teste.
+
+## Site (GitHub Pages)
+
+`make site` testa todos os jogos e roda `tools/mksite.py`, que monta `build/site/` (publicado pelo
+`.github/workflows/pages.yml` a cada push na `main`). Estética de revista em disquete da cena MSX do
+começo dos anos 90: paleta TMS9918, fonte 5x7 do engine convertida em TTF, barras de raster, scroller.
+Entra no site **todo jogo com `site.json`**; a demo/POC fica de fora (não crie `site.json` nela).
+
+Por jogo o site gera: `<jogo>/index.html` (detalhes), `<jogo>/jogar.html` (WebMSX em tela cheia com
+efeito de TV: varredura, vinheta, chiado, ligar do tubo; a barra do topo liga/desliga o efeito e a
+moldura), `<jogo>/solucao/`, `<jogo>/<jogo>.rom` (download), `<jogo>/fonte.ttf` (a fonte do jogo, no
+título) e `<jogo>/telas/*.png` (screenshots do `play.py`, reduzidos a 256×192).
+
+`site.json`:
+
+| Campo | O que é |
+|---|---|
+| `ordem` | posição na lista da capa (1 = primeiro) |
+| `titulo`, `subtitulo`, `genero` | cabeçalho |
+| `chamada` | uma frase de venda (capa e página do jogo) |
+| `historia` | parágrafos da premissa, sem spoiler |
+| `personagens` | `[[NOME, descrição], ...]` |
+| `destaques` | 2–3 marcas curtas (`"2 finais"`) |
+| `capa` | tela de capa; `telas`: a galeria. Nomes dos `shot('nome')` do `play.py`, **sem** o número |
+| `solucao` | opcional: `[{"tela": nome, "texto": html}, ...]`, usado só se não houver `solucao/index.html` |
+
+A ficha técnica (tamanho da ROM, salas, jogáveis, músicas, sons, bits da senha) sai sozinha do
+`game.py` e da ROM. A solução própria (`solucao/index.html`) é copiada sem o `gerar.py`, com uma barra
+de navegação do site injetada depois do `<body>`.
+
+**Mantenha o site em dia**: jogo novo → `site.json` + solução; mudou o roteiro, as salas, os nomes dos
+`shot()` ou a solução → atualize o `site.json` (e o `solucao/`) e rode `make site`. O `make site` para
+com erro se uma tela citada não existir.

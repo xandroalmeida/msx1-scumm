@@ -1,0 +1,21 @@
+{
+  "ordem": 2,
+  "titulo": "A Festa do Arthur",
+  "subtitulo": "Convites por Itu",
+  "genero": "Aventura para toda a família",
+  "chamada": "Amanhã é o aniversário do Arthur e os 9 convites ainda estão na gaveta. Em Itu, até o problema é grande.",
+  "historia": [
+    "Itu, a cidade dos exageros, num sábado de manhã. O Arthur, de 11 anos, acorda com uma missão: amanhã é o aniversário dele e os nove convites da festa ainda estão na gaveta. A mãe avisa: a festa só acontece se os amigos souberem dela.",
+    "Cada amigo se enfiou num canto da cidade, da Praça da Matriz ao estádio do Ituano, passando pelos museus, pelo Mercado, pelo Varvito e pela estação do trem. E cada um só aceita o convite depois que o Arthur resolve o problema dele.",
+    "O Loper, o buldogue francês do Arthur, vai junto na cestinha da bicicleta. Ele passa por baixo das grades, fareja tudo e acha que tudo é comida ou brincadeira. Não há vilão, não há pressa e não há beco sem saída."
+  ],
+  "personagens": [
+    ["ARTHUR", "11 anos, de bicicleta, otimista e um pouco atrasado."],
+    ["LOPER", "buldogue francês teimoso e guloso. Fareja, busca coisas com a boca e passa por baixo de tudo."],
+    ["OS 9 AMIGOS", "Anne, Helena, Gustavo, Lorena, Rodrigues, Daniel, Raul, Sbrissa e Bernardes: cada um com a sua mania."],
+    ["A MÃE", "carinhosa, mas um pouquinho brava. Quando cruza os braços, é melhor obedecer."]
+  ],
+  "destaques": ["9 convites", "Itu de verdade", "para toda a família"],
+  "capa": "titulo",
+  "telas": ["quarto", "garagem", "mapa", "praca", "republicano", "energia_acesa", "mercado", "varvito", "estacao", "sbrissa", "estadio", "festa"]
+}

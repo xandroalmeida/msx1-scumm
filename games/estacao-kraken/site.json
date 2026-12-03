@@ -1,0 +1,21 @@
+{
+  "ordem": 1,
+  "titulo": "Estação Kraken",
+  "subtitulo": "Contagem Regressiva em Titã",
+  "genero": "Ficção científica",
+  "chamada": "Titã, 2134. Uma nave de cristal, um reator em sobrecarga e três sobreviventes para salvar a RAIZ.",
+  "historia": [
+    "2134. A Terra está perdendo a atmosfera respirável e a esperança está em Titã, a lua de Saturno. Na margem do Kraken Mare, a Estação Kraken cultiva a RAIZ: um micro-organismo que transforma carbono em oxigênio.",
+    "Há três dias, os Silenciosos desceram numa nave de cristal. Para eles, a RAIZ é deles. Sabotaram o reator, programaram o apagamento dos dados e deixaram o ESPINHO no núcleo e uma SENTINELA que caça tudo o que é quente.",
+    "A tripulação fugiu. Ficaram três: a Dra. Iara, selada no laboratório; o FAÍSCA, um robô de manutenção desligado no corredor; e o Comandante Bento, preso no módulo de comando. Salve as culturas e os dados antes que a estação vire cratera."
+  ],
+  "personagens": [
+    ["IARA", "xenobióloga, chefe do Projeto RAIZ. Cabeça fria, biometria e laboratório."],
+    ["FAÍSCA", "robô de manutenção literal e otimista. Sai no vácuo, passa por dutos e a Sentinela não o vê."],
+    ["BENTO", "comandante resmungão, ferido na perna. Tem o código, a força e pilota a cápsula de fuga."],
+    ["SILENCIOSOS", "nunca falam. Deixam só uma frase de quatro notas."]
+  ],
+  "destaques": ["3 atos", "2 finais", "salas pintadas em cor real"],
+  "capa": "titulo",
+  "telas": ["abertura", "corredor", "hidro", "oficina", "torre", "lacre_quebrado", "comando", "dados_sentinela", "reator", "espinho", "doca", "epilogo"]
+}

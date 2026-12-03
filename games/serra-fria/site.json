@@ -1,0 +1,31 @@
+{
+  "ordem": 3,
+  "titulo": "Serra Fria",
+  "subtitulo": "Rádio Fantasma",
+  "genero": "Mistério",
+  "chamada": "Minas Gerais, 1987. Toda noite, uma voz chiada invade as rádios da cidade. O sinal vem do observatório.",
+  "historia": [
+    "Serra Fria, Minas Gerais, 1987. Meia-noite. Toda noite, uma voz chiada invade as rádios da cidade, e a Bia descobriu de onde vem o sinal: a velha Estação Serra Fria, no alto do morro.",
+    "Com o Téo e uma lanterna, ela atravessa o portão acorrentado, o pátio patrulhado pela Dona Gansa, o porão sem luz e o corredor onde o Seu Arlindo, o zelador, ronda dormindo. Lá em cima, na cúpula, alguém está esperando há muito tempo."
+  ],
+  "personagens": [
+    ["BIA", "decidida, de alicate na mão. O portão não vai segurá-la."],
+    ["TÉO", "medroso, mas com a lanterna. E cabe no duto."],
+    ["DONA GANSA", "guarda o pátio e expulsa quem chega perto. A não ser que haja milho."],
+    ["SEU ARLINDO", "o zelador sonâmbulo. Patrulha o corredor ouvindo a novela."]
+  ],
+  "destaques": ["demo 2", "2 caminhos até a cúpula"],
+  "capa": "portao",
+  "telas": ["intro", "corrente_cortada", "paiol", "gansa_ataca", "saguao", "gaveta", "porao_lanterna", "gerador_ligado", "arlindo", "corredor", "cupula_teo", "fim"],
+  "solucao": [
+    {"tela": "corrente_cortada", "texto": "<b>Bia</b>: USAR ALICATE COM PORTÃO, ANDAR PORTÃO."},
+    {"tela": "paiol", "texto": "No pátio: ABRIR PAIOL, PEGAR SACO DE MILHO."},
+    {"tela": "gansa_comendo", "texto": "USAR MILHO COM DONA GANSA (sem milho, ela expulsa quem chega perto) e ANDAR PORTA."},
+    {"tela": "gaveta", "texto": "Cozinha: ABRIR GAVETA, PEGAR FUSÍVEL. Saguão: ANDAR ESCADA (o porão está escuro)."},
+    {"tela": "porao_lanterna", "texto": "<b>Téo</b>: vai até o porão e usa LIGAR LANTERNA."},
+    {"tela": "gerador_ligado", "texto": "<b>Bia</b>: USAR FUSÍVEL COM GERADOR, LIGAR GERADOR."},
+    {"tela": "arlindo_radio", "texto": "Corredor: o Seu Arlindo patrulha dormindo e expulsa quem encosta nele. Depois de vê-lo, LIGAR RÁDIO no saguão: ele vai atrás da novela e libera o corredor."},
+    {"tela": "cupula_teo", "texto": "Para chegar à cúpula, duas saídas: o <b>Téo</b> usa MOVER DUTO e ANDAR DUTO, ou a <b>Bia</b> usa USAR INTERFONE (precisa de energia)."},
+    {"tela": "fim", "texto": "Na cúpula, com energia: FALAR VALDEMAR."}
+  ]
+}

@@ -1,0 +1,74 @@
+/* Jogar em tela cheia: WebMSX dentro de uma "TV de tubo" (varredura, vinheta, brilho do vidro, chiado,
+   tremulacao e a animacao de ligar/desligar). Tudo por cima do canvas, sem pegar clique. */
+@font-face { font-family: "msx"; src: url("../fonts/msx.ttf") format("truetype"); font-display: block; }
+html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+body { color: #fff; font: 16px/24px "msx", ui-monospace, Menlo, monospace; text-transform: uppercase;
+  -webkit-font-smoothing: none; }
+a { color: #42ebf5; text-decoration: none; }
+
+#tv { position: fixed; inset: 0; display: grid; place-items: center; background: #000; }
+#tubo {                                   /* a tela de vidro, 4:3, o maior possivel */
+  position: relative; width: min(100vw, 133.333vh); aspect-ratio: 4 / 3; overflow: hidden;
+  border-radius: 3% / 4%; background: #000;
+}
+body.moldura #tubo { box-shadow: 0 0 0 18px #1c1c1c, 0 0 0 22px #333, 0 0 60px 30px #000; }
+
+/* o WebMSX vai aqui dentro; o mksite/jogar.js escala para preencher o tubo */
+#wmsx { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; }
+#wmsx canvas { image-rendering: auto; }
+body.crt #wmsx { filter: saturate(1.25) contrast(1.12) brightness(1.08) blur(.45px); }
+
+.crt-camada { position: absolute; inset: 0; pointer-events: none; display: none; }
+body.crt .crt-camada { display: block; }
+#varredura {
+  background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,0) calc(var(--linha) * .45),
+    rgba(0,0,0,.42) calc(var(--linha) * .55), rgba(0,0,0,.42) var(--linha));
+  --linha: 4px;
+}
+#mascara {                                 /* mascara de abertura RGB, bem fina */
+  background: repeating-linear-gradient(to right, rgba(255,0,0,.06) 0 1px, rgba(0,255,0,.06) 1px 2px, rgba(0,0,255,.06) 2px 3px);
+  mix-blend-mode: screen;
+}
+#chiado { opacity: .07; mix-blend-mode: screen; width: 100%; height: 100%; image-rendering: pixelated; }
+#vinheta {
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 62%, rgba(0,0,0,.55) 88%, rgba(0,0,0,.95) 100%),
+    linear-gradient(160deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 28%);
+  box-shadow: inset 0 0 60px 20px rgba(0,0,0,.8);
+  border-radius: 3% / 4%;
+}
+#rolo {                                     /* faixa de interferencia que desce devagar */
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.035) 50%, rgba(255,255,255,0));
+  height: 18%; inset: auto 0; top: -20%; animation: rolo 7s linear infinite;
+}
+@keyframes rolo { to { top: 110%; } }
+body.crt #tubo { animation: treme .12s steps(2) infinite; }
+@keyframes treme { 50% { filter: brightness(1.03); } }
+
+/* ligar: a linha branca que abre no meio da tela */
+#ligar { position: absolute; inset: 0; pointer-events: none; background: #000; display: none; }
+#ligar.on { display: block; animation: apaga-preto .9s ease-out forwards; }
+#ligar.on::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #fff;
+  box-shadow: 0 0 20px 6px #cdf; animation: abre .9s ease-out forwards; }
+@keyframes abre { 0% { transform: scale(0, 1); } 35% { transform: scale(1, 1); opacity: 1; }
+  100% { transform: scale(1, 300); opacity: 0; } }
+@keyframes apaga-preto { 0%, 35% { background: #000; } 100% { background: rgba(0,0,0,0); } }
+
+/* tela inicial: "insira o cartucho" */
+#inicio { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; z-index: 10;
+  background: #5455ed; cursor: pointer; }
+#inicio .t { font-size: 32px; line-height: 40px; color: #e6ce80; text-shadow: 4px 4px 0 #000; }
+#inicio .pisca { animation: pisca 1s steps(1) infinite; }
+@keyframes pisca { 50% { opacity: 0; } }
+#inicio img { width: min(70vw, 512px); margin: 24px auto; border: 4px solid #fff; image-rendering: pixelated; display: block; }
+#inicio small { display: block; color: #fff; margin-top: 16px; }
+
+/* barra de opcoes: aparece quando o mouse mexe */
+#barra { position: fixed; left: 0; right: 0; top: 0; z-index: 5; display: flex; gap: 16px; justify-content: center;
+  padding: 8px; background: rgba(0,0,0,.75); transform: translateY(-100%); transition: transform .2s; }
+#barra.on { transform: none; }
+#barra button, #barra a { font: inherit; text-transform: inherit; color: #000; background: #ccc; border: 0;
+  padding: 4px 12px; cursor: pointer; box-shadow: inset -3px -3px 0 #777, inset 3px 3px 0 #fff; }
+#barra button:hover, #barra a:hover { background: #e6ce80; }
+#ajuda { position: fixed; bottom: 8px; left: 0; right: 0; text-align: center; z-index: 5; color: #888; font-size: 16px;
+  transition: opacity .5s; pointer-events: none; }
