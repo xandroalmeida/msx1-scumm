@@ -8,6 +8,16 @@ variacao so o retangulo do objeto. A pintura por codigo do game.py vira a refere
 Gerar (da raiz, precisa do `codex` logado):
   .venv/bin/python tools/codex_art.py JOGO [NOMES...] [--force] [-j 3] [--nota "..."] [--refs]
     NOMES = lab_base, lab_alt... (padrao: as que faltam; variacao so depois da base)
+SNAP no manifesto (True ou distancia RGB maxima, ex. 60): a arte e pedida nas cores da paleta do MSX1 e,
+no build, cada pixel perto de uma cor da paleta e encaixado nela antes da conversao (bitmap.snap).
+METHOD = 'paleta': conversor sem dithering (bitmap.encode_flat), para arte ja encaixada na paleta.
+ROOMS[sala]['faces'] = [(x, y, w, h), ...] em pixels da sala: no snap, so pele e preto ali (rostos limpos).
+ROOMS[sala]['fills'] = [(x, y, w, h, cor TMS[, {obj: estado}]), ...]: retoques lisos, carimbados na VRAM
+  depois da conversao (bitmap.stamp).
+ROOMS[sala]['sprites'] = [(x, y, linhas[, {obj: estado}]), ...]: pixel art a mao (pessoas), carimbada na VRAM
+  depois da conversao, sem pontilhado (letras de bitmap.PIXCOR, '.' = fundo).
+Fotos reais (opcional): ROOMS[sala]['photos'] = ['fotos/x.jpg', ...] (relativo a art/) entram como
+imagens extras so na geracao da BASE, para a sala lembrar o lugar real.
 Saidas: games/JOGO/art/<nome>.jpg (1024x512, versionado), art/ref/ (referencias, fora do Git),
 build/JOGO/codex/raw/<nome>.png (original) e build/JOGO/codex/cmp_<nome>.png (referencia | gerada | MSX1).
 
@@ -41,7 +51,7 @@ def manifest(gamedir):
 def apply(game, gamedir):
     """Troca a pintura por codigo pelas imagens de art/ nas salas que ja tem base gerada."""
     man = manifest(gamedir)
-    if not man or os.environ.get('ARTE_CODIGO'):
+    if not man or os.environ.get('ARTE_CODIGO') or getattr(game, 'ARTE', '') == 'codigo':
         return
 
     def overlap(a, b):
@@ -59,6 +69,12 @@ def apply(game, gamedir):
                 s = dict(m['base']); s.update(st)
                 pics.append((f, s))
         room['image'] = base
+        room['snap'] = getattr(man, 'SNAP', False)       # arte chapada na paleta: encaixa antes de converter
+        room['faces'] = m.get('faces', ())               # caixas de rosto: so pele e preto
+        room['fills'] = m.get('fills', ())               # retoques lisos por cima
+        room['sprites'] = m.get('sprites', ())           # pixel art feita a mao por cima
+        if getattr(man, 'METHOD', None):
+            room['method'] = man.METHOD
         room.pop('paint', None); room.pop('post', None)
         objs = [o for o in game.OBJECTS if o.get('room') == room['name']]
         for o in objs:
@@ -114,6 +130,11 @@ def prompt(man, job, nota):
         p = (f'{man.STYLE}\n\nScene: {m["desc"]}\n\nThe attached image is a rough COMPOSITION REFERENCE '
              'painted by code: keep exactly the same framing, horizon, object positions and sizes (it maps to '
              'clickable areas of the game), but repaint everything as a rich, believable painting.')
+        if m.get('photos'):
+            p += ('\n\nThe other attached images are REAL PHOTOS of this place: make the architecture, colors, '
+                  'materials and landmarks clearly recognizable as this real place (painted, not photographic; '
+                  'ignore cars, wires, people, signs and logos in the photos), but keep the framing and object '
+                  'positions of the composition reference.')
     else:
         p = (f'{man.STYLE}\n\nImage 1 is the APPROVED painting of this room. Produce the same painting '
              '(identical framing, perspective, colors and lighting; everything outside the changed object '
@@ -131,6 +152,8 @@ def run_codex(ctx, job, nota):
     raw = os.path.join(raw_dir, job['name'] + '.png')
     refp = os.path.join(art, 'ref', job['name'] + '.png')
     imgs = [refp] if job['change'] is None else [os.path.join(art, f'{job["room"].lower()}_base.jpg'), refp]
+    if job['change'] is None:
+        imgs += [os.path.join(art, f) for f in ctx['man'].ROOMS[job['room']].get('photos', ())]
     task = (f'Use your image generation tool to create ONE image from the description below and the attached '
             f'image(s), then copy the generated PNG to exactly {raw} (overwrite). Do not create or modify '
             'any other file. Reply only with the path and pixel size.\n\n' + prompt(ctx['man'], job, nota))
@@ -153,8 +176,14 @@ def compare(ctx, name):
     from sfc import PALETTE
     ref = Image.open(os.path.join(ctx['art'], 'ref', name + '.png')).convert('RGB')
     gen = Image.open(os.path.join(ctx['art'], name + '.jpg')).convert('RGB')
-    pat, col = bitmap.cells(bitmap.encode_many([gen.resize((256, 128), Image.LANCZOS)], 'spatial',
-                                               os.path.join(ROOT, 'build', 'arte-cache'))[0])
+    snp, room = getattr(ctx['man'], 'SNAP', False), ctx['man'].ROOMS[name.split('_')[0].upper()]
+    small = bitmap.snap(gen, snp, room.get('faces', ())) if snp else gen.resize((256, 128), Image.LANCZOS)
+    vram = bitmap.encode_many([small], getattr(ctx['man'], 'METHOD', 'spatial'), os.path.join(ROOT, 'build', 'arte-cache'))[0]
+    st = dict(room['base'])
+    for v in room['variants']:
+        if name.endswith('_' + v[0]):
+            st.update(v[2])
+    pat, col = bitmap.cells(bitmap.stamp(vram, room.get('fills', ()), room.get('sprites', ()), st))
     msx = bitmap.decode(pat, col, PALETTE)
     w, h = 512, 256
     sheet = Image.new('RGB', (w, h * 3))

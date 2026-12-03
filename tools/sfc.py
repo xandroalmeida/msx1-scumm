@@ -539,10 +539,17 @@ class ScriptCompiler:
 
 
 def compile_music(name, spec):
-    """spec = dict(unit=frames por unidade, a='e4:4 r:2 ...', b='...', loop=True) -> 2 fluxos (nota, frames)."""
+    """spec = dict(unit=frames por unidade, a='e4:4 r:2 ...', b='...', loop=True[, vol=(a, b)])
+    -> 2 fluxos (nota, frames). vol opcional: volume de ataque por voz (0xFD,vol no inicio do fluxo)."""
     out = []
-    for ch in ('a', 'b'):
+    vol = spec.get('vol')
+    for i, ch in enumerate(('a', 'b')):
         data = bytearray()
+        if vol is not None:
+            v = vol[i] if isinstance(vol, (tuple, list)) else vol
+            if not 1 <= v <= 15:
+                raise BuildError(f'musica {name}: volume invalido {v}')
+            data += bytes([0xFD, v])
         for tok in spec[ch].split():
             note, dur = tok.split(':')
             frames = int(dur) * spec['unit']
@@ -627,9 +634,10 @@ def bitmap_room(gamedir, outdir, ri, room, robjs, init, L, report, layout, obj_i
                 o['paint'](cv, states[o['name']])
         if room.get('post'):
             room['post'](cv)                # luz/vinheta finais, por cima de tudo
-        return cv.image()
+        return bitmap.snap(cv.image(), room['snap'], room.get('faces', ())) if room.get('snap') else cv.image()
 
     jobs = [render(init)]
+    jstates = [init]
     keys = []
     for o in robjs:
         x, y, ow, oh = o['rect']
@@ -639,8 +647,11 @@ def bitmap_room(gamedir, outdir, ri, room, robjs, init, L, report, layout, obj_i
             st = dict(init); st.update(o.get('context', {})); st[o['name']] = s
             ctx = [n for n in o.get('context', {})] + [o['name']]
             jobs.append(render(st, ctx))
+            jstates.append(st)
             keys.append((o, s))
     vrams = bitmap.encode_many(jobs, room.get('method', 'spatial'), os.path.join(outdir, 'sc2cache'))
+    # pessoas e retoques feitos a mao: carimbados na VRAM ja convertida (sem pontilhado em cima deles)
+    vrams = [bitmap.stamp(v, room.get('fills', ()), room.get('sprites', ()), st) for v, st in zip(vrams, jstates)]
     pat, col = bitmap.cells(vrams[0])
     B = Blob(L)
     B.label(f'roompat:{ri}'); B.raw(pat)

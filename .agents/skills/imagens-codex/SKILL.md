@@ -58,6 +58,53 @@ enquadramento e a posição de cada objeto, que são as áreas clicáveis. O Cod
   item); estados "quebrado/desligado/aberto" exagerados para contrastar com a variação.
 - **Variação**: fora do objeto, igual à base; dentro do `rect`, o objeto inteiro.
 
+## Pessoas e objetos pequenos: pixel art carimbada (recomendado)
+
+Na Festa do Arthur o snap/paleta ficou com artefatos demais; a versão final usa a técnica da Kraken
+(pintura cinematográfica, conversor `spatial`, sem `SNAP`/`METHOD`) e **nenhuma pessoa na pintura**:
+
+- `STYLE` pede `NO people`; a `desc` marca *"EMPTY SPOT for a character"* com fundo liso atrás.
+- As pessoas (e objetos que o Codex não acerta, como uma vara fina ou uma bola) são pixel art em
+  `ROOMS[sala]['sprites'] = [(x, y, linhas[, {obj: estado}])]`, carimbada **na VRAM depois da conversão**
+  (`bitmap.stamp`): o pontilhado nunca passa por cima de um rosto. A condição liga o sprite a um estado.
+- Desenhe com a **cabeça ocupando exatamente uma faixa de 8 px** (x múltiplo de 8) e as faixas
+  parcialmente transparentes com **uma cor só** (braço, cabelo, perna): assim o fundo vizinho vira uma
+  cor lisa em vez de halo. O gerador `crianca()` do manifesto da Festa é o modelo (24×33).
+- Pisos e paredes atrás das pessoas: peça na `--nota` *"ONE flat solid color, no texture"* com o hex.
+- Variação cuja única mudança é um sprite carimbado = cópia da base (`cp sala_base.jpg sala_var.jpg`).
+
+## Menos granulação: pixel art na paleta + `SNAP` (abandonado na Festa: artefatos)
+
+Pintura realista com degradês vira granulação (dithering) na conversão; arte 100% chapada perde o
+charme. O meio-termo usado na Festa do Arthur (`games/festa-do-arthur/art/manifest.py`):
+
+- `STYLE` pede **pixel art detalhada de aventura, como se pintada em 256×128**, usando **só as 15 cores
+  do TMS9918** (hex no prompt), volumes em **2–3 faixas duras** de tons da mesma família (amarelo-claro/
+  escuro/vermelho-escuro, azul-claro/escuro, verdes, branco/cinza), sem degradê, contornos escuros, e
+  lembra que cada faixa de 8 px só tem 2 cores.
+- `SNAP = True` no manifesto (ou um número: só encaixa pixels até essa distância RGB): no build,
+  `bitmap.snap` reduz para 256×128 e troca cada pixel pela cor mais próxima da paleta antes do conversor
+  (`spatial`). Na prática, o encaixe total ficou mais limpo que o suave.
+- Avalie **a conversão**, não a fonte: compare candidatos convertidos lado a lado (fonte → snap →
+  `encode_many` → `decode`) e guarde o melhor; refaça só o que falhar, com a causa na `--nota`.
+- `METHOD = 'paleta'` no manifesto: conversor próprio (`bitmap.encode_flat`) que, em cada faixa de 8 px,
+  escolhe as 2 cores da paleta de menor erro, sem pontilhado. Para arte já na paleta, sai mais limpo que
+  o `spatial` (contornos e fachadas sem confete).
+- **Rostos exigem cuidado especial**: no `STYLE`, rosto = área lisa de pele (#FF7978) com olhos, sobrancelhas
+  e boca pretos, sem bochecha/sombra, cabeça um pouco grande e fundo liso atrás da cabeça (nada de azulejo
+  ou janela). Na sala, `faces=[(x, y, w, h)]` (pixels da sala): na caixa, tons de pele/vermelho viram pele
+  lisa e o escuro vira preto, sem mexer em cabelo e fundo; com cores TMS explícitas
+  (`(x, y, w, h, (9, 1, 15))`) só essas cores ficam. Ache a caixa pelos pixels de pele em volta da cabeça
+  (cabelo vermelho: caixa mais estreita). O conversor `paleta` dá peso 3 ao preto, para olho de 1 px não
+  sumir numa faixa de 3 cores. Confira sempre os rostos ampliados na conversão (fonte | MSX).
+- Retoques: `fills=[(x, y, w, h, cor TMS)]` na sala pinta retângulos lisos depois do snap (ex.: batente
+  fino que vira confete). Use pouco, só onde a geração insiste no defeito.
+- Cinza neutro só vira preto/cinza/branco no `snap` (o cinza médio caía no magenta).
+- Lições: fachada cheia de ornamento miúdo = conflito de cor (peça formas maiores, mas não chapadas
+  demais); grade/tela de amplificador e azulejos = pontos coloridos (peça superfícies lisas); objeto
+  escuro em fundo escuro some (ex.: cachorro preto no vão sob a cama → pôr no piso claro); a `--nota`
+  deve dar as cores exatas de parede/piso/céu.
+
 ## Dicas de prompt (aprendidas)
 
 - O `STYLE` já pede: pintura cinematográfica, vista frontal de palco, cores saturadas (azul, ciano,

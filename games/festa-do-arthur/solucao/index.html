@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Festa do Arthur — Solução</title>
+<style>
+  :root {
+    --bg: #0d1020; --panel: #161a30; --line: #2b3154;
+    --text: #eef0f8; --dim: #a3a9c6;
+    --sun: #ffd23f; --sun2: #e09a20; --sky: #42ebf5; --pipa: #e070d0; --ok: #5edc78;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  a { color: var(--sky); }
+  img { display: block; max-width: 100%; }
+
+  /* ---------------------------------------------------------------- capa */
+  header.hero {
+    position: relative; min-height: 78vh; display: flex; align-items: flex-end;
+    background: url(img/titulo.jpg) center 40% / cover no-repeat;
+  }
+  header.hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(13,16,32,0) 30%, rgba(13,16,32,.78) 70%, var(--bg) 100%);
+  }
+  .hero-inner { position: relative; z-index: 1; padding: 0 6vw 7vh; max-width: 1100px; }
+  .kicker { font: 600 13px var(--mono); letter-spacing: .35em; color: var(--sun); text-transform: uppercase; }
+  h1 {
+    margin: .2em 0 .1em; font: 800 clamp(40px, 8vw, 88px)/1 var(--mono); letter-spacing: .04em;
+    color: #fff; text-shadow: 0 0 30px rgba(255,210,63,.55);
+  }
+  .sub { font: 500 clamp(16px, 2.2vw, 22px) var(--mono); color: var(--sun); letter-spacing: .12em; }
+  .spoiler { margin-top: 18px; color: var(--dim); max-width: 580px; }
+
+  /* ---------------------------------------------------------------- navegacao */
+  nav.top {
+    position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    padding: 10px 6vw; background: rgba(13,16,32,.88); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); font: 600 13px var(--mono); letter-spacing: .08em;
+  }
+  nav.top a {
+    color: var(--text); text-decoration: none; padding: 6px 10px; border-radius: 4px; text-transform: uppercase;
+  }
+  nav.top a:hover { background: var(--panel); color: var(--sun); }
+  .toggle {
+    margin-left: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+  }
+  .toggle button {
+    font: inherit; letter-spacing: inherit; border: 0; padding: 6px 12px; cursor: pointer;
+    background: transparent; color: var(--dim);
+  }
+  .toggle button[aria-pressed="true"] { background: var(--sun); color: #1a1204; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 0 6vw 80px; }
+  section { padding-top: 64px; }
+  h2 {
+    font: 800 clamp(26px, 4vw, 40px)/1.1 var(--mono); letter-spacing: .05em; margin: 0 0 6px; text-transform: uppercase;
+  }
+  h2 .n { color: var(--sun); }
+  .lead { color: var(--dim); margin: 0 0 28px; max-width: 760px; }
+  h3 {
+    font: 700 18px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--sky);
+    margin: 40px 0 12px;
+  }
+
+  /* ---------------------------------------------------------------- imagens das salas */
+  .shot { position: relative; margin: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #000; }
+  .shot img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+  .shot img.msx { display: none; image-rendering: pixelated; }
+  body.msx .shot img.real { display: none; }
+  body.msx .shot img.msx { display: block; }
+  .shot figcaption {
+    position: absolute; left: 0; bottom: 0; padding: 4px 10px; font: 700 12px var(--mono); letter-spacing: .14em;
+    text-transform: uppercase; background: rgba(13,16,32,.78); color: var(--sun);
+  }
+
+  .step { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; margin: 26px 0; }
+  .step.flip .shot { order: 2; }
+  @media (max-width: 820px) { .step { grid-template-columns: 1fr; } .step.flip .shot { order: 0; } }
+  ol.walk { margin: 0; padding-left: 0; list-style: none; counter-reset: s; }
+  ol.walk li { counter-increment: s; position: relative; padding: 0 0 12px 40px; }
+  ol.walk li::before {
+    content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center; font: 700 13px var(--mono); background: var(--panel);
+    border: 1px solid var(--sun2); color: var(--sun);
+  }
+  .who {
+    display: inline-block; font: 700 11px var(--mono); letter-spacing: .1em; padding: 1px 7px; border-radius: 3px;
+    vertical-align: 2px; margin-right: 4px;
+  }
+  .who.arthur { background: #ff5554; color: #fff; }
+  .who.loper { background: #222; color: #ddd; border: 1px solid #666; }
+  .v { font: 700 .92em var(--mono); color: var(--sun); letter-spacing: .03em; }
+  .o { font: 700 .92em var(--mono); color: #fff; letter-spacing: .03em; }
+  q { font-family: var(--mono); font-size: .9em; color: var(--sky); quotes: "“" "”"; }
+  .conv {
+    display: inline-block; font: 700 12px var(--mono); letter-spacing: .06em; color: #1a1204; background: var(--ok);
+    padding: 1px 8px; border-radius: 10px; margin-left: 4px;
+  }
+  .note {
+    border-left: 3px solid var(--pipa); background: rgba(224,112,208,.07); padding: 10px 14px; margin: 16px 0;
+    color: var(--dim); border-radius: 0 4px 4px 0;
+  }
+  .note b { color: var(--text); }
+
+  /* ---------------------------------------------------------------- spoiler por ato */
+  details.act { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin-top: 18px; }
+  details.act > summary {
+    cursor: pointer; list-style: none; padding: 18px 22px; font: 700 15px var(--mono); letter-spacing: .08em;
+    text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;
+  }
+  details.act > summary::-webkit-details-marker { display: none; }
+  details.act > summary::after { content: "MOSTRAR ▾"; color: var(--sun); font-size: 12px; }
+  details.act[open] > summary::after { content: "ESCONDER ▴"; }
+  details.act > .body { padding: 0 22px 22px; }
+
+  /* ---------------------------------------------------------------- personagens */
+  .cast { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; gap: 16px; }
+  .card img { width: 56px; height: auto; image-rendering: pixelated; flex: none; align-self: flex-start; }
+  .card h4 { margin: 0 0 4px; font: 800 16px var(--mono); letter-spacing: .08em; }
+  .card p { margin: 0; color: var(--dim); font-size: 14px; }
+  .card .can { color: var(--ok); } .card .cant { color: #ff8080; }
+  .friends { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
+  .friend { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px; text-align: center; }
+  .friend img { height: 120px; width: auto; margin: 0 auto 8px; image-rendering: pixelated; }
+  .friend h4 { margin: 0; font: 800 14px var(--mono); letter-spacing: .08em; }
+  .friend p { margin: 2px 0 0; color: var(--dim); font-size: 13px; }
+
+  /* ---------------------------------------------------------------- controles, mapa, tabela */
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; }
+  .keys div { display: flex; gap: 12px; align-items: baseline; }
+  kbd {
+    font: 700 12px var(--mono); padding: 2px 7px; border-radius: 4px; background: #1d2240; border: 1px solid #3a4170;
+    border-bottom-width: 3px; color: var(--sun); white-space: nowrap;
+  }
+  .verbs { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 22px; font: 600 14px var(--mono); margin: 12px 0 0; }
+  .verbs b { color: #1a1204; background: var(--sun); padding: 0 3px; }
+  pre.map {
+    font: 13px/1.45 var(--mono); color: var(--sky); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 18px; overflow-x: auto;
+  }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 18px; }
+  .rooms .shot figcaption { font-size: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 700 12px var(--mono); letter-spacing: .12em; color: var(--sun); text-transform: uppercase; }
+  td:first-child { font: 700 14px var(--mono); color: #fff; white-space: nowrap; }
+
+  footer { border-top: 1px solid var(--line); color: var(--dim); text-align: center; padding: 30px 6vw 50px; font-size: 14px; }
+  .mae { font: 600 14px var(--mono); color: #ff9a98; letter-spacing: .06em; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">MSX1 · Aventura point-and-click · Guia completo</div>
+    <h1>A FESTA DO ARTHUR</h1>
+    <div class="sub">NOVE CONVITES, UM SÁBADO EM ITU</div>
+    <p class="spoiler">Amanhã é o aniversário do Arthur e os convites ainda estão na gaveta. Com o Loper na
+      cestinha da bicicleta, ele tem um sábado para achar os nove amigos espalhados pela cidade. Este guia
+      tem a solução inteira: cada ato fica escondido até você abrir.</p>
+  </div>
+</header>
+
+<nav class="top">
+  <a href="#personagens">Personagens</a>
+  <a href="#controles">Controles</a>
+  <a href="#mapa">Mapa</a>
+  <a href="#ato1">Ato 1</a>
+  <a href="#ato2">Ato 2</a>
+  <a href="#ato3">Ato 3</a>
+  <a href="#itens">Itens</a>
+  <span class="toggle" role="group" aria-label="Imagens">
+    <button type="button" data-mode="real" aria-pressed="true">Pintura</button>
+    <button type="button" data-mode="msx" aria-pressed="false">No MSX1</button>
+  </span>
+</nav>
+
+<main>
+
+<!-- ======================================================================= personagens -->
+<section id="personagens">
+  <h2>O menino e o cachorro</h2>
+  <p class="lead">Dois personagens jogáveis. O Arthur fala, lê e usa as coisas; o Loper tem faro e passa
+    por onde braço de gente não passa. Quase todo obstáculo pede os dois.</p>
+  <div class="cast">
+    <div class="card"><img src="img/sprite_arthur.png" alt="Sprite do Arthur">
+      <div><h4>ARTHUR</h4><p>11 anos, roqueiro, aniversariante de amanhã.</p>
+        <p class="can">Fala, lê, pedala, paga, usa ferramentas.</p>
+        <p class="cant">Não passa o braço debaixo de móvel nem de portão.</p></div></div>
+    <div class="card"><img src="img/sprite_loper.png" alt="Sprite do Loper">
+      <div><h4>LOPER</h4><p>Buldogue francês preto, levemente malhado.</p>
+        <p class="can">Fareja, pega com a boca coisas em vãos baixos, leva e traz itens.</p>
+        <p class="cant">Não lê, não entra em museu e começa o jogo dormindo.</p></div></div>
+  </div>
+  <h3>Os nove convidados</h3>
+  <div class="friends">
+    <div class="friend"><img src="img/amigo_anne.png" alt="Anne"><h4>ANNE</h4><p>Pipa presa no orelhão</p></div>
+    <div class="friend"><img src="img/amigo_helena.png" alt="Helena"><h4>HELENA</h4><p>Trabalho de história</p></div>
+    <div class="friend"><img src="img/amigo_gustavo.png" alt="Gustavo"><h4>GUSTAVO</h4><p>Quer ver a lâmpada acender</p></div>
+    <div class="friend"><img src="img/amigo_lorena.png" alt="Lorena"><h4>LORENA</h4><p>Cercada de pombos</p></div>
+    <div class="friend"><img src="img/amigo_rodrigues.png" alt="Rodrigues"><h4>RODRIGUES</h4><p>Com fome de pastel</p></div>
+    <div class="friend"><img src="img/amigo_daniel.png" alt="Daniel"><h4>DANIEL</h4><p>Caçando a geleira</p></div>
+    <div class="friend"><img src="img/amigo_raul.png" alt="Raul"><h4>RAUL</h4><p>Câmera sem pilha</p></div>
+    <div class="friend"><img src="img/amigo_sbrissa.png" alt="Sbrissa"><h4>SBRISSA</h4><p>Campeã de esconde-esconde</p></div>
+    <div class="friend"><img src="img/amigo_bernardes.png" alt="Bernardes"><h4>BERNARDES</h4><p>Bola embaixo do portão</p></div>
+  </div>
+  <p class="note">Cada amigo tem um problema. <b>Resolva o problema primeiro</b>, depois
+    <span class="v">DAR</span> <span class="o">CONVITES</span> a ele: o Arthur avisa quantos faltam. Ninguém
+    aceita convite com a cabeça cheia de problema. Não há beco sem saída nem como perder.</p>
+</section>
+
+<!-- ======================================================================= controles -->
+<section id="controles">
+  <h2>Controles</h2>
+  <p class="lead">Mire com as setas ou o joystick e clique com espaço. Cada verbo tem uma letra de atalho.</p>
+  <div class="keys">
+    <div><kbd>↑ ↓ ← →</kbd> move a mira</div>
+    <div><kbd>ESPAÇO</kbd> clica / pula a fala</div>
+    <div><kbd>1</kbd>–<kbd>6</kbd> item do inventário</div>
+    <div><kbd>F1</kbd> mostra a senha</div>
+    <div><kbd>F2</kbd> digita uma senha</div>
+    <div><kbd>T</kbd> TROCAR entre Arthur e Loper</div>
+  </div>
+  <div class="verbs">
+    <span><b>A</b>NDAR</span><span><b>O</b>LHAR</span><span><b>P</b>EGAR</span><span><b>T</b>ROCAR</span>
+    <span>A<b>B</b>RIR</span><span>FE<b>C</b>HAR</span><span><b>U</b>SAR</span><span><b>D</b>AR</span>
+    <span><b>M</b>OVER</span><span><b>F</b>ALAR</span><span><b>L</b>IGAR</span><span>LE<b>R</b></span>
+  </div>
+  <p class="note"><b>TROCAR</b> só funciona com o Loper acordado. <b>DAR</b> um item ao outro personagem
+    só funciona com os dois na mesma sala. Na bicicleta o Loper vai junto na cestinha.</p>
+</section>
+
+<!-- ======================================================================= mapa -->
+<section id="mapa">
+  <h2>Itu</h2>
+  <p class="lead">A casa do Arthur e cinco pontos da cidade, ligados pelo mapa. Do mapa você vai de
+    bicicleta; de cada lugar, a bicicleta estacionada leva de volta ao mapa.</p>
+<pre class="map">[QUARTO]──[GARAGEM]──(bicicleta)──[MAPA DE ITU]
+                                      │
+     ┌──────────────┬─────────────────┼───────────────┬──────────────────┐
+[CENTRO HISTÓRICO] [VARVITO]   [ESTAÇÃO DO TREM]  [PRAÇA DOS EXAGEROS] [ESTÁDIO]
+
+CENTRO HISTÓRICO, a pé:
+  [MUSEU REPUBLICANO]──[PRAÇA DA MATRIZ]──[LARGO DO BOM JESUS]──[MUSEU DA ENERGIA]
+                        (o Loper espera)          │               (o Loper espera)
+                                          [MERCADO MUNICIPAL]</pre>
+  <div class="rooms" id="rooms"></div>
+</section>
+
+<!-- ======================================================================= ato 1 -->
+<section id="ato1">
+  <h2><span class="n">Ato 1</span> — Sábado de manhã</h2>
+  <p class="lead">Tutorial em casa: pegar os convites, acordar o Loper e convencer a mãe a deixar sair.</p>
+  <details class="act"><summary>Solução do ato 1</summary><div class="body">
+
+    <div class="step">
+      <figure class="shot" data-room="quarto"><figcaption>Quarto do Arthur</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who arthur">ARTHUR</span> <span class="v">ABRIR</span> <span class="o">GAVETA</span> da escrivaninha e <span class="v">PEGAR</span> <span class="o">CONVITES</span>: são nove.</li>
+        <li><span class="v">USAR</span> <span class="o">COFRINHO</span>: <q>PLIM! A MOEDA PULOU E ROLOU PRA BAIXO DO GUARDA-ROUPA!</q> O braço do Arthur não alcança: <q>MAS UM FOCINHO PASSARIA...</q></li>
+        <li>O Loper ronca no chão (<span class="o">RONCO</span>). <span class="v">LIGAR</span> <span class="o">AMPLIFICADOR</span> e <span class="v">USAR</span> <span class="o">GUITARRA</span>: <q>UM ACORDE PRA ACORDAR A CASA!</q></li>
+        <li><span class="who loper">LOPER</span> <span class="v">TROCAR</span>, <span class="v">PEGAR</span> <span class="o">MOEDA</span> embaixo do guarda-roupa e <span class="v">DAR</span> <span class="o">MOEDA</span> ao Arthur.</li>
+        <li>Saia pela porta para a <span class="o">GARAGEM</span>.</li>
+      </ol>
+    </div>
+    <p class="note">Extras: <span class="v">OLHAR</span> o <span class="o">CALENDÁRIO</span> e <span class="v">LER</span> o <span class="o">COMPUTADOR</span> contam a história, mas não são obrigatórios.</p>
+
+    <div class="step flip">
+      <figure class="shot" data-room="garagem"><figcaption>Garagem</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who loper">LOPER</span> <span class="v">OLHAR</span> <span class="o">CAIXAS</span>: ele fareja o vão embaixo da prateleira e sai com a <span class="o">BOMBA</span> de ar.</li>
+        <li><span class="v">DAR</span> <span class="o">BOMBA</span> ao Arthur.</li>
+        <li><span class="who arthur">ARTHUR</span> <span class="v">USAR</span> <span class="o">BOMBA</span> com a <span class="o">BICICLETA</span>: <q>PSSST, PSSST... PNEU CHEIO!</q></li>
+        <li><span class="v">FALAR</span> com a <span class="o">MÃE</span>: <q>SÓ SAI DE CAPACETE E COM O LOPER NA GUIA. ESTÃO NO ARMÁRIO.</q></li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="garagem_aberto"><figcaption>O armário aberto</figcaption></figure>
+      <ol class="walk">
+        <li><span class="v">ABRIR</span> <span class="o">ARMÁRIO</span>. <span class="v">PEGAR</span> <span class="o">CAPACETE</span>: vai direto na cabeça.</li>
+        <li><span class="v">PEGAR</span> <span class="o">GUIA</span> com o Loper na garagem: <q>PRENDI A GUIA NA COLEIRA DO LOPER.</q></li>
+        <li><span class="v">USAR</span> <span class="o">BICICLETA</span>. A mãe: <q>E VOLTA ANTES DO BOLO CHEGAR. NÃO ME FAÇA IR ATRÁS DE VOCÊ!</q></li>
+      </ol>
+    </div>
+    <p class="note"><b>Aperte F1 antes de sair</b> e anote a senha do fim do ato 1. A bicicleta recusa
+      sair e diz o que falta: pneu murcho, capacete ou a guia do Loper.</p>
+  </div></details>
+</section>
+
+<!-- ======================================================================= ato 2 -->
+<section id="ato2">
+  <h2><span class="n">Ato 2</span> — A volta pela cidade</h2>
+  <p class="lead">Nove amigos, cinco lugares, em quase qualquer ordem. As dependências: a moeda do ato 1
+    paga o pastel; o tio dá o milho e libera a vara; a Helena dá a lupa do Daniel; o Gustavo dá as pilhas
+    do Raul; o Loper é a chave da Sbrissa e do Bernardes.</p>
+  <details class="act"><summary>Solução do ato 2</summary><div class="body">
+
+    <h3>A · Centro histórico</h3>
+    <div class="step">
+      <figure class="shot" data-room="praca"><figcaption>Praça da Matriz</figcaption></figure>
+      <ol class="walk">
+        <li>No mapa, <span class="v">ANDAR</span> até o <span class="o">CENTRO HISTÓRICO</span>.</li>
+        <li><span class="v">FALAR</span> com a <span class="o">ANNE</span>: <q>MINHA PIPA ENROSCOU NO ORELHÃO. ATÉ O ORELHÃO DAQUI É ALTO!</q> A mão não alcança a <span class="o">PIPA</span>.</li>
+        <li><span class="v">LER</span> <span class="o">PLACA</span> ao pé da Matriz: <q>18 DE ABRIL DE 1873: AQUI PERTO NASCEU A IDEIA DA REPÚBLICA.</q> Guarde a data.</li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="republicano"><figcaption>Museu Republicano</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who arthur">ARTHUR</span> Entre no <span class="o">MUSEU REPUBLICANO</span> (o Loper fica esperando na praça).</li>
+        <li><span class="v">FALAR</span> com a <span class="o">HELENA</span>: o Arthur responde a data da placa e salva o trabalho dela. <q>TOMA ESSA LUPA, PRO DANIEL.</q></li>
+        <li><span class="v">DAR</span> <span class="o">CONVITES</span> à Helena. <span class="conv">faltam 8</span></li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="energia_acesa"><figcaption>Museu da Energia</figcaption></figure>
+      <ol class="walk">
+        <li>Da praça, siga para o <span class="o">LARGO DO BOM JESUS</span> e entre no <span class="o">MUSEU DA ENERGIA</span>.</li>
+        <li><span class="v">FALAR</span> com o <span class="o">GUSTAVO</span>: <q>SE ALGUÉM GIRAR A MANIVELA, EU VEJO A ENERGIA NASCER!</q></li>
+        <li><span class="v">USAR</span> <span class="o">GERADOR DE MANIVELA</span>: <q>VRRRRRRRR...</q> A lâmpada acende e o Gustavo dá as <span class="o">PILHAS</span>.</li>
+        <li><span class="v">DAR</span> <span class="o">CONVITES</span> ao Gustavo. <span class="conv">faltam 7</span></li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="mercado"><figcaption>Mercado Municipal</figcaption></figure>
+      <ol class="walk">
+        <li>Do largo, vá ao <span class="o">MERCADO MUNICIPAL</span>. O <span class="o">RODRIGUES</span> está com fome.</li>
+        <li><span class="who arthur">ARTHUR</span> <span class="v">DAR</span> <span class="o">MOEDA</span> ao <span class="o">TIO DA BANCA</span>: <q>UM PASTEL PRO MEU AMIGO, TIO.</q> O tio manda o <span class="o">MILHO</span> para a Lorena e libera a vara.</li>
+        <li><span class="v">PEGAR</span> <span class="o">VARA</span> de bambu, encostada perto das frutas.</li>
+        <li><span class="v">DAR</span> <span class="o">CONVITES</span> ao Rodrigues. <span class="conv">faltam 6</span></li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="bomjesus"><figcaption>Largo do Bom Jesus</figcaption></figure>
+      <ol class="walk">
+        <li>A <span class="o">LORENA</span> prometeu alimentar os pombos e o milho acabou.</li>
+        <li><span class="v">USAR</span> <span class="o">MILHO</span> com os <span class="o">POMBOS</span>: <q>SALVOU MINHA REPUTAÇÃO COM OS POMBOS!</q></li>
+        <li><span class="v">DAR</span> <span class="o">CONVITES</span> à Lorena. <span class="conv">faltam 5</span></li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="praca_solta"><figcaption>A pipa solta</figcaption></figure>
+      <ol class="walk">
+        <li>De volta à praça, <span class="v">USAR</span> <span class="o">VARA</span> com a <span class="o">PIPA</span> (ou com o <span class="o">ORELHÃO GIGANTE</span>): <q>UM CUTUCÃO DE BAMBU... SOLTOU!</q></li>
+        <li><span class="v">DAR</span> <span class="o">CONVITES</span> à Anne. <span class="conv">faltam 4</span></li>
+        <li>A <span class="o">BICICLETA</span> estacionada leva de volta ao mapa.</li>
+      </ol>
+    </div>
+    <p class="note">Sem a moeda, o tio não vende e nada de milho nem de vara. O Loper oferece a moeda
+      babada: <q>MOEDA BABADA NÃO! DÁ PRO SEU DONO PRIMEIRO.</q></p>
+
+    <h3>B · Parque do Varvito</h3>
+    <div class="step">
+      <figure class="shot" data-room="varvito"><figcaption>Parque do Varvito</figcaption></figure>
+      <ol class="walk">
+        <li><span class="v">FALAR</span> com o <span class="o">DANIEL</span>: <q>DIZEM QUE TEM MARCA DE GELEIRA AQUI. NÃO VEJO NADA.</q></li>
+        <li><span class="v">USAR</span> <span class="o">LUPA</span> (da Helena) com o <span class="o">PAREDÃO DE VARVITO</span>: <q>RISCOS NA PEDRA! UMA GELEIRA PASSOU POR AQUI!</q></li>
+        <li><span class="v">DAR</span> <span class="o">CONVITES</span> ao Daniel. <span class="conv">faltam 3</span></li>
+      </ol>
+    </div>
+
+    <h3>C · Estação do trem</h3>
+    <div class="step flip">
+      <figure class="shot" data-room="estacao"><figcaption>Estação de Itu</figcaption></figure>
+      <ol class="walk">
+        <li>O <span class="o">RAUL</span>: <q>SEM PILHA, SEM FOTO. SEM FOTO, NÃO SAIO.</q></li>
+        <li><span class="v">DAR</span> <span class="o">PILHAS</span> (do Gustavo) ao Raul: <q>PIUÍÍÍ!</q> A locomotiva apita. <q>CLIQUE! A FOTO DO ANO!</q></li>
+        <li><span class="v">DAR</span> <span class="o">CONVITES</span> ao Raul. <span class="conv">faltam 2</span></li>
+      </ol>
+    </div>
+
+    <h3>D · Praça dos Exageros</h3>
+    <div class="step">
+      <figure class="shot" data-room="exageros_achada"><figcaption>Praça dos Exageros</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who arthur">ARTHUR</span> <span class="v">LER</span> <span class="o">BILHETE</span>: <q>SE ACHAR, GANHA. TEM QUE TER FARO! ASSINADO: SBRISSA.</q></li>
+        <li>Lápis e banco gigantes: ninguém. <span class="who loper">LOPER</span> <span class="v">OLHAR</span> <span class="o">CADEIRA GIGANTE</span>: <q>AU! AU! AU! (O LOPER ABANA O RABO PRA CADEIRA.)</q></li>
+        <li><span class="who arthur">ARTHUR</span> <span class="v">FALAR</span> com a <span class="o">CADEIRA</span>: <q>ACHEI VOCÊ!</q> <q>AH, NÃO! O LOPER ME DEDUROU!</q></li>
+        <li><span class="v">DAR</span> <span class="o">CONVITES</span> à Sbrissa. <span class="conv">falta só 1</span></li>
+      </ol>
+    </div>
+    <p class="note"><b>Aperte F1 antes do estádio</b>: a senha guarda tudo do ato 2.</p>
+
+    <h3>E · Estádio do Ituano</h3>
+    <div class="step flip">
+      <figure class="shot" data-room="estadio"><figcaption>Estádio do Ituano</figcaption></figure>
+      <ol class="walk">
+        <li><span class="v">FALAR</span> com o <span class="o">BERNARDES</span>: a bola rolou para baixo do portão. O braço do Arthur não passa.</li>
+        <li><span class="who loper">LOPER</span> <span class="v">PEGAR</span> <span class="o">BOLA</span>: ela volta <q>MURCHA E BABADA.</q> <span class="v">DAR</span> <span class="o">BOLA</span> ao Arthur.</li>
+        <li><span class="who arthur">ARTHUR</span> <span class="v">USAR</span> <span class="o">BOMBA</span> com a <span class="o">BOLA</span>: <q>PSSST, PSSST... BOLA CHEIA!</q> A bomba do ato 1 serve de novo.</li>
+        <li><span class="v">DAR</span> <span class="o">BOLA</span> ao Bernardes: <q>GOOOOOOL!</q></li>
+        <li><span class="v">DAR</span> <span class="o">CONVITES</span> ao Bernardes, o último.</li>
+      </ol>
+    </div>
+  </div></details>
+</section>
+
+<!-- ======================================================================= ato 3 -->
+<section id="ato3">
+  <h2><span class="n">Ato 3</span> — Domingo</h2>
+  <p class="lead">Com o nono convite entregue, a mãe liga: o bolo chegou.</p>
+  <details class="act"><summary>Solução do ato 3</summary><div class="body">
+    <div class="step">
+      <figure class="shot" data-room="festa"><figcaption>A festa</figcaption></figure>
+      <div>
+        <p class="mae">MÃE: ARTHUR! O BOLO CHEGOU DA CONFEITARIA. VOLTA PRA CASA!</p>
+        <p>Não há mais nada a fazer: o jogo corta para o domingo, com os nove amigos em volta do bolo
+          (a Anne trouxe a pipa).</p>
+        <p class="mae">MÃE: E OS CONVITES, ARTHUR?</p>
+        <p><q>NOVE ENTREGUES. ZERO SOBRANDO.</q> · <q>PARABÉNS, ARTHUR!</q></p>
+      </div>
+    </div>
+  </div></details>
+</section>
+
+<!-- ======================================================================= itens -->
+<section id="itens">
+  <h2>Itens</h2>
+  <p class="lead">Onde fica cada um, quem usa e para quê. Spoiler leve.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Onde</th><th>Quem</th><th>Para quê</th></tr></thead>
+    <tbody>
+      <tr><td>CONVITES</td><td>gaveta do quarto</td><td>Arthur</td><td>um para cada amigo, depois do problema resolvido</td></tr>
+      <tr><td>MOEDA</td><td>cofrinho → embaixo do guarda-roupa</td><td>Loper pega, Arthur paga</td><td>o pastel do Rodrigues</td></tr>
+      <tr><td>BOMBA</td><td>atrás das caixas da garagem</td><td>Loper acha, Arthur usa</td><td>encher o pneu e a bola</td></tr>
+      <tr><td>CAPACETE</td><td>armário da garagem</td><td>Arthur</td><td>a mãe só deixa sair de capacete</td></tr>
+      <tr><td>GUIA</td><td>armário da garagem</td><td>Arthur, no Loper</td><td>a mãe só deixa sair com o Loper na guia</td></tr>
+      <tr><td>LUPA</td><td>Helena, no museu</td><td>Arthur</td><td>achar as marcas da geleira (Daniel)</td></tr>
+      <tr><td>PILHAS</td><td>Gustavo, depois da manivela</td><td>Arthur</td><td>a câmera do Raul</td></tr>
+      <tr><td>MILHO</td><td>tio da banca, depois do pastel</td><td>Arthur</td><td>os pombos da Lorena</td></tr>
+      <tr><td>VARA</td><td>mercado, liberada pelo tio</td><td>Arthur</td><td>soltar a pipa da Anne</td></tr>
+      <tr><td>BOLA</td><td>embaixo do portão do estádio</td><td>Loper pega, Arthur enche</td><td>o gol do Bernardes</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  A Festa do Arthur — jogo original para MSX1 (Screen 2, MegaROM ASCII16), feito com o engine MSX1-SCUMM.<br>
+  Imagens: a pintura de cada lugar com as pessoas em pixel art; o botão <b>No MSX1</b> mostra o resultado na paleta do TMS9918.
+</footer>
+
+<script>
+  const ROOMS = [
+    ['quarto', 'Quarto'], ['garagem', 'Garagem'], ['mapa', 'Mapa de Itu'], ['praca', 'Praça da Matriz'],
+    ['republicano', 'Museu Republicano'], ['bomjesus', 'Largo do Bom Jesus'], ['energia', 'Museu da Energia'],
+    ['mercado', 'Mercado Municipal'], ['varvito', 'Parque do Varvito'], ['estacao', 'Estação do trem'],
+    ['exageros', 'Praça dos Exageros'], ['estadio', 'Estádio do Ituano'], ['festa', 'A festa'],
+  ];
+  const grid = document.getElementById('rooms');
+  for (const [id, name] of ROOMS) {
+    const f = document.createElement('figure');
+    f.className = 'shot'; f.dataset.room = id;
+    f.innerHTML = `<figcaption>${name}</figcaption>`;
+    grid.appendChild(f);
+  }
+  // cada figura: a pintura + a previa convertida para o MSX1 (mesma cena)
+  for (const f of document.querySelectorAll('figure.shot')) {
+    const room = f.dataset.room;
+    const cap = f.querySelector('figcaption');
+    const a = new Image(); a.className = 'real'; a.loading = 'lazy'; a.src = `img/${room}.jpg`; a.alt = cap.textContent;
+    const b = new Image(); b.className = 'msx'; b.loading = 'lazy'; b.src = `img/msx_${room}.png`; b.alt = cap.textContent + ' no MSX1';
+    f.prepend(a, b);
+  }
+  for (const btn of document.querySelectorAll('.toggle button')) {
+    btn.addEventListener('click', () => {
+      document.body.classList.toggle('msx', btn.dataset.mode === 'msx');
+      for (const o of document.querySelectorAll('.toggle button')) o.setAttribute('aria-pressed', o === btn);
+    });
+  }
+  // links do menu abrem o ato correspondente
+  for (const a of document.querySelectorAll('nav.top a[href^="#ato"]')) {
+    a.addEventListener('click', () => { document.querySelector(a.getAttribute('href') + ' details').open = true; });
+  }
+</script>
+</body>
+</html>

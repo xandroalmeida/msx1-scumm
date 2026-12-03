@@ -204,7 +204,7 @@ static void vdp_otir(const uint8_t *src, uint16_t n) __naked
    R7: bit 7 = porta B saida e bit 6 = porta A entrada (joystick) - nunca mudar esses dois. */
 static const uint8_t *sfx_p;
 static uint16_t mus_start[2], mus_p[2];
-static uint8_t  mus_left[2], mus_vol[2], mus_dec[2];
+static uint8_t  mus_left[2], mus_vol[2], mus_dec[2], mus_base[2], mus_id;
 
 static void psg(uint8_t r, uint8_t v) { PSG_ADDR = r; PSG_WR = v; }
 
@@ -216,9 +216,13 @@ static void play_sfx(uint8_t id)
 static void play_music(uint8_t id)
 {
     uint8_t c;
+    mus_id = id;
     for (c = 0; c < 2; c++) {
-        mus_p[c] = id ? U16(U16(H_MUSIC) + ((uint16_t)(id - 1) << 2) + (c << 1)) : 0;
-        mus_start[c] = mus_p[c];
+        uint16_t p = id ? U16(U16(H_MUSIC) + ((uint16_t)(id - 1) << 2) + (c << 1)) : 0;
+        mus_base[c] = c ? 10 : 12;
+        if (p && U8(p) == 0xFD) { mus_base[c] = U8(p + 1); p += 2; }   /* volume proprio */
+        mus_p[c] = p;
+        mus_start[c] = p;
         mus_left[c] = 0;
         psg(8 + c, 0);
     }
@@ -249,12 +253,12 @@ static void sound_frame(void)
             if (n) {
                 uint16_t per = U16(U16(H_NOTES) + ((uint16_t)n << 1));
                 psg(c << 1, (uint8_t)per); psg((c << 1) + 1, per >> 8);
-                mus_vol[c] = c ? 10 : 12;
+                mus_vol[c] = mus_base[c];
             } else mus_vol[c] = 0;
             mus_dec[c] = 0;
         }
         mus_left[c]--;
-        if (mus_vol[c] > (c ? 6 : 8) && ++mus_dec[c] >= 6) { mus_dec[c] = 0; mus_vol[c]--; }
+        if (mus_vol[c] && mus_vol[c] + 4 > mus_base[c] && ++mus_dec[c] >= 6) { mus_dec[c] = 0; mus_vol[c]--; }
         psg(8 + c, mus_left[c] ? mus_vol[c] : 0);       /* ultimo frame mudo: separa as notas */
     }
 }
@@ -420,16 +424,40 @@ static void rebuild_map(void)
 }
 
 /* sala bitmap: devolve o fundo sob o objeto e redesenha os objetos presentes que o cruzam */
+/* objeto com imagem no estado atual, na sala atual (nao e ator nem item de alguem) */
+static uint8_t bm_drawn(uint8_t k)
+{
+    uint16_t p = obj_off(k);
+    return obj_owner[k] == OWN_ROOM && !(U8(p + 5) & OF_ACTOR) && U8(p) == cur_room &&
+           U16(p + 10 + (obj_state[k] ? 2 : 0));
+}
+
 static void bm_refresh(uint8_t id)
 {
     uint16_t o = obj_off(id), p;
-    uint8_t x = U8(o + 1), y = U8(o + 2), w = U8(o + 3), h = U8(o + 4), i, k;
-    bm_cells(x, y, w, h, room_pat, room_col, 1);
+    uint8_t x1 = U8(o + 1), y1 = U8(o + 2), x2 = x1 + U8(o + 3), y2 = y1 + U8(o + 4), i, k, a, b, grow = 1;
+    /* a imagem de um objeto que encosta na area cobre tambem o que esta ao lado dela (ex.: armario
+       aberto e a guia dentro): a area cresce ate incluir tudo que sera redesenhado */
+    while (grow) {
+        grow = 0;
+        for (i = 0; i < nrobj; i++) {
+            k = robj[i];
+            if (!bm_drawn(k)) continue;
+            p = obj_off(k); a = U8(p + 1); b = U8(p + 2);
+            if (a < x2 && x1 < a + U8(p + 3) && b < y2 && y1 < b + U8(p + 4)) {
+                if (a < x1) { x1 = a; grow = 1; }
+                if (b < y1) { y1 = b; grow = 1; }
+                if (a + U8(p + 3) > x2) { x2 = a + U8(p + 3); grow = 1; }
+                if (b + U8(p + 4) > y2) { y2 = b + U8(p + 4); grow = 1; }
+            }
+        }
+    }
+    bm_cells(x1, y1, x2 - x1, y2 - y1, room_pat, room_col, 1);
     for (i = 0; i < nrobj; i++) {
         k = robj[i];
+        if (!bm_drawn(k)) continue;
         p = obj_off(k);
-        if (obj_owner[k] != OWN_ROOM || (U8(p + 5) & OF_ACTOR) || U8(p) != cur_room) continue;
-        if (U8(p + 1) < x + w && x < U8(p + 1) + U8(p + 3) && U8(p + 2) < y + h && y < U8(p + 2) + U8(p + 4))
+        if (U8(p + 1) < x2 && x1 < U8(p + 1) + U8(p + 3) && U8(p + 2) < y2 && y1 < U8(p + 2) + U8(p + 4))
             blit_obj(k);
     }
 }
@@ -992,7 +1020,7 @@ static void run_thread(Thread *t)
         case OP_LIGHTS: room_lit = U8(pc++); need_redraw = 1; hover = 0; break;
         case OP_SETEGO: a = U8(pc++); set_ego(a); break;
         case OP_SOUND: play_sfx(U8(pc++)); break;
-        case OP_MUSIC: play_music(U8(pc++)); break;
+        case OP_MUSIC: a = U8(pc++); if (a != mus_id || !(mus_p[0] | mus_p[1])) play_music(a); break;   /* mesma musica tocando: segue */
         /* --- condicionais: avaliam cond e saltam quando cond == 0 --- */
         case OP_IFSTATENE: case OP_IFSTATEEQ:
             cond = obj_state[U8(pc)] == U8(pc + 1);

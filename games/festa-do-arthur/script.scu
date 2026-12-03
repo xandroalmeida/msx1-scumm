@@ -1,0 +1,1547 @@
+# A Festa do Arthur - Convites por Itu | scripts
+# Falas: ate 2 linhas de 32 (quebra automatica; '|' forca quebra).
+# Atores: ARTHUR LOPER (jogaveis), VOZ (cor dos amigos), MAE_VOZ (cor da mae); narrador = ciano.
+# Variaveis: ATO AMP LOPER_ON PNEU CAPACETE_OK GUIA_OK MOEDA_CAIU BOMBA_ACHADA CONV
+
+script boot
+  put ARTHUR QUARTO 128 114
+  cutscene on
+  delay 30
+  sound DESPERTADOR
+  narrate "ITU, SÁBADO DE MANHÃ."
+  waitmsg
+  say "AMANHÃ É MEU ANIVERSÁRIO!|E OS CONVITES?!"
+  waitmsg
+  sayas MAE_VOZ "ARTHUR, SE NINGUÉM RECEBER|CONVITE, NÃO TEM FESTA!"
+  waitmsg
+  narrate "(SETAS MOVEM A MIRA, ESPAÇO|CLICA, A LETRA ACESA É O VERBO)"
+  waitmsg
+  music PASSEIO
+  cutscene off
+end
+
+# ====================================================================== padroes (o Loper fareja e late)
+default OLHAR
+  if ego LOPER
+    say "AU? (CHEIRO DE NADA.)"
+  else
+    say "NADA DE ESPECIAL."
+  endif
+end
+default PEGAR
+  if ego LOPER
+    say "AU? (NÃO CABE NA BOCA.)"
+  else
+    say "NÃO PRECISO DISSO."
+  endif
+end
+default ABRIR FECHAR
+  if ego LOPER
+    say "AU! (PATAS NÃO SERVEM PRA ISSO.)"
+  else
+    say "NÃO DÁ."
+  endif
+end
+default USAR MOVER LIGAR
+  if ego LOPER
+    say "AU? (O LOPER INCLINA A CABEÇA.)"
+  else
+    say "ISSO NÃO FUNCIONA."
+  endif
+end
+default FALAR
+  if ego LOPER
+    say "AU! AU!"
+  else
+    say "NÃO RESPONDE."
+  endif
+end
+default DAR
+  say "NÃO VAI ADIANTAR."
+end
+default LER
+  if ego LOPER
+    say "O LOPER NÃO SABE LER. AINDA."
+  else
+    say "NÃO TEM NADA ESCRITO."
+  endif
+end
+
+# ====================================================================== personagens e itens
+on OLHAR ARTHUR
+  if ego LOPER
+    say "AU! (CHEIRO DE MELHOR AMIGO.)"
+  else
+    say "SOU EU. QUASE 12 ANOS."
+  endif
+end
+on FALAR ARTHUR
+  say "AU! AU! (CADÊ O LANCHE?)"
+end
+on OLHAR LOPER
+  if ego LOPER
+    say "AU? (O LOPER CORRE ATRÁS DO RABO.)"
+  else
+    say "O LOPER: BULDOGUE FRANCÊS,|TEIMOSO E GULOSO."
+  endif
+end
+on FALAR LOPER
+  say "LOPER, VAMOS ENTREGAR CONVITES?"
+  waitmsg
+  sayas LOPER "AU! (ELE ENTENDEU 'LANCHE'.)"
+end
+on OLHAR CONVITES
+  say "OS CONVITES DA MINHA FESTA.|UM PRA CADA AMIGO."
+end
+on LER CONVITES
+  say "FESTA DO ARTHUR, DOMINGO,|NA MINHA CASA. TRAGA ALEGRIA!"
+end
+on OLHAR MOEDA
+  if ego LOPER
+    say "AU! (CHEIRO DE COFRINHO.)"
+  else
+    say "UMA MOEDA. TODA A MINHA FORTUNA."
+  endif
+end
+on OLHAR BOMBA
+  say "A BOMBA DE AR. ENCHE PNEU E BOLA."
+end
+on OLHAR CAPACETE
+  say "MEU CAPACETE VERMELHO."
+end
+on OLHAR GUIA
+  say "A GUIA DO LOPER."
+end
+
+# ====================================================================== QUARTO
+on ANDAR PORTA_Q
+  put ego GARAGEM 28 112
+end
+on OLHAR PORTA_Q
+  say "DÁ NA GARAGEM."
+end
+on OLHAR CALENDARIO
+  if ego LOPER
+    say "AU? (CHEIRO DE PAPEL.)"
+  else
+    say "DOMINGO: MEU ANIVERSÁRIO.|CIRCULADO TRÊS VEZES."
+  endif
+end
+on LER CALENDARIO
+  say "DOMINGO: MEU ANIVERSÁRIO.|CIRCULADO TRÊS VEZES."
+end
+on OLHAR JANELA
+  say "SOL DE SÁBADO. DIA PERFEITO|PRA CONVIDAR GENTE."
+end
+on ABRIR JANELA
+  say "JÁ ESTÁ ABERTA. TÁ CALOR."
+end
+on OLHAR CAMA
+  if state LOPER_CAMA 0
+    say "TEM UM RONCO VINDO|DE BAIXO DA CAMA."
+  else
+    say "CAMA FEITA. MAIS OU MENOS."
+  endif
+end
+on OLHAR LOPER_CAMA
+  say "O LOPER. DORMINDO DE BARRIGA|PRA CIMA."
+end
+on FALAR LOPER_CAMA
+  say "LOPER! ACORDA!"
+  waitmsg
+  narrate "(O LOPER RONCA MAIS ALTO.)"
+end
+on PEGAR LOPER_CAMA
+  say "DORMINDO ELE PESA UMA TONELADA."
+end
+on MOVER LOPER_CAMA
+  say "DORMINDO ELE PESA UMA TONELADA."
+end
+on OLHAR GUITARRA
+  if ego LOPER
+    say "AU? (CHEIRO DE ROCK.)"
+  else
+    say "MINHA GUITARRA PRETA, LIGADA|NO CUBO AMPLIFICADOR."
+  endif
+end
+on PEGAR GUITARRA
+  say "ELA FICA. CONVITE NÃO SE|ENTREGA TOCANDO. AINDA."
+end
+on OLHAR AMPLI
+  if var AMP 0
+    say "O CUBO AMPLIFICADOR. DESLIGADO."
+  else
+    say "O CUBO AMPLIFICADOR. LIGADO NO|VOLUME DA VIZINHANÇA."
+  endif
+end
+on LIGAR AMPLI
+  if ego LOPER
+    say "AU! (O LOPER NÃO ALCANÇA.)"
+    stop
+  endif
+  if var AMP 1
+    say "JÁ ESTÁ LIGADO."
+    stop
+  endif
+  setvar AMP 1
+  sound PEGAR
+  say "LIGADO. UMA LUZINHA VERMELHA|ACENDEU."
+end
+on FECHAR AMPLI
+  setvar AMP 0
+  say "DESLIGADO."
+end
+on USAR AMPLI
+  if var AMP 0
+    say "PRIMEIRO TEM QUE LIGAR."
+  else
+    start guitarra
+  endif
+end
+on USAR GUITARRA
+  start guitarra
+end
+on LIGAR GUITARRA
+  start guitarra
+end
+on MOVER GUITARRA
+  start guitarra
+end
+script guitarra
+  if ego LOPER
+    say "AU! (PATA NÃO FAZ ACORDE.)"
+    stop
+  endif
+  if var AMP 0
+    say "SEM O AMPLIFICADOR LIGADO,|NINGUÉM ESCUTA."
+    stop
+  endif
+  sound RIFF
+  if state LOPER_CAMA 0
+    cutscene on
+    say "UM ACORDE PRA ACORDAR A CASA!"
+    waitmsg
+    sound UIVO
+    state LOPER_CAMA 1
+    put LOPER QUARTO 100 118
+    setvar LOPER_ON 1
+    sayas LOPER "AUUUUUU!"
+    waitmsg
+    say "ACORDOU! E ESTÁ CANTANDO JUNTO."
+    waitmsg
+    narrate "(T TROCA ENTRE O ARTHUR|E O LOPER)"
+    waitmsg
+    cutscene off
+  else
+    sayas LOPER "AUUUU!"
+    waitmsg
+    sayas MAE_VOZ "ARTHUR, O VOLUME!"
+  endif
+end
+on OLHAR COMPUTADOR
+  if ego LOPER
+    say "AU? (CHEIRO DE POEIRA QUENTE.)"
+  else
+    say "MEU COMPUTADOR. O GRUPO DA|TURMA ESTÁ ABERTO."
+  endif
+end
+on LER COMPUTADOR
+  start grupo
+end
+on USAR COMPUTADOR
+  start grupo
+end
+on LIGAR COMPUTADOR
+  start grupo
+end
+script grupo
+  if ego LOPER
+    say "O LOPER NÃO SABE LER. AINDA."
+    stop
+  endif
+  say "NO GRUPO: TODO MUNDO SAIU HOJE.|CADA UM PRUM LADO DE ITU."
+  waitmsg
+  say "VOU TER QUE RODAR A CIDADE|INTEIRA DE BICICLETA."
+end
+on OLHAR GAVETA
+  if state GAVETA 0
+    say "A GAVETA DA ESCRIVANINHA."
+  else
+    say "ABERTA."
+  endif
+end
+on ABRIR GAVETA
+  if ego LOPER
+    say "AU! (PATAS NÃO ABREM GAVETA.)"
+    stop
+  endif
+  if state GAVETA 0
+    sound GAVETA
+    state GAVETA 1
+    state CONVITES 1
+    say "ABERTA."
+  else
+    say "JÁ ESTÁ ABERTA."
+  endif
+end
+on FECHAR GAVETA
+  if ego LOPER
+    say "AU! (PATAS NÃO FECHAM GAVETA.)"
+    stop
+  endif
+  if state GAVETA 1
+    sound GAVETA
+    state GAVETA 0
+    state CONVITES 0
+    say "FECHADA. MINHA MÃE ME CONHECE."
+  else
+    say "JÁ ESTÁ FECHADA."
+  endif
+end
+on PEGAR CONVITES
+  if ego LOPER
+    say "AU! (O LOPER BABARIA TODOS.)"
+    stop
+  endif
+  pickup CONVITES
+  setvar CONV 1
+  say "NOVE CONVITES. UM PRA CADA|AMIGO!"
+end
+on OLHAR COFRINHO
+  say "MEU COFRINHO DE PORQUINHO."
+end
+on PEGAR COFRINHO
+  say "É SÓ TIRAR A MOEDA."
+end
+on USAR COFRINHO
+  start cofrinho
+end
+on ABRIR COFRINHO
+  start cofrinho
+end
+on MOVER COFRINHO
+  start cofrinho
+end
+script cofrinho
+  if ego LOPER
+    say "AU! (O LOPER NÃO ALCANÇA.)"
+    stop
+  endif
+  if var MOEDA_CAIU 0
+    sound MOEDA
+    setvar MOEDA_CAIU 1
+    state MOEDA 1
+    say "PLIM! A MOEDA PULOU E ROLOU|PRA BAIXO DO GUARDA-ROUPA!"
+  else
+    say "VAZIO. FALIDO AOS 11 ANOS."
+  endif
+end
+on PEGAR MOEDA
+  if ego LOPER
+    if owned BOMBA
+      say "AU! (A BOCA DO LOPER ESTÁ CHEIA.)"
+      stop
+    endif
+    pickup MOEDA
+    say "AU! (O LOPER PEGOU A MOEDA|COM A BOCA.)"
+  else
+    say "MEU BRAÇO NÃO PASSA AÍ.|MAS UM FOCINHO PASSARIA..."
+  endif
+end
+on OLHAR ARMARIO_Q
+  if var MOEDA_CAIU 1
+    if state MOEDA 1
+      say "A MOEDA ESTÁ LÁ EMBAIXO,|NO VÃO ESCURO."
+      stop
+    endif
+  endif
+  say "MEU GUARDA-ROUPA. EMBAIXO|DELE MORA A POEIRA."
+end
+on ABRIR ARMARIO_Q
+  say "SÓ ROUPA. NADA DE FESTA AQUI."
+end
+on MOVER ARMARIO_Q
+  say "PESADO DEMAIS."
+end
+
+# ====================================================================== GARAGEM
+on ANDAR PORTA_G
+  put ego QUARTO 28 112
+end
+on OLHAR PORTA_G
+  say "VOLTA PRO MEU QUARTO."
+end
+on OLHAR CAIXAS
+  if ego LOPER
+    start loper_caixas
+  else
+    say "CAIXAS DE MUDANÇA. TEM UM VÃO|EMBAIXO DA PRATELEIRA."
+  endif
+end
+on MOVER CAIXAS
+  if ego LOPER
+    start loper_caixas
+  else
+    say "PESAM MAIS QUE EU. SÓ UM|CACHORRO PASSA NAQUELE VÃO."
+  endif
+end
+on PEGAR CAIXAS
+  if ego LOPER
+    start loper_caixas
+  else
+    say "PESAM MAIS QUE EU."
+  endif
+end
+on ANDAR CAIXAS
+  if ego LOPER
+    start loper_caixas
+  endif
+end
+script loper_caixas
+  if var BOMBA_ACHADA 1
+    say "AU? (SÓ POEIRA LÁ ATRÁS.)"
+    stop
+  endif
+  if owned MOEDA
+    say "AU! (A BOCA DO LOPER ESTÁ CHEIA.)"
+    stop
+  endif
+  setvar BOMBA_ACHADA 1
+  give BOMBA LOPER
+  sound PEGAR
+  say "AU! (O LOPER VOLTOU COM A BOMBA|DE AR NA BOCA.)"
+end
+on OLHAR ARMARIO_G
+  if state ARMARIO_G 0
+    say "O ARMÁRIO DA GARAGEM."
+  else
+    say "ABERTO."
+  endif
+end
+on ABRIR ARMARIO_G
+  if ego LOPER
+    say "AU! (PATAS NÃO ABREM ARMÁRIO.)"
+    stop
+  endif
+  sound GAVETA
+  state ARMARIO_G 1
+  state CAPACETE 1
+  state GUIA 1
+end
+on FECHAR ARMARIO_G
+  if ego LOPER
+    say "AU! (PATAS NÃO FECHAM ARMÁRIO.)"
+    stop
+  endif
+  sound GAVETA
+  state ARMARIO_G 0
+  state CAPACETE 0
+  state GUIA 0
+end
+on PEGAR CAPACETE
+  if ego LOPER
+    say "AU! (É MAIOR QUE A CABEÇA DELE.)"
+    stop
+  endif
+  destroy CAPACETE
+  setvar CAPACETE_OK 1
+  say "CAPACETE DIRETO NA CABEÇA."
+  waitmsg
+  sayas MAE_VOZ "AGORA SIM."
+end
+on PEGAR GUIA
+  if ego LOPER
+    say "AU! (O LOPER MORDE A GUIA E|FOGE COM ELA. E DEVOLVE.)"
+    stop
+  endif
+  if var LOPER_ON 1
+    if inroom LOPER GARAGEM
+      start guia
+      stop
+    endif
+  endif
+  pickup GUIA
+  say "PEGUEI A GUIA. AGORA É USAR A|GUIA NO LOPER."
+end
+on DAR ARTHUR with GUIA
+  start guia
+end
+on USAR LOPER with GUIA
+  start guia
+end
+on DAR LOPER with GUIA
+  start guia
+end
+script guia
+  destroy GUIA
+  setvar GUIA_OK 1
+  say "PRENDI A GUIA NA COLEIRA DO|LOPER."
+  waitmsg
+  sayas LOPER "AU! AU! (ELE ACHA QUE É PASSEIO.)"
+end
+on OLHAR MAE
+  if ego LOPER
+    say "AU! (CHEIRO DE CAFÉ. O LOPER|SENTA BONITINHO.)"
+  else
+    say "MINHA MÃE. QUANDO ELA CRUZA OS|BRAÇOS, É MELHOR OBEDECER."
+  endif
+end
+on FALAR MAE
+  if ego LOPER
+    say "AU!"
+    waitmsg
+    narrate "(A MÃE FAZ CARINHO NO LOPER.)"
+    stop
+  endif
+  if var CONV 0
+    sayas MAE_VOZ "OS CONVITES ESTÃO NA GAVETA|DA SUA ESCRIVANINHA."
+    stop
+  endif
+  sayas MAE_VOZ "SÓ SAI DE CAPACETE E COM O|LOPER NA GUIA. ESTÃO NO ARMÁRIO."
+  waitmsg
+  sayas MAE_VOZ "E VOLTA ANTES DO BOLO CHEGAR.|NÃO ME FAÇA IR ATRÁS DE VOCÊ!"
+end
+on OLHAR BICICLETA
+  if var PNEU 0
+    say "PNEU MURCHO. A BOMBA DE AR|CAIU ATRÁS DAS CAIXAS."
+  else
+    say "PRONTA PRA RODAR. COM CESTINHA|PRO LOPER."
+  endif
+end
+on USAR BICICLETA with BOMBA
+  start encher
+end
+script encher
+  if var PNEU 1
+    say "O PNEU JÁ ESTÁ CHEIO."
+    stop
+  endif
+  sound BOMBA
+  setvar PNEU 1
+  state BICICLETA 1
+  say "PSSST, PSSST... PNEU CHEIO!"
+end
+room GARAGEM enter
+  if var PNEU 1
+    state BICICLETA 1
+  endif
+end
+on USAR BICICLETA
+  start sair
+end
+on ANDAR PORTAO
+  start sair
+end
+on OLHAR PORTAO
+  say "A RUA. ITU INTEIRA ME ESPERA."
+end
+script sair
+  if ego LOPER
+    say "AU! (O LOPER NÃO ALCANÇA O PEDAL.)"
+    stop
+  endif
+  if var CONV 0
+    say "E OS CONVITES? ESTÃO NA GAVETA!"
+    stop
+  endif
+  if var PNEU 0
+    say "COM PNEU MURCHO NÃO VOU LONGE."
+    stop
+  endif
+  if var LOPER_ON 0
+    say "NÃO VOU SEM O LOPER. ELE AINDA|ESTÁ DORMINDO."
+    stop
+  endif
+  if var CAPACETE_OK 0
+    sayas MAE_VOZ "CAPACETE, ARTHUR!"
+    stop
+  endif
+  if var GUIA_OK 0
+    sayas MAE_VOZ "E A GUIA DO LOPER?"
+    stop
+  endif
+  sound BUZINA
+  sayas MAE_VOZ "VOLTA ANTES DO BOLO!"
+  waitmsg
+  start viagem_mapa
+end
+script viagem_mapa
+  put LOPER MAPA 56 118
+  put ARTHUR MAPA 40 116
+  setego ARTHUR
+end
+
+# ====================================================================== MAPA DE ITU
+room MAPA enter
+  if var ATO 0
+    setvar ATO 1
+    say "ITU INTEIRA PELA FRENTE.|POR ONDE COMEÇO?"
+  endif
+end
+on ANDAR M_CASA
+  put LOPER GARAGEM 230 118
+  put ARTHUR GARAGEM 200 114
+  setego ARTHUR
+end
+on OLHAR M_CASA
+  say "MINHA CASA. O BOLO MORA LÁ."
+end
+on ANDAR M_CENTRO
+  start ir_centro
+end
+on OLHAR M_CENTRO
+  say "A PRAÇA DA MATRIZ, OS MUSEUS,|O BOM JESUS E O MERCADO."
+end
+on ANDAR M_VARVITO
+  start ir_varvito
+end
+on OLHAR M_VARVITO
+  say "O PARQUE DO VARVITO: PEDRAS|DE MILHÕES DE ANOS."
+end
+on ANDAR M_EXAGEROS
+  start ir_exageros
+end
+on OLHAR M_EXAGEROS
+  say "A PRAÇA DOS EXAGEROS. TUDO|LÁ É GIGANTE."
+end
+on ANDAR M_ESTACAO
+  start ir_estacao
+end
+on OLHAR M_ESTACAO
+  say "A ESTAÇÃO DO TREM REPUBLICANO."
+end
+on ANDAR M_ESTADIO
+  start ir_estadio
+end
+on OLHAR M_ESTADIO
+  say "O ESTÁDIO DO ITUANO."
+end
+script ir_centro
+  put LOPER PRACA 84 118
+  put ARTHUR PRACA 64 114
+  setego ARTHUR
+end
+script ir_varvito
+  put LOPER VARVITO 236 118
+  put ARTHUR VARVITO 200 114
+  setego ARTHUR
+end
+script ir_exageros
+  put LOPER EXAGEROS 200 118
+  put ARTHUR EXAGEROS 220 114
+  setego ARTHUR
+end
+script ir_estacao
+  put LOPER ESTACAO 64 118
+  put ARTHUR ESTACAO 40 114
+  setego ARTHUR
+end
+script ir_estadio
+  put LOPER ESTADIO 236 118
+  put ARTHUR ESTADIO 200 114
+  setego ARTHUR
+end
+
+# volta para o mapa pela bicicleta (so o Arthur pedala; o Loper vai na cestinha)
+script pedalar
+  if ego LOPER
+    say "AU! (O LOPER NÃO ALCANÇA O PEDAL.)"
+    stop
+  endif
+  sound BUZINA
+  start viagem_mapa
+end
+on OLHAR BIKE_P
+  say "MINHA BICICLETA. VOLTA PRO MAPA."
+end
+on OLHAR BIKE_V
+  say "MINHA BICICLETA. VOLTA PRO MAPA."
+end
+on OLHAR BIKE_ES
+  say "MINHA BICICLETA. VOLTA PRO MAPA."
+end
+on OLHAR BIKE_X
+  say "MINHA BICICLETA. VOLTA PRO MAPA."
+end
+on OLHAR BIKE_ST
+  say "MINHA BICICLETA. VOLTA PRO MAPA."
+end
+on USAR BIKE_P
+  start pedalar
+end
+on ANDAR BIKE_P
+  start pedalar
+end
+on USAR BIKE_V
+  start pedalar
+end
+on ANDAR BIKE_V
+  start pedalar
+end
+on USAR BIKE_ES
+  start pedalar
+end
+on ANDAR BIKE_ES
+  start pedalar
+end
+on USAR BIKE_X
+  start pedalar
+end
+on ANDAR BIKE_X
+  start pedalar
+end
+on USAR BIKE_ST
+  start pedalar
+end
+on ANDAR BIKE_ST
+  start pedalar
+end
+
+# ====================================================================== convites (CONV: 1 = pegou, +1 por amigo)
+script entregue
+  sound PEGAR
+  if var CONV 2
+    narrate "FALTAM 8 CONVITES."
+  endif
+  if var CONV 3
+    narrate "FALTAM 7 CONVITES."
+  endif
+  if var CONV 4
+    narrate "FALTAM 6 CONVITES."
+  endif
+  if var CONV 5
+    narrate "FALTAM 5 CONVITES."
+  endif
+  if var CONV 6
+    narrate "FALTAM 4 CONVITES."
+  endif
+  if var CONV 7
+    narrate "FALTAM 3 CONVITES."
+  endif
+  if var CONV 8
+    narrate "FALTAM 2 CONVITES."
+  endif
+  if var CONV 9
+    narrate "FALTA SÓ 1 CONVITE!"
+  endif
+  if var CONV 10
+    start final
+  endif
+end
+script ja_tem
+  say "ESSE JÁ TEM CONVITE."
+end
+
+# ====================================================================== PRACA DA MATRIZ (Anne)
+on ANDAR P_REP
+  if ego LOPER
+    narrate "O GUARDA: CACHORRO NÃO ENTRA,|NEM SE FOR REPUBLICANO."
+    stop
+  endif
+  put ego REPUBLICANO 28 112
+end
+on OLHAR P_REP
+  say "O MUSEU REPUBLICANO. UM CASARÃO|DO TEMPO DO IMPÉRIO."
+end
+on ABRIR P_REP
+  say "ESTÁ ABERTO. É SÓ ENTRAR."
+end
+on OLHAR MATRIZ
+  if ego LOPER
+    say "AU? (CHEIRO DE VELA.)"
+  else
+    say "A MATRIZ DA CANDELÁRIA. LÁ|DENTRO É TUDO DOURADO."
+  endif
+end
+on ABRIR MATRIZ
+  say "HOJE NÃO. TENHO CONVITE PRA|ENTREGAR."
+end
+on OLHAR PLACA
+  say "UMA PLACA DE BRONZE SOBRE A|CONVENÇÃO REPUBLICANA."
+end
+on LER PLACA
+  if ego LOPER
+    say "O LOPER NÃO SABE LER. AINDA."
+    stop
+  endif
+  setvar DATA 1
+  say "18 DE ABRIL DE 1873: AQUI PERTO|NASCEU A IDEIA DA REPÚBLICA."
+end
+on OLHAR ORELHAO
+  say "O ORELHÃO GIGANTE. EM ITU ATÉ|O PROBLEMA É GRANDE."
+end
+on USAR ORELHAO
+  say "ALÔ? NINGUÉM ATENDE. ELE É SÓ|DE ENFEITE."
+end
+on OLHAR PIPA
+  if state PIPA 0
+    say "A PIPA DA ANNE, ENROSCADA LÁ|NO ALTO DO ORELHÃO."
+  else
+    say "NÃO TEM MAIS PIPA LÁ EM CIMA."
+  endif
+end
+on PEGAR PIPA
+  if ego LOPER
+    say "AU! AU! (O LOPER PULA...)"
+    waitmsg
+    narrate "(O LOPER DESISTIU NO SEGUNDO|PULO.)"
+    stop
+  endif
+  if state PIPA 0
+    say "ALTO DEMAIS. PRECISO DE ALGUMA|COISA BEM COMPRIDA."
+  endif
+end
+on USAR PIPA with VARA
+  start soltar_pipa
+end
+on USAR ORELHAO with VARA
+  start soltar_pipa
+end
+script soltar_pipa
+  if var F_ANNE 0
+    cutscene on
+    destroy VARA
+    sound PEGAR
+    state PIPA 1
+    state ANNE 1
+    setvar F_ANNE 1
+    say "UM CUTUCÃO DE BAMBU... SOLTOU!"
+    waitmsg
+    sayas VOZ "MINHA PIPA! VOCÊ É O MAIOR!"
+    waitmsg
+    cutscene off
+  endif
+end
+on OLHAR SEMAFORO
+  say "ELE FICA VERDE DEVAGAR. TUDO|AQUI É TAMANHO FAMÍLIA."
+end
+on OLHAR ANNE
+  if ego LOPER
+    say "AU! (CHEIRO DE PIPOCA.)"
+  else
+    say "A ANNE. NUNCA ESTÁ SEM UMA PIPA."
+  endif
+end
+on FALAR ANNE
+  if var F_ANNE 0
+    sayas VOZ "MINHA PIPA ENROSCOU NO ORELHÃO.|ATÉ O ORELHÃO DAQUI É ALTO!"
+  endif
+  if var F_ANNE 1
+    sayas VOZ "VALEU! E ESSE ENVELOPE AÍ NA|SUA MÃO?"
+  endif
+  if var F_ANNE 2
+    sayas VOZ "DOMINGO EU VOU. COM PIPA!"
+  endif
+end
+on DAR ANNE with CONVITES
+  if var F_ANNE 0
+    sayas VOZ "AGORA NÃO! MINHA PIPA ESTÁ|PRESA LÁ EM CIMA!"
+  endif
+  if var F_ANNE 1
+    setvar F_ANNE 2
+    incvar CONV
+    sayas VOZ "FESTA? EU LEVO A PIPA!"
+    waitmsg
+    start entregue
+    stop
+  endif
+  if var F_ANNE 2
+    start ja_tem
+  endif
+end
+on ANDAR R_BOMJESUS
+  put ego BOMJESUS 20 114
+end
+on OLHAR R_BOMJESUS
+  say "A RUA DESCE PRO LARGO DO BOM|JESUS E PRO MERCADO."
+end
+
+# ====================================================================== MUSEU REPUBLICANO (Helena)
+on ANDAR SAIDA_R
+  put ego PRACA 28 112
+end
+on OLHAR SAIDA_R
+  say "VOLTA PRA PRAÇA."
+end
+on OLHAR QUADRO
+  say "UM QUADRO DA CONVENÇÃO. MUITO|BIGODE, NENHUMA DATA."
+end
+on OLHAR VITRINE
+  say "SÓ CANETA DE PENA E BIGODE."
+end
+on ABRIR VITRINE
+  say "NO MUSEU SE OLHA COM OS OLHOS."
+end
+on OLHAR ESTANTE
+  say "LIVROS MAIS VELHOS QUE MEU AVÔ."
+end
+on LER ESTANTE
+  say "TUDO EM LETRA DESENHADA. NÃO|ENTENDO NADA."
+end
+on OLHAR HELENA
+  say "A HELENA, ESCREVENDO O TRABALHO|DE HISTÓRIA."
+end
+on FALAR HELENA
+  if var F_HELENA 0
+    if var DATA 0
+      sayas VOZ "NÃO SAIO DAQUI SEM A DATA DA|CONVENÇÃO DE ITU."
+      stop
+    endif
+    cutscene on
+    say "18 DE ABRIL DE 1873! ESTÁ NA|PLACA DA PRAÇA."
+    waitmsg
+    setvar F_HELENA 1
+    sayas VOZ "SALVOU MEU TRABALHO! TOMA ESSA|LUPA, PRO DANIEL."
+    waitmsg
+    give LUPA ARTHUR
+    sound PEGAR
+    sayas VOZ "ELE VIVE COLADO NAS PEDRAS."
+    waitmsg
+    cutscene off
+    stop
+  endif
+  if var F_HELENA 1
+    sayas VOZ "TRABALHO PRONTO! O QUE MAIS?"
+  endif
+  if var F_HELENA 2
+    sayas VOZ "DOMINGO EU VOU. DE CADERNO."
+  endif
+end
+on DAR HELENA with CONVITES
+  if var F_HELENA 0
+    sayas VOZ "DEPOIS. PRIMEIRO A DATA DA|CONVENÇÃO."
+  endif
+  if var F_HELENA 1
+    setvar F_HELENA 2
+    incvar CONV
+    sayas VOZ "UMA FESTA! VAI ENTRAR PRA|HISTÓRIA."
+    waitmsg
+    start entregue
+    stop
+  endif
+  if var F_HELENA 2
+    start ja_tem
+  endif
+end
+
+# ====================================================================== MUSEU DA ENERGIA (Gustavo)
+on ANDAR SAIDA_E
+  put ego BOMJESUS 216 114
+end
+on OLHAR SAIDA_E
+  say "VOLTA PRO LARGO DO BOM JESUS."
+end
+on OLHAR LAMPADA
+  if state LAMPADA 0
+    say "UMA LÂMPADA ANTIGA, APAGADA."
+  else
+    say "ACESA. ENERGIA DE BRAÇO."
+  endif
+end
+on OLHAR MANIVELA
+  say "UM GERADOR DE MANIVELA LIGADO|NA LÂMPADA."
+end
+on USAR MANIVELA
+  start manivela
+end
+on MOVER MANIVELA
+  start manivela
+end
+on LIGAR MANIVELA
+  start manivela
+end
+on LIGAR LAMPADA
+  start manivela
+end
+script manivela
+  if var F_GUSTAVO 0
+    cutscene on
+    sound GERADOR
+    say "VRRRRRRRR..."
+    waitmsg
+    state LAMPADA 1
+    setvar F_GUSTAVO 1
+    sayas VOZ "ACENDEU! EU VI A ENERGIA NASCER!"
+    waitmsg
+    give PILHAS ARTHUR
+    sound PEGAR
+    sayas VOZ "TOMA ESSAS PILHAS DO MEU KIT.|O RAUL PEDIU NO GRUPO."
+    waitmsg
+    cutscene off
+  else
+    say "A LÂMPADA JÁ ESTÁ BRILHANDO."
+  endif
+end
+on OLHAR TURBINA
+  say "UMA TURBINA DE 1900 E POUCO.|PESA MAIS QUE O BAIRRO."
+end
+on USAR TURBINA
+  say "NEM COM DEZ ARTHURS."
+end
+on OLHAR GUSTAVO
+  say "O GUSTAVO. VIDRADO EM TUDO QUE|TEM FIO."
+end
+on FALAR GUSTAVO
+  if var F_GUSTAVO 0
+    sayas VOZ "SE ALGUÉM GIRAR A MANIVELA, EU|VEJO A ENERGIA NASCER!"
+  endif
+  if var F_GUSTAVO 1
+    sayas VOZ "VIU SÓ? E ESSE ENVELOPE?"
+  endif
+  if var F_GUSTAVO 2
+    sayas VOZ "LEVO UMA LANTERNA PRA FESTA."
+  endif
+end
+on DAR GUSTAVO with CONVITES
+  if var F_GUSTAVO 0
+    sayas VOZ "ESPERA. PRIMEIRO A LÂMPADA!"
+  endif
+  if var F_GUSTAVO 1
+    setvar F_GUSTAVO 2
+    incvar CONV
+    sayas VOZ "FESTA? EU VOU, COM CERTEZA!"
+    waitmsg
+    start entregue
+    stop
+  endif
+  if var F_GUSTAVO 2
+    start ja_tem
+  endif
+end
+
+# ====================================================================== LARGO DO BOM JESUS (Lorena)
+on ANDAR R_PRACA
+  put ego PRACA 236 114
+end
+on OLHAR R_PRACA
+  say "SOBE PRA PRAÇA DA MATRIZ."
+end
+on ANDAR R_MERCADO
+  put ego MERCADO 20 114
+end
+on OLHAR R_MERCADO
+  say "O MERCADO MUNICIPAL. CHEIRO DE|PASTEL."
+end
+on ANDAR P_ENERGIA
+  if ego LOPER
+    narrate "O GUARDA: CACHORRO NÃO ENTRA.|NEM COM PILHA."
+    stop
+  endif
+  put ego ENERGIA 28 112
+end
+on OLHAR P_ENERGIA
+  say "O MUSEU DA ENERGIA, NUM SOBRADO|ANTIGO."
+end
+on OLHAR IGREJA_BJ
+  say "A IGREJA DO BOM JESUS."
+end
+on OLHAR POMBOS
+  if ego LOPER
+    start loper_pombos
+  else
+    say "UNS CINQUENTA POMBOS, TODOS|OLHANDO PRA LORENA."
+  endif
+end
+on ANDAR POMBOS
+  if ego LOPER
+    start loper_pombos
+  endif
+end
+on PEGAR POMBOS
+  if ego LOPER
+    start loper_pombos
+  else
+    say "POMBO NÃO SE PEGA. SE ALIMENTA."
+  endif
+end
+script loper_pombos
+  sound POMBOS
+  say "AU! AU! (OS POMBOS VOAM...|E VOLTAM.)"
+  waitmsg
+  narrate "(O LOPER ACHA QUE ELES SÃO|BRINQUEDO.)"
+end
+on USAR POMBOS with MILHO
+  start milho
+end
+on DAR LORENA with MILHO
+  start milho
+end
+script milho
+  destroy MILHO
+  sound POMBOS
+  setvar F_LORENA 1
+  narrate "(OS POMBOS CERCAM O MILHO.)"
+  waitmsg
+  sayas VOZ "SALVOU MINHA REPUTAÇÃO COM|OS POMBOS!"
+end
+on OLHAR LORENA
+  if ego LOPER
+    say "AU! (CHEIRO DE MILHO. OU DE|POMBO.)"
+  else
+    say "A LORENA, CERCADA DE POMBOS."
+  endif
+end
+on FALAR LORENA
+  if var F_LORENA 0
+    sayas VOZ "PROMETI ALIMENTAR OS POMBOS E|O MILHO ACABOU."
+    waitmsg
+    sayas VOZ "ELES NÃO ACEITAM DESCULPA."
+  endif
+  if var F_LORENA 1
+    sayas VOZ "ELES ESTÃO FELIZES. E VOCÊ,|O QUE TEM AÍ?"
+  endif
+  if var F_LORENA 2
+    sayas VOZ "DOMINGO! SEM POMBO, PROMETO."
+  endif
+end
+on DAR LORENA with CONVITES
+  if var F_LORENA 0
+    sayas VOZ "SEM MILHO OS POMBOS NÃO ME|DEIXAM SAIR!"
+  endif
+  if var F_LORENA 1
+    setvar F_LORENA 2
+    incvar CONV
+    sayas VOZ "UMA FESTA! ADORO!"
+    waitmsg
+    start entregue
+    stop
+  endif
+  if var F_LORENA 2
+    start ja_tem
+  endif
+end
+
+# ====================================================================== MERCADO (Rodrigues)
+on ANDAR R_BJ
+  put ego BOMJESUS 232 114
+end
+on OLHAR R_BJ
+  say "VOLTA PRO LARGO DO BOM JESUS."
+end
+on OLHAR BANCA
+  if ego LOPER
+    say "AU! AU! (O TIO JOGOU UM PEDAÇO|DE LINGUIÇA.)"
+    waitmsg
+    narrate "(O LOPER ESTÁ FELIZ. ISSO NÃO|RESOLVE NADA.)"
+  else
+    say "A BANCA DO TIO. PASTEL DE ITU:|PEDIU UM, VEM TRÊS."
+  endif
+end
+on OLHAR TIO
+  say "O TIO DA BANCA. CONHECE ITU|INTEIRA."
+end
+on FALAR TIO
+  if var F_ROD 0
+    sayas MAE_VOZ "O PASTEL É UMA MOEDA, MOLEQUE.|PEDIU UM, VEM TRÊS."
+  else
+    sayas MAE_VOZ "VOLTE SEMPRE, MOLEQUE!"
+  endif
+end
+on DAR TIO with MOEDA
+  if ego LOPER
+    sayas MAE_VOZ "MOEDA BABADA NÃO! DÁ PRO SEU|DONO PRIMEIRO."
+    stop
+  endif
+  cutscene on
+  destroy MOEDA
+  sound MOEDA
+  setvar F_ROD 1
+  say "UM PASTEL PRO MEU AMIGO, TIO."
+  waitmsg
+  sayas VOZ "VOCÊ É UM IRMÃO, ARTHUR!"
+  waitmsg
+  give MILHO ARTHUR
+  sound PEGAR
+  sayas MAE_VOZ "LEVA ESSE MILHO PRA LORENA. E|PODE PEGAR A VARA DE BAMBU."
+  waitmsg
+  cutscene off
+end
+on OLHAR PASTEL
+  if ego LOPER
+    say "AU! AU! AU! (PASTEL!)"
+  else
+    say "UM PASTEL DO TAMANHO DE UM|TIJOLO."
+  endif
+end
+on PEGAR PASTEL
+  sayas MAE_VOZ "É UMA MOEDA, MOLEQUE."
+end
+on OLHAR VARA
+  say "UMA VARA DE BAMBU, BEM COMPRIDA."
+end
+on PEGAR VARA
+  if ego LOPER
+    say "AU! (COMPRIDA DEMAIS PRA BOCA.)"
+    stop
+  endif
+  if var F_ROD 0
+    sayas MAE_VOZ "NÃO É DE GRAÇA, MOLEQUE."
+    stop
+  endif
+  pickup VARA
+  say "UMA VARA DE BAMBU. ALCANÇA|QUALQUER COISA."
+end
+on OLHAR FRUTAS
+  say "MANGA, CAJU E UMA MELANCIA DO|TAMANHO DE ITU."
+end
+on OLHAR RODRIGUES
+  say "O RODRIGUES, AJUDANDO NA BANCA."
+end
+on FALAR RODRIGUES
+  if var F_ROD 0
+    sayas VOZ "ESTOU COM FOME E SEM UM TOSTÃO."
+  endif
+  if var F_ROD 1
+    sayas VOZ "MELHOR PASTEL DA VIDA. E ESSE|ENVELOPE?"
+  endif
+  if var F_ROD 2
+    sayas VOZ "DOMINGO EU LEVO O PASTEL."
+  endif
+end
+on DAR RODRIGUES with CONVITES
+  if var F_ROD 0
+    sayas VOZ "COM FOME EU NÃO PENSO EM FESTA."
+  endif
+  if var F_ROD 1
+    setvar F_ROD 2
+    incvar CONV
+    sayas VOZ "FESTA COM BOLO? JÁ ESTOU LÁ!"
+    waitmsg
+    start entregue
+    stop
+  endif
+  if var F_ROD 2
+    start ja_tem
+  endif
+end
+on DAR RODRIGUES with MOEDA
+  sayas VOZ "DÁ PRO TIO. ELE QUE MANDA NO|PASTEL."
+end
+
+# ====================================================================== VARVITO (Daniel)
+on OLHAR ROCHA
+  if ego LOPER
+    say "AU? (CHEIRO DE PEDRA ANTIGA.)"
+  else
+    say "O VARVITO: CAMADAS DE UM LAGO|DA ERA DO GELO."
+  endif
+end
+on USAR ROCHA with LUPA
+  start lupa
+end
+on DAR DANIEL with LUPA
+  start lupa
+end
+script lupa
+  cutscene on
+  destroy LUPA
+  setvar F_DANIEL 1
+  say "RISCOS NA PEDRA! UMA GELEIRA|PASSOU POR AQUI!"
+  waitmsg
+  sayas VOZ "INCRÍVEL! VOCÊ TEM OLHO DE|GEÓLOGO!"
+  waitmsg
+  cutscene off
+end
+on OLHAR LAGO
+  say "O LAGO DO PARQUE. TEM PEIXE,|NÃO TEM GELEIRA."
+end
+on OLHAR DANIEL
+  say "O DANIEL, COM O NARIZ NA PEDRA."
+end
+on FALAR DANIEL
+  if var F_DANIEL 0
+    sayas VOZ "DIZEM QUE TEM MARCA DE GELEIRA|AQUI. NÃO VEJO NADA."
+  endif
+  if var F_DANIEL 1
+    sayas VOZ "MARCAS DE GELEIRA! E ESSE|ENVELOPE?"
+  endif
+  if var F_DANIEL 2
+    sayas VOZ "LEVO UMA PEDRA DE PRESENTE."
+  endif
+end
+on DAR DANIEL with CONVITES
+  if var F_DANIEL 0
+    sayas VOZ "SÓ SAIO DAQUI QUANDO ACHAR A|MARCA DA GELEIRA."
+  endif
+  if var F_DANIEL 1
+    setvar F_DANIEL 2
+    incvar CONV
+    sayas VOZ "FESTA? FECHADO!"
+    waitmsg
+    start entregue
+    stop
+  endif
+  if var F_DANIEL 2
+    start ja_tem
+  endif
+end
+
+# ====================================================================== ESTACAO (Raul)
+on OLHAR PREDIO
+  say "A ESTAÇÃO DE ITU, DE TIJOLO|VERMELHO."
+end
+on OLHAR TREM
+  if ego LOPER
+    say "AU! (CHEIRO DE CARVÃO.)"
+  else
+    say "A LOCOMOTIVA VERDE DO TREM|REPUBLICANO. QUE BELEZA!"
+  endif
+end
+on OLHAR RAUL
+  say "O RAUL, COM A CÂMERA APONTADA|PRO TREM."
+end
+on FALAR RAUL
+  if var F_RAUL 0
+    sayas VOZ "SEM PILHA, SEM FOTO. SEM FOTO,|NÃO SAIO."
+  endif
+  if var F_RAUL 1
+    sayas VOZ "FOTO TIRADA! E ESSE ENVELOPE?"
+  endif
+  if var F_RAUL 2
+    sayas VOZ "VOU LEVAR A FOTO PRA FESTA."
+  endif
+end
+on DAR RAUL with PILHAS
+  cutscene on
+  destroy PILHAS
+  setvar F_RAUL 1
+  sayas VOZ "PILHAS! AGORA SIM..."
+  waitmsg
+  sound APITO
+  narrate "PIUÍÍÍ! A LOCOMOTIVA APITA."
+  waitmsg
+  sayas VOZ "CLIQUE! A FOTO DO ANO!"
+  waitmsg
+  cutscene off
+end
+on DAR RAUL with CONVITES
+  if var F_RAUL 0
+    sayas VOZ "SEM FOTO NÃO SAIO. CADÊ UMA|PILHA?"
+  endif
+  if var F_RAUL 1
+    setvar F_RAUL 2
+    incvar CONV
+    sayas VOZ "VOU LEVAR A FOTO PRA FESTA!"
+    waitmsg
+    start entregue
+    stop
+  endif
+  if var F_RAUL 2
+    start ja_tem
+  endif
+end
+
+# ====================================================================== PRACA DOS EXAGEROS (Sbrissa)
+on LER BILHETE
+  if ego LOPER
+    say "O LOPER NÃO SABE LER. AINDA."
+    stop
+  endif
+  say "SE ACHAR, GANHA. TEM QUE TER|FARO! ASSINADO: SBRISSA."
+end
+on OLHAR BILHETE
+  say "UM BILHETE NO CHÃO."
+end
+on PEGAR BILHETE
+  say "MELHOR DEIXAR AÍ. É REGRA DO|JOGO."
+end
+on OLHAR CADEIRA
+  if ego LOPER
+    if var F_SB 0
+      setvar FARO 1
+      sound LATIDO
+      say "AU! AU! AU! (O LOPER ABANA O|RABO PRA CADEIRA.)"
+    else
+      say "AU! (CHEIRO DE SBRISSA.)"
+    endif
+  else
+    say "UMA CADEIRA GIGANTE. DÁ PRA|MORAR EMBAIXO."
+  endif
+end
+on FALAR CADEIRA
+  if ego LOPER
+    say "AU! AU!"
+    stop
+  endif
+  if var F_SB 1
+    say "OI, CADEIRA."
+    stop
+  endif
+  if var FARO 0
+    say "OI, CADEIRA. (ELA NÃO RESPONDE.)"
+    stop
+  endif
+  cutscene on
+  say "ACHEI VOCÊ!"
+  waitmsg
+  state SBRISSA 1
+  setvar F_SB 1
+  sayas VOZ "AH, NÃO! O LOPER ME DEDUROU!"
+  waitmsg
+  cutscene off
+end
+on OLHAR LAPIS
+  if ego LOPER
+    say "AU? (CHEIRO DE TINTA.)"
+  else
+    say "UM LÁPIS GIGANTE. A SBRISSA É|MAGRA, MAS NÃO TANTO."
+  endif
+end
+on OLHAR BANCO
+  if ego LOPER
+    say "AU? (CHEIRO DE TINTA.)"
+  else
+    say "UM BANCO GIGANTE. NINGUÉM|EMBAIXO. ACHO."
+  endif
+end
+on OLHAR SBRISSA
+  say "A SBRISSA, CAMPEÃ DE|ESCONDE-ESCONDE. ATÉ HOJE."
+end
+on FALAR SBRISSA
+  if var F_SB 1
+    sayas VOZ "TÁ BOM, VOCÊ GANHOU. E AGORA?"
+  endif
+  if var F_SB 2
+    sayas VOZ "NA FESTA EU ME ESCONDO DE NOVO."
+  endif
+end
+on DAR SBRISSA with CONVITES
+  if var F_SB 1
+    setvar F_SB 2
+    incvar CONV
+    sayas VOZ "UMA FESTA? ACHOU A CONVIDADA!"
+    waitmsg
+    start entregue
+    stop
+  endif
+  if var F_SB 2
+    start ja_tem
+  endif
+end
+
+# ====================================================================== ESTADIO (Bernardes)
+on OLHAR PORTAO_ST
+  say "A BOLA ROLOU PRA BAIXO DO|PORTÃO. SÓ PASSA CACHORRO."
+end
+on ABRIR PORTAO_ST
+  say "TRANCADO. HOJE NÃO TEM JOGO."
+end
+on OLHAR BOLA
+  if var BOLA_CHEIA 0
+    say "A BOLA DO BERNARDES. MURCHA."
+  else
+    say "A BOLA, CHEIA DE NOVO."
+  endif
+end
+on PEGAR BOLA
+  if ego LOPER
+    if owned MOEDA
+      say "AU! (A BOCA DO LOPER ESTÁ CHEIA.)"
+      stop
+    endif
+    if owned BOMBA
+      say "AU! (A BOCA DO LOPER ESTÁ CHEIA.)"
+      stop
+    endif
+    pickup BOLA
+    say "AU! (O LOPER VOLTOU COM A BOLA,|MURCHA E BABADA.)"
+  else
+    say "MEU BRAÇO NÃO PASSA DEBAIXO|DO PORTÃO."
+  endif
+end
+on USAR BOLA with BOMBA
+  start encher_bola
+end
+on USAR BOMBA with BOLA
+  start encher_bola
+end
+script encher_bola
+  if var BOLA_CHEIA 1
+    say "A BOLA JÁ ESTÁ CHEIA."
+    stop
+  endif
+  sound BOMBA
+  setvar BOLA_CHEIA 1
+  say "PSSST, PSSST... BOLA CHEIA!"
+end
+on OLHAR BERNARDES
+  say "O BERNARDES. JOGA BOLA ATÉ|DORMINDO."
+end
+on FALAR BERNARDES
+  if var F_BER 0
+    sayas VOZ "SEM BOLA NÃO TEM JOGO. SEM|JOGO NÃO TEM BERNARDES."
+  endif
+  if var F_BER 1
+    sayas VOZ "QUE GOLAÇO! E ESSE ENVELOPE?"
+  endif
+  if var F_BER 2
+    sayas VOZ "DOMINGO TEM FESTA E TEM JOGO."
+  endif
+end
+on DAR BERNARDES with BOLA
+  if var BOLA_CHEIA 0
+    sayas VOZ "MURCHA ASSIM? NEM PRA GOLEIRO."
+    stop
+  endif
+  cutscene on
+  destroy BOLA
+  setvar F_BER 1
+  sayas VOZ "AGORA SIM!"
+  waitmsg
+  sound CHUTE
+  narrate "O BERNARDES CHUTA NO PORTÃO."
+  waitmsg
+  sayas VOZ "GOOOOOOL!"
+  waitmsg
+  cutscene off
+end
+on DAR BERNARDES with CONVITES
+  if var F_BER 0
+    sayas VOZ "PRIMEIRO A BOLA. DEPOIS A GENTE|CONVERSA."
+  endif
+  if var F_BER 1
+    setvar F_BER 2
+    incvar CONV
+    sayas VOZ "FESTA? EU LEVO A BOLA!"
+    waitmsg
+    start entregue
+    stop
+  endif
+  if var F_BER 2
+    start ja_tem
+  endif
+end
+
+# ====================================================================== ATO 3: a festa
+script final
+  cutscene on
+  waitmsg
+  sayas MAE_VOZ "ARTHUR! O BOLO CHEGOU DA|CONFEITARIA. VOLTA PRA CASA!"
+  waitmsg
+  say "TODOS OS CONVITES ENTREGUES!"
+  waitmsg
+  setvar ATO 3
+  music FESTA
+  put LOPER FESTA 156 118
+  put ARTHUR FESTA 128 116
+  setego ARTHUR
+  delay 30
+  narrate "DOMINGO, NA CASA DO ARTHUR."
+  waitmsg
+  sayas MAE_VOZ "E OS CONVITES, ARTHUR?"
+  waitmsg
+  say "NOVE ENTREGUES. ZERO SOBRANDO."
+  waitmsg
+  sound LATIDO
+  sayas LOPER "AU! AU!"
+  waitmsg
+  sayas VOZ "PARABÉNS, ARTHUR!"
+  waitmsg
+  narrate "FIM. OBRIGADO POR JOGAR!|A FESTA DO ARTHUR"
+  loop
+    delay 200
+  endloop
+end
+on OLHAR BOLO
+  say "UM BOLO DE CHOCOLATE COM 12|VELAS. QUASE 12."
+end
