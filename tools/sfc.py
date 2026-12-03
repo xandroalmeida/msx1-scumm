@@ -384,6 +384,7 @@ class ScriptCompiler:
         self.vars = {}
         self.n = 0
         self.texts, self.textsym = [], {}
+        self.alias = {}
 
     def say(self, b, who, s):
         """falas vao para bancos de texto (fora do banco GLOBAL): SAYB quem, banco, ponteiro"""
@@ -416,6 +417,7 @@ class ScriptCompiler:
         return self.rooms[name]
 
     def var(self, name):
+        name = self.alias.get(name, name)      # VAR_ALIAS: variavel de um ato reaproveita a de outro
         if name not in self.vars:
             if len(self.vars) >= MAX_VARS:
                 raise BuildError('variaveis demais')
@@ -823,7 +825,7 @@ def build(gamedir, outdir):
     # ---------------- banco GLOBAL
     G = Blob(L)
     G.ref('script:boot'); G.ref('verbs'); G.ref('defaults'); G.ref('objects'); G.u8(len(objs))
-    G.ref('rooms'); G.ref('font'); G.ref('sprites'); G.u8(64)
+    G.ref('rooms'); G.ref('font'); G.ref('sprites'); nspr_at = len(G.b); G.u8(0)
     G.ref('actors'); G.u8(len(actors)); G.u8(len(VERBS)); G.ref('costumes')
     G.u8(game.NARRATOR_COLOR); G.u8(game.UI_COLOR << 4 | 1)
     G.ref('sfx'); G.ref('music'); G.ref('notes'); G.ref('save'); G.u8(len(game.SAVE))
@@ -921,7 +923,8 @@ def build(gamedir, outdir):
     npats = len(pats)
     if npats > MARKER_PAT:
         raise BuildError(f'padroes de sprite demais: {npats} (max {MARKER_PAT})')
-    pats += [bytes(32)] * (MARKER_PAT - len(pats))
+    # so os padroes usados; seta e cursor vao logo depois (o engine os copia para 62 e 63)
+    G.b[nspr_at] = npats
     pats += [sprite16(getattr(game, 'MARKER', MARKER), 'A'), sprite16(game.CURSOR, 'A')]
     for p in pats:
         G.raw(p)
@@ -960,6 +963,10 @@ def build(gamedir, outdir):
         G.label(f'verbname:{i}'); G.text(label, wrap=False)
 
     sc = ScriptCompiler(G, objs, rooms, actors, sounds, music)
+    sc.alias = dict(getattr(game, 'VAR_ALIAS', {}))
+    for k, v in sc.alias.items():
+        if k == v or v in sc.alias:
+            raise BuildError(f'VAR_ALIAS: {k} -> {v} invalido')
     entries = {o['name']: [] for o in game.OBJECTS}
     defaults = {}
     for ln, head, body in parse_scu(os.path.join(gamedir, 'script.scu')):
@@ -1097,7 +1104,7 @@ def build(gamedir, outdir):
             'name': o['name'], 'room': rooms.get(o['room'], 0), 'rect': o.get('rect'),
             'actor': actors.get(o.get('actor'), 0),
             'img': [obj_imgs.get((o['name'], s)) for s in (0, 1)]}
-    layout['vars'] = sc.vars
+    layout['vars'] = dict(sc.vars, **{k: sc.vars[v] for k, v in sc.alias.items() if v in sc.vars})
     layout['objids'] = objs
     layout['rooms_ids'] = rooms
     layout['verbs'] = {v: list(game.VERB_LAYOUT[i][1:3]) for i, v in enumerate(VERBS)}

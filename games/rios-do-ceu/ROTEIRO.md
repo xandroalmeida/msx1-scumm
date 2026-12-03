@@ -1,6 +1,6 @@
 # OS RIOS DO CÉU — Uma Odisseia pelo Portal de Tritão
 
-*Roteiro, versão 2 (aprovado; atualizado na implementação: Rui e o TATU-bola pintados na cena, limite de objetos do engine subiu para 128). Ficção científica original: do filme vêm só o gênero e o clima (Terra em crise,
+*Roteiro, versão 2 (aprovado; atualizado na implementação: Rui e o TATU-bola pintados na cena, limite de objetos do engine subiu para 128, ajustes do ato 3 listados no fim do ato). Ficção científica original: do filme vêm só o gênero e o clima (Terra em crise,
 portal no espaço, dilatação do tempo, mãe e filha separadas pelos anos). Nomes, personagens, cenas,
 falas e enredo são próprios.*
 
@@ -223,6 +223,14 @@ VOLTAVA QUANDO CHOVESSE."* A Dalva: *"PENSEI EM TRAZER A CHUVA COMIGO."* No hang
 *"EU CONSERTEI. SABIA QUE VOCÊ IA PRECISAR."* Último puzzle, a quatro mãos: a Dalva USA o FRASCO COM o
 AVIÃO para carregar os esporos; a Lia LIGA o motor. As duas decolam.
 
+**Como ficou na implementação (ato 3):**
+- a Camarinha fica ao lado do porão (porta estreita com vigia);
+- o VARAL fica dentro do quarto e é objeto de cena: PEGAR VARAL já monta a antena na janela;
+- o número de série do módulo é **FX-0413**; a Dalva o lê (OLHAR MÓDULO) e manda pela ARACI;
+- a Dalva carrega os ESPOROS no Beija-Flor (USAR ESPOROS COM BEIJA-FLOR) e a Lia LIGA o motor;
+- o TATU e o Rui ficam na cápsula no reencontro e aparecem no epílogo só em fala;
+- a cantiga só derruba o módulo depois que a Lia abre o canal no console de Alcântara.
+
 **Epílogo.** O Beija-Flor sobre a chapada, soltando um rastro de luz verde. As nuvens se formam. A
 primeira gota cai no outdoor do Ferrão, e depois todas. Crianças na praça com a boca aberta para o céu.
 O Rui, na vila, lê um jornal: *"O BAHIA FOI CAMPEÃO QUANTAS VEZES?!"* O TATU se enrola em bola debaixo
@@ -244,9 +252,9 @@ da chuva no PSG. *"FIM."*
 | DIÁRIO (da JACI-1) | destroços em Maira | Dalva | dica da sombra para o Rui |
 | CABO | Rui | TATU | travessia do rio de luz |
 | PARAQUEDAS | Rui | TATU | fazer sombra na Orvalheira |
-| FRASCO (criogênico) | porão | Dalva | guardar os esporos vivos |
+| FRASCO (criogênico) | porão | Dalva | guardar os esporos vivos (vira o item ESPOROS) |
 | ESPOROS | Orvalheira | Dalva | a chuva, no final |
-| VARAL | quintal, 2114 | Lia (33) | antena do rádio no ato 3 |
+| VARAL (objeto de cena) | quarto, 2114 | Lia (33) | antena do rádio no ato 3 |
 | FITA | rádio, 2114 | Lia → Zé | provar que a Dalva está viva |
 | CRACHÁ | quiosque abandonado | Lia → Zé | o Zé volta a ser o Zé |
 

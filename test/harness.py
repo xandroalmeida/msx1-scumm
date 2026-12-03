@@ -34,6 +34,8 @@ ACCENTS = {'#': 'Á', '$': 'Ã', '%': 'Â', '&': 'À', '*': 'É', '+': 'Ê', ';'
            '>': 'Ô', '@': 'Ú', '[': 'Ç'}
 
 msx = MSX(os.path.join(B, GAME + '.rom'), os.path.join(B, 'engine.map'))
+import vivo as _vivo
+VIVO = _vivo.liga(msx)              # VIVO=1: tempo real, tela transmitida no navegador
 fails, step = [], [0]
 t0 = time.time()
 
@@ -173,7 +175,7 @@ def skip_cutscene(limit=6000):
     for i in range(limit):
         if not msx.peek('cutscene'):
             return
-        msx.keys = {'space'} if i % 8 < 2 else set()
+        msx.keys = {'space'} if i % (150 if VIVO else 8) < 2 else set()   # ao vivo: ~2,5 s por fala
         msx.run_frames(1)
     raise RuntimeError('cutscene nao terminou')
 

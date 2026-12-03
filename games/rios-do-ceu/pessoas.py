@@ -182,10 +182,37 @@ TATU_BOLA = _check('TATU_BOLA', [
     '....AAAAAAAA....',
 ])
 
+# Ze da Bomba aos 60 e tantos (2114): cabelo e bigode brancos, farda azul-escura de vigia. 24x33
+ZE_VELHO = _check('ZE_VELHO', _tr([
+    '........WWWWWWWW........',
+    '.......WWWWWWWWWW.......',
+    '........WSSSSSSW........',
+    '........SSKSSKSS........',
+    '........SSSSSSSS........',
+    '........SWWWWWWS........',
+    '........SSSSSSSS........',
+    '.........SSSSSS.........',
+    '.....BBBBBBBBBBBBBB.....',
+    '.....BBBBBBYYBBBBBB.....',
+    '.....BBBBBBBBBBBBBB.....',
+    '.....BBBBBBBBBBBBBB.....',
+    '.....BBBBBBBBBBBBBB.....',
+    '.....BBBBBBBBBBBBBB.....',
+    '.....SSSBBBBBBBBSSS.....',
+    '.....SSSBBBBBBBBSSS.....',
+    '.......KKKKKKKKKK.......',
+    '.......BBBBBBBBBB.......',
+] + ['.......BBBB.BBBB........'] * 13 + [
+    '......KKKKK.KKKKK.......',
+    '......KKKKK.KKKKK.......',
+]))
+
 # carimbos por sala (game.py e art/manifest.py usam a mesma lista)
 SPRITES = {
     'VILA': [pe(72, 104, ZEFA), pe(184, 70, ZE)],
     'PLATAFORMA': [pe(64, 104, CELESTE), pe(104, 84, FERRAO_HOLO)],
     'PORAO': [pe(48, 104, TATU_BOLA, {'TATU_BOLA': 0})],
     'CLAREIRA': [pe(160, 104, RUI, {'RUI': 0})],
+    'VILA2': [pe(112, 104, FERRAO_HOLO)],
+    'CONTROLE': [pe(208, 104, ZE_VELHO, {'ZE2': 0})],
 }

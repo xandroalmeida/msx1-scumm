@@ -159,6 +159,9 @@ class MSX:
 
     # ------------------------------------------------------------ video
     def screenshot(self, path, scale=3):
+        self.render().resize((256 * scale, 192 * scale), Image.NEAREST).save(path)
+
+    def render(self):
         r = self.regs
         nt = (r[2] & 0x0F) * 0x400
         ct = 0x2000 if r[3] & 0x80 else 0
@@ -207,4 +210,4 @@ class MSX:
                         drawn[sy][sx] = True
                         if color:
                             px[sx, sy] = PALETTE[color]
-        img.resize((256 * scale, 192 * scale), Image.NEAREST).save(path)
+        return img

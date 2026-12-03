@@ -1,0 +1,40 @@
+{
+  "ordem": 4,
+  "titulo": "Os Rios do Céu",
+  "subtitulo": "Uma Odisseia pelo Portal de Tritão",
+  "genero": "Ficção científica para toda a família",
+  "chamada": "Faz seis anos que não chove na Chapada. Do outro lado de um portal perto de Netuno cresce uma árvore que faz chover. Lá, cada hora custa sete anos aqui.",
+  "historia": [
+    "Chapada Diamantina, Bahia, 2091. Os rios voadores, a umidade que a Amazônia mandava pelo céu, secaram. A água que sobra é vendida pelo Consórcio Ferrão, em quiosques com o slogan \"cada gota, um direito (nosso)\".",
+    "Além do Portal de Tritão, perto de Netuno, gira uma estrela de nêutrons, o Boitatá. No planeta Caapora cresce a Orvalheira, uma árvore luminosa cujos esporos fazem chover. A pilota Dalva Moreno é chamada para buscá-los e deixa na Terra a filha Lia, de 10 anos, com uma promessa: \"volto quando chover\".",
+    "Mas perto do Boitatá o tempo corre diferente. Quando a Dalva voltar, a menina terá 33 anos, e será ela quem vai trazer a mãe para casa. Uma cantiga de ninar de cinco notas liga as duas através do tempo."
+  ],
+  "personagens": [
+    ["DALVA", "pilota de avião semeador e ex-astronauta. Prática, seca nas palavras, carinhosa sem dizer."],
+    ["LIA", "a filha: radioamadora de 10 anos no começo; engenheira de 33 no fim."],
+    ["TATU", "robô de sondagem em forma de tatu-bola. Passa por qualquer escotilha, boia em rio de luz e morre de medo de tudo."],
+    ["RUI TAVARES", "o astronauta da JACI-1, perdido em Caapora. Para ele passaram 90 minutos; ele só quer saber se o Bahia subiu."],
+    ["ARACI", "a IA da nave Iraúna. Gentil, mas às vezes fala com uma voz que não é dela."],
+    ["OTÁVIO FERRÃO", "o dono da água. Se voltar a chover, a água dele não vale nada."]
+  ],
+  "destaques": ["3 atos, 18 salas", "4 personagens jogáveis", "duas datas ao mesmo tempo"],
+  "capa": "titulo",
+  "telas": ["quarto", "hangar", "plataforma", "cabine", "boitata", "maira", "gruta", "clareira", "rio", "flores", "camarinha", "vila2", "controle_livre", "reencontro", "epilogo"],
+  "solucao": [
+    {"tela": "quarto", "texto": "<b>Ato 1, Lia.</b> ABRIR ARMÁRIO, PEGAR VARA, PEGAR CAIXINHA. USAR VARA COM JANELA (a antena) e LIGAR RÁDIO: a Agência chama a Dalva."},
+    {"tela": "vila", "texto": "No quintal, FALAR com a DALVA: ela recusa. Na vila, FALAR com a VÓ ZEFA, que dá o BILHETE. De volta ao quintal, DAR BILHETE para a DALVA."},
+    {"tela": "hangar", "texto": "Troque para a Dalva (T). PEGAR IODETO; na vila, DAR IODETO para o ZÉ (ganha o QUEROSENE). No quintal, USAR QUEROSENE COM BEIJA-FLOR."},
+    {"tela": "despedida", "texto": "A despedida: a Dalva TOCA o APITO e DÁ o APITO para a LIA; a Lia DÁ a CAIXINHA para a DALVA. A Dalva ANDA até o BEIJA-FLOR."},
+    {"tela": "plataforma", "texto": "Em Alcântara: FALAR com a DRA. CELESTE e ANDAR até a TORRE. Lançamento!"},
+    {"tela": "tatu", "texto": "<b>Ato 2.</b> No PORÃO, PEGAR TANQUE e PEGAR FRASCO. TOCAR CAIXINHA perto do robô: o TATU acorda."},
+    {"tela": "boia", "texto": "Com o TATU: ANDAR até a ECLUSA e ABRIR a BOIA (pega a CARTA). Na cabine, DAR CARTA para a DALVA. A Dalva: USAR CARTA COM CONSOLE (o salto)."},
+    {"tela": "maira", "texto": "Clique em MAIRA na janela. ABRIR DESTROÇOS (o DIÁRIO). O TATU PEGA a BROCA e DÁ para a Dalva. Na GRUTA, USAR BROCA COM VEIO DE HÉLIO. De volta à nave, USAR TANQUE COM CONSOLE."},
+    {"tela": "clareira", "texto": "Clique em CAAPORA. FALAR com o RUI (o CABO) e DAR DIÁRIO para o RUI (o PARAQUEDA). DAR CABO e PARAQUEDA para o TATU."},
+    {"tela": "flores", "texto": "TATU: pela TRILHA, USAR CABO COM RIO DE LUZ; na Orvalheira, USAR PARAQUEDA COM ORVALHEIRA. Dalva: atravesse pela OUTRA MARGEM e PEGAR FLORES (os ESPOROS). Volte à CLAREIRA e ao MÓDULO DE POUSO."},
+    {"tela": "camarinha", "texto": "<b>Ato 3.</b> Pelo porão, vá à CAMARINHA e LIGAR MONITOR: as mensagens da Lia e o bloqueio do Ferrão. O jogo passa para a Lia em 2114."},
+    {"tela": "antena2", "texto": "Lia, 2114: PEGAR VARAL (vira antena) e LIGAR RÁDIO: a caixinha da mãe, gravada na FITA. Na VILA, PEGAR CRACHÁ no quiosque e seguir a estrada até ALCÂNTARA."},
+    {"tela": "controle_livre", "texto": "DAR CRACHÁ e depois DAR FITA para o ZÉ: ele libera o console. Dalva: OLHAR MÓDULO (número de série) e FALAR com a ARACI para mandá-lo. Lia: USAR CONSOLE (canal aberto)."},
+    {"tela": "reencontro", "texto": "A cantiga nas duas pontas: a Dalva TOCA a CAIXINHA no porão e a Lia TOCA o APITO em Alcântara. No quintal de 2116: a Dalva USA ESPOROS COM BEIJA-FLOR e a Lia LIGA o BEIJA-FLOR."},
+    {"tela": "epilogo", "texto": "Chove na Chapada. FIM."}
+  ]
+}

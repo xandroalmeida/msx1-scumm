@@ -199,6 +199,8 @@ def paint_porao(c):
     ship_wall(c)
     c.panel(4, 52, 26, 48, '#5a6070', bevel=1.5)                   # porta para a cabine
     c.rect(15, 54, 4, 44, '#20242c')
+    c.panel(44, 52, 26, 48, '#5a6070', bevel=1.5)                  # porta estreita da camarinha (vigia redonda)
+    c.ellipse(57, 64, 5, 5, '#80e0ff')
     c.panel(84, 28, 32, 40, '#30344a', bevel=1)                    # painel onde o modulo esta ligado
     c.panel(120, 40, 60, 4, '#8a90a0', bevel=1)                    # prateleira
     c.panel(120, 72, 60, 4, '#8a90a0', bevel=1)
@@ -343,6 +345,86 @@ def post_titulo(c):
     c.vignette(0.25)
 
 
+# ====================================================================== ATO 3: duas datas
+def paint_camarinha(c):
+    ship_wall(c)
+    c.panel(4, 52, 26, 48, '#5a6070', bevel=1.5)                   # porta para o porao
+    c.rect(15, 54, 4, 44, '#20242c')
+    c.panel(74, 32, 54, 38, '#101420', bevel=1.5)                  # monitor de mensagens
+    c.vgrad(78, 36, 46, 30, '#1a6a9a', '#0a2a4a')
+    c.panel(146, 66, 80, 14, '#a0a8b8', bevel=1)                   # beliche: duas camas
+    c.panel(146, 86, 80, 14, '#a0a8b8', bevel=1)
+    c.rect(150, 62, 30, 4, '#e04070'); c.rect(150, 82, 30, 4, '#40a0e0')
+    c.ellipse(212, 30, 18, 14, '#5a6070'); c.ellipse(212, 30, 14, 11, '#02020a')   # vigia
+    c.glow(212, 30, 8, '#ffffff', 0.8)
+
+
+def paint_quarto2(c):
+    paint_quarto(c)
+    c.rect(0, 0, 256, 100, '#302010', 0.35)                        # 23 anos depois: poeira, luz de fim de tarde
+
+
+def paint_janela2(c, s):
+    c.rect(54, 28, 52, 44, '#4a2410')
+    c.vgrad(58, 32, 44, 36, '#e07040', '#f0c070')
+    c.poly([(58, 56), (70, 50), (86, 52), (102, 46), (102, 68), (58, 68)], '#7a3a20')
+    c.rect(78, 32, 2, 36, '#4a2410'); c.rect(58, 49, 44, 2, '#4a2410')
+    if s == 1:                                                     # o arame do varal virou antena
+        c.line(100, 70, 112, 16, '#c0c0c0', 1); c.line(112, 16, 120, 66, '#c0c0c0', 1)
+
+
+def paint_varal(c, s):
+    if s == 0:
+        c.line(140, 22, 214, 26, '#c0c0c0', 1)
+        c.rect(150, 23, 10, 12, '#40a0e0'); c.rect(176, 24, 12, 10, '#e04070'); c.rect(198, 25, 8, 12, '#f0f0f0')
+
+
+def paint_vila2(c):
+    sertao(c, 66)
+    c.cylinder(24, 0, 76, 98, '#c02828')                           # torre-reservatorio do Ferrao
+    c.ellipse(62, 40, 14, 20, '#f0d040')
+    c.panel(104, 92, 32, 6, '#505060', bevel=1)                    # projetor do holograma
+    c.glow(120, 80, 20, '#40e0ff', 0.4)
+    c.panel(160, 30, 70, 66, '#7a3a2a', bevel=1)                   # quiosque abandonado
+    c.rect(168, 46, 54, 26, '#201010'); c.panel(162, 72, 66, 6, '#9a7a3a', bevel=1)
+
+
+def paint_cracha(c, s):
+    c.rect(178, 74, 10, 7, '#f0f0f0'); c.rect(180, 76, 6, 3, '#c02828')
+
+
+def paint_controle(c):
+    c.vgrad(0, 0, 256, 100, '#1a1e30', '#2a3048')                  # sala de controle de Alcantara, noite
+    c.panel(4, 52, 26, 48, '#4a5060', bevel=1.5)                   # porta
+    c.rect(40, 8, 112, 56, '#0a0c18')                              # janelao: a torre de lancamento la fora
+    c.vgrad(44, 12, 104, 48, '#0a1040', '#3a2a6a')
+    c.rect(112, 20, 6, 40, '#d04020')
+    c.panel(144, 66, 72, 34, '#3a4060', bevel=1.5)                 # console de retransmissao
+    for i in range(5):
+        c.rect(150 + i * 13, 72, 9, 5, ('#40e0ff', '#f0c040', '#40ff70')[i % 3])
+    c.rect(164, 48, 2, 18, '#202020'); c.ellipse(165, 48, 4, 4, '#404040')   # microfone
+    c.panel(232, 10, 20, 20, '#303030', bevel=1)                   # alto-falante
+
+
+def paint_hangar2(c):
+    paint_hangar(c)
+    c.rect(0, 0, 256, 62, '#ff6020', 0.25)                         # 2116: fim de tarde
+    c.ellipse(36, 88, 22, 14, '#e0e0e0'); c.rect(14, 70, 44, 18, '#d0d0d0')   # a capsula pousada
+    c.poly([(10, 60), (36, 50), (62, 60)], '#e04040')
+
+
+def paint_epilogo(c):
+    c.vgrad(0, 0, 256, 70, '#3a4a6a', '#8090a0')                   # nuvens de chuva sobre a chapada
+    for i in range(14):
+        c.ellipse(10 + i * 19, 16 + (i % 3) * 8, 24, 12, '#5a6a80')
+    sertao_chao = '#7a3a1c'
+    c.vgrad(0, 70, 256, 58, '#9a5a30', sertao_chao)
+    c.poly([(140, 40), (170, 34), (200, 38), (170, 44)], '#f0c020')  # o Beija-Flor com rastro verde
+    c.line(0, 50, 140, 40, '#40ff70', 2)
+    for i in range(60):
+        c.line((i * 37) % 256, (i * 23) % 100, (i * 37) % 256 - 2, (i * 23) % 100 + 8, '#a0c0ff', 1)
+
+
 # ====================================================================== salas
 FLOOR = [(16, 104, 247, 124)]
 ROOMS = [
@@ -363,6 +445,15 @@ ROOMS = [
          sprites=P.SPRITES['CLAREIRA']),
     dict(name='RIO', width=32, paint=paint_rio, boxes=[(8, 104, 76, 124)], spawn=(36, 114)),
     dict(name='ORVALHEIRA', width=32, paint=paint_orvalheira, boxes=[(8, 104, 247, 124)], spawn=(36, 114)),
+    # ---- ato 3 (HANGAR2 e CAMARINHA antes: a sala da Dalva cabe em 4 bits na senha)
+    dict(name='HANGAR2', width=32, paint=paint_hangar2, boxes=[(8, 104, 247, 124)], spawn=(100, 114)),
+    dict(name='CAMARINHA', width=32, paint=paint_camarinha, boxes=[(16, 104, 247, 124)], spawn=(40, 114)),
+    dict(name='QUARTO2', width=32, paint=paint_quarto2, boxes=[(16, 104, 247, 124)], spawn=(128, 114)),
+    dict(name='VILA2', width=32, paint=paint_vila2, boxes=[(8, 104, 247, 124)], spawn=(24, 114),
+         sprites=P.SPRITES['VILA2']),
+    dict(name='CONTROLE', width=32, paint=paint_controle, boxes=[(16, 104, 247, 124)], spawn=(40, 114),
+         sprites=P.SPRITES['CONTROLE']),
+    dict(name='EPILOGO', width=32, paint=paint_epilogo, boxes=FLOOR),
     # tela de abertura (menu do engine): sempre a ultima sala, fica fora da senha
     dict(name='TITULO', width=32, paint=paint_titulo, post=post_titulo, boxes=FLOOR, title=True, music='TEMA'),
 ]
@@ -462,6 +553,7 @@ OBJECTS = [
     dict(name='PORTA_P', label='PORÃO', room='CABINE', rect=(28, 6, 4, 7), walk=(236, 112)),
     # ---- PORAO
     dict(name='SAIDA_PORAO', label='CABINE', room='PORAO', rect=(0, 6, 4, 7), walk=(22, 112)),
+    dict(name='PORTA_CAM', label='CAMARINHA', room='PORAO', rect=(5, 5, 4, 5), walk=(56, 112)),
     dict(name='TATU_BOLA', label='ROBÔ', room='PORAO', rect=(5, 10, 3, 3), walk=(70, 112),
          images=(0, 1)),
     dict(name='MODULO', label='MÓDULO', room='PORAO', rect=(11, 4, 3, 4), walk=(100, 112),
@@ -505,6 +597,38 @@ OBJECTS = [
     dict(name='ARVORE', label='ORVALHEIRA', room='ORVALHEIRA', rect=(11, 5, 10, 8), walk=(128, 112)),
     dict(name='COPA', label='FLORES', room='ORVALHEIRA', rect=(2, 0, 28, 5), walk=(128, 112),
          paint=paint_copa, images=(0, 1)),
+    # ---- HANGAR2 (2116, o reencontro)
+    dict(name='CAPSULA', label='CÁPSULA', room='HANGAR2', rect=(1, 6, 8, 7), walk=(64, 112)),
+    dict(name='AVIAO2', label='BEIJA-FLOR', room='HANGAR2', rect=(13, 4, 16, 8), walk=(132, 112)),
+    # ---- CAMARINHA
+    dict(name='SAIDA_CAM', label='PORÃO', room='CAMARINHA', rect=(0, 6, 4, 7), walk=(22, 112)),
+    dict(name='MONITOR', label='MONITOR', room='CAMARINHA', rect=(9, 4, 7, 5), walk=(100, 112)),
+    dict(name='BELICHE', label='BELICHE', room='CAMARINHA', rect=(18, 8, 10, 5), walk=(184, 112)),
+    dict(name='VIGIA', label='VIGIA', room='CAMARINHA', rect=(24, 2, 4, 3), walk=(212, 112)),
+    # ---- QUARTO2 (2114)
+    dict(name='PORTA_Q2', label='RUA', room='QUARTO2', rect=(0, 6, 5, 7), walk=(24, 110)),
+    dict(name='JANELA2', label='JANELA', room='QUARTO2', rect=(6, 2, 9, 8), walk=(80, 110),
+         paint=paint_janela2, images=(0, 1)),
+    dict(name='RADIO2', label='RÁDIO', room='QUARTO2', rect=(14, 8, 4, 3), walk=(128, 110)),
+    dict(name='VARAL', label='VARAL', room='QUARTO2', rect=(17, 2, 10, 3), walk=(176, 110),
+         paint=paint_varal, images=(0,)),
+    dict(name='DESENHO2', label='DESENHO', room='QUARTO2', rect=(21, 5, 3, 3), walk=(180, 110)),
+    dict(name='CAMA2', label='CAMA', room='QUARTO2', rect=(22, 10, 5, 3), walk=(196, 110)),
+    # ---- VILA2 (2114)
+    dict(name='SAIDA_V2', label='CASA', room='VILA2', rect=(0, 7, 2, 7), walk=(10, 112)),
+    dict(name='TORRE_F', label='TORRE FERRÃO', room='VILA2', rect=(3, 0, 10, 12), walk=(64, 112)),
+    dict(name='HOLO2', label='HOLOGRAMA', room='VILA2', rect=(14, 8, 3, 5), walk=(124, 112)),
+    dict(name='QUIOSQUE', label='QUIOSQUE', room='VILA2', rect=(20, 4, 9, 5), walk=(192, 112)),
+    dict(name='CRACHA', label='CRACHÁ', room='VILA2', rect=(22, 9, 2, 2), walk=(180, 112), item=True,
+         paint=paint_cracha, images=(0,)),
+    dict(name='ESTRADA2', label='ALCÂNTARA', room='VILA2', rect=(30, 7, 2, 7), walk=(246, 112)),
+    # ---- CONTROLE de Alcantara (2114)
+    dict(name='SAIDA_CT', label='VILA', room='CONTROLE', rect=(0, 6, 4, 7), walk=(20, 112)),
+    dict(name='JANELAO', label='JANELÃO', room='CONTROLE', rect=(5, 1, 14, 7), walk=(96, 112)),
+    dict(name='MICROFONE', label='MICROFONE', room='CONTROLE', rect=(19, 5, 3, 3), walk=(164, 112)),
+    dict(name='CONSOLE2', label='CONSOLE', room='CONTROLE', rect=(18, 8, 8, 5), walk=(172, 112)),
+    dict(name='ZE2', label='ZÉ', room='CONTROLE', rect=(26, 8, 3, 5), walk=(196, 112), images=(0, 1)),
+    dict(name='ALTOFALANTE', label='ALTO-FALANTE', room='CONTROLE', rect=(29, 1, 3, 3), walk=(236, 112)),
     # ---- itens sem lugar no cenario
     dict(name='APITO', label='APITO', room=None, item=True, rect=(0, 0, 1, 1)),
     dict(name='BILHETE', label='BILHETE', room=None, item=True, rect=(0, 0, 1, 1)),
@@ -514,6 +638,7 @@ OBJECTS = [
     dict(name='CABO', label='CABO', room=None, item=True, rect=(0, 0, 1, 1)),
     dict(name='PARAQUEDAS', label='PARAQUEDA', room=None, item=True, rect=(0, 0, 1, 1)),
     dict(name='ESPOROS', label='ESPOROS', room=None, item=True, rect=(0, 0, 1, 1)),
+    dict(name='FITA', label='FITA', room=None, item=True, rect=(0, 0, 1, 1)),
     # ---- atores
     dict(name='DALVA', label='DALVA', room=None, actor='DALVA'),
     dict(name='LIA', label='LIA', room=None, actor='LIA'),
@@ -605,8 +730,8 @@ COSTUMES = {
         '..BBAAAAAAAABB..',
         '..AAAAAAAAAAAA..',
     ], bottom=_LEGS_KID),
-    # Lia aos 33: cabelo solto longo (A, ciano da jaqueta), rosto e maos (B); calca azul e botas pretas
-    'LIA2': dict(halves=2, colors=(CYAN, LRED, DBLUE, BLACK), top=[
+    # Lia aos 33: lenco e jaqueta magenta (A, o mesmo do vestido de menina), rosto e maos (B); calca azul e botas pretas
+    'LIA2': dict(halves=2, colors=(MAGENTA, LRED, DBLUE, BLACK), top=[
         '.....AAAAAA.....',
         '....AAAAAAAAA...',
         '...AAAAAAAAAAA..',
@@ -672,6 +797,7 @@ SOUNDS = {
     'BRILHO': [(60 - (i % 8) * 5, None, 12 - i // 3) for i in range(32)],
     'ECLUSA': [(None, 8 + i // 4, 12) for i in range(30)] + [(None, 16, v) for v in range(11, 0, -2)],
     'CHOQUE': [(None, 0, 15), (30, 0, 15), (None, 2, 14), (25, 0, 14)] * 3 + [(None, 4, v) for v in (10, 6, 3)],
+    'CHUVA': [(None, 1 + (i * 5) % 4, 7 + (i % 3)) for i in range(48)] + [(None, 2, v) for v in (6, 4, 2)],
     'PAPEL': [(None, 24, 7), (None, 20, 8), (None, 26, 6), (None, 22, 5), (None, 28, 3)],
 }
 
@@ -694,6 +820,12 @@ MUSIC = {
                       'c2:1 r:3 c2:1 r:3 c2:1 r:3 c2:1 r:3 c2:1 r:3 c2:1 r:3 c2:1 r:3 c2:1 r:3'),
 }
 
+# final: a cantiga em tom maior, mais viva
+MUSIC['FINAL'] = dict(unit=7, loop=True, vol=(10, 8),
+                      a='g4:4 e4:4 a4:4 g4:4 d5:8 r:4 g4:4 e4:4 a4:4 b4:4 c5:8 r:4 '
+                        'e5:4 d5:4 c5:4 a4:4 g4:4 e4:4 d4:4 e4:4 c5:16',
+                      b='c3:8 g2:8 f2:8 c3:8 c3:8 g2:8 f2:8 g2:8 c3:8 a2:8 f2:8 g2:8 c3:16')
+
 # ====================================================================== senha
 SAVE = [
     ('var', 'ATO', 2), ('var', 'CHAMADO', 1), ('var', 'RECUSA', 1), ('var', 'CONVENCIDA', 1),
@@ -711,14 +843,22 @@ SAVE = [
     ('owner', 'CARTA', 3), ('owner', 'DIARIO', 3), ('owner', 'BROCA', 3), ('owner', 'TANQUE', 3),
     ('owner', 'FRASCO', 3), ('owner', 'CABO', 3), ('owner', 'PARAQUEDAS', 3), ('owner', 'ESPOROS', 3),
     ('room', 'TATU', 4),
+    # ato 3: as variaveis reaproveitam bits dos atos 1 e 2 (VAR_ALIAS) e sao zeradas no inicio do ato
+    ('room', 'LIA2', 5), ('owner', 'FITA', 3), ('owner', 'CRACHA', 3),
+    ('state', 'MODULO', 1),
 ]
+
+# variavel do ato 3 -> variavel dos atos 1/2 que ja nao e lida (mesmo bit da senha). Zeradas em fim_ato2.
+VAR_ALIAS = {'MSGS': 'CHAMADO', 'LEU': 'RECUSA', 'SERIE': 'CONVENCIDA', 'VARAL_OK': 'ABAST',
+             'CRACHA_OK': 'BRIEF', 'PORTAO': 'RUI_FALOU', 'CANAL': 'DIARIO_OK', 'TOCOU_L': 'POUSOU',
+             'TOCOU_D': 'CARTA_PEGA', 'CARREGOU': 'DIARIO_PEGO'}
 
 # salas por onde cada jogavel anda (campos de sala da senha com menos de 5 bits)
 SAVE_ROOMS = {
     'LIA': ('QUARTO', 'HANGAR', 'VILA'),
     'DALVA': ('QUARTO', 'HANGAR', 'VILA', 'PLATAFORMA', 'CABINE', 'PORAO', 'BOIA', 'MAIRA', 'GRUTA',
-              'CLAREIRA', 'RIO', 'ORVALHEIRA'),
-    'TATU': ('CABINE', 'PORAO', 'BOIA', 'MAIRA', 'GRUTA', 'CLAREIRA', 'RIO', 'ORVALHEIRA'),
+              'CLAREIRA', 'RIO', 'ORVALHEIRA', 'HANGAR2', 'CAMARINHA'),
+    'TATU': ('CABINE', 'PORAO', 'BOIA', 'MAIRA', 'GRUTA', 'CLAREIRA', 'RIO', 'ORVALHEIRA', 'CAMARINHA'),
 }
 
 CURSOR = [

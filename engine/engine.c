@@ -1368,7 +1368,12 @@ void main(void)
         vdp_write(0x1000 + (TILE_HLNUM + id) * 8, (const uint8_t *)U16(H_FONT) + ('0' + id - 32) * 8, 8);
         vdp_fill(0x3000 + (TILE_HLNUM + id) * 8, HL_COLOR, 8);
     }
-    vdp_write(SPRPAT, (const uint8_t *)U16(H_SPRITES), (uint16_t)U8(H_NSPR) * 32);
+    {   /* padroes dos figurinos e, logo depois na ROM, a seta e o cursor (62 e 63) */
+        const uint8_t *sp = (const uint8_t *)U16(H_SPRITES);
+        uint16_t n = (uint16_t)U8(H_NSPR) * 32;
+        vdp_write(SPRPAT, sp, n);
+        vdp_write(SPRPAT + MARKER_PAT * 32, sp + n, 64);
+    }
     vdp_fill(NAMETBL, TILE_SPACE, 768);
     title_screen();
     draw_verbs();

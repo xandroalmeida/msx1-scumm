@@ -50,6 +50,10 @@ end
 
 # ====================================================================== personagens
 on OLHAR DALVA
+  if ego LIA2
+    say "MINHA MÃE. MAIS NOVA DO QUE EU.|COMO PODE?"
+    stop
+  endif
   if ego LIA
     say "MINHA MÃE. JÁ FOI ASTRONAUTA.|HOJE SEMEIA NUVEM QUE NÃO VEM."
   else
@@ -66,6 +70,14 @@ end
 on FALAR DALVA
   if ego DALVA
     say "FALAR SOZINHA É COISA DE|QUEM MORA NO SERTÃO."
+    stop
+  endif
+  if ego LIA2
+    sayas LIA2 "O BEIJA-FLOR ESTÁ PRONTO, MÃE.|SÓ FALTA A CHUVA."
+    stop
+  endif
+  if ego TATU
+    sayas TATU "DALVA, O MANUAL NÃO FALA NADA|DE VOLTAR PRA CASA."
     stop
   endif
   if var CHAMADO 0
@@ -126,6 +138,12 @@ on USAR APITO
   start apito
 end
 script apito
+  if ego LIA2
+    if inroom LIA2 CONTROLE
+      start cantiga_lia
+      stop
+    endif
+  endif
   sound CANTIGA
   delay 70
   if ego DALVA
@@ -163,6 +181,10 @@ script caixinha
     if ego DALVA
       if state TATU_BOLA 0
         start acorda_tatu
+        stop
+      endif
+      if var ATO 3
+        start cantiga_dalva
         stop
       endif
     endif
@@ -723,6 +745,10 @@ on OLHAR ARACI
 end
 on FALAR ARACI
   sound ARACI
+  if var ATO 3
+    start araci3
+    stop
+  endif
   if var SALTO 0
     narrate "ARACI: O SALTO PELO PORTAL NÃO|ESTÁ AUTORIZADO, DALVA."
     stop
@@ -837,6 +863,10 @@ script pouso_maira
     say "SÓ A DALVA PILOTA. EU SÓ GRITO."
     stop
   endif
+  if var ATO 3
+    say "NÃO TEM MAIS NADA LÁ PRA MIM.|AGORA É VOLTAR PRA LIA."
+    stop
+  endif
   cutscene on
   sound MOTOR
   narrate "O MÓDULO DE POUSO DESCE ATÉ|O MAR DE VIDRO DE MAIRA."
@@ -850,6 +880,10 @@ end
 script pouso_caapora
   if ego TATU
     say "SÓ A DALVA PILOTA. EU SÓ GRITO."
+    stop
+  endif
+  if var ATO 3
+    say "NÃO TEM MAIS NADA LÁ PRA MIM.|AGORA É VOLTAR PRA LIA."
     stop
   endif
   if state TATU_BOLA 0
@@ -921,6 +955,13 @@ script acorda_tatu
 end
 on OLHAR MODULO
   if state MODULO 0
+    if var ATO 3
+      if var MSGS 1
+        say "NÚMERO DE SÉRIE: FX-0413.|A TERRA VAI PRECISAR DISSO."
+        setvar LEU 1
+        stop
+      endif
+    endif
     say "UM MÓDULO COM A GOTA DO FERRÃO,|LIGADO NA ARACI. LUZ VERMELHA."
     waitmsg
     say "ISSO NÃO ESTAVA NO PROJETO DA|NAVE. A \"ATUALIZAÇÃO\"..."
@@ -932,6 +973,10 @@ on ABRIR MODULO
   say "LACRADO. ETIQUETA: \"SÓ ABRE COM|AUTORIZAÇÃO DA TERRA\"."
 end
 on PEGAR MODULO
+  if state MODULO 1
+    say "APAGADO. FICA DE LEMBRANÇA PRO|FERRÃO."
+    stop
+  endif
   sound CHOQUE
   say "AI! DÁ CHOQUE. ESTÁ PROTEGIDO."
 end
@@ -1428,13 +1473,605 @@ end
 script fim_ato2
   cutscene on
   setvar ATO 3
+  setvar MSGS 0
+  setvar LEU 0
+  setvar SERIE 0
+  setvar VARAL_OK 0
+  setvar CRACHA_OK 0
+  setvar PORTAO 0
+  setvar CANAL 0
+  setvar TOCOU_L 0
+  setvar TOCOU_D 0
+  setvar CARREGOU 0
   delay 20
   sound ARACI
   narrate "ARACI: COMBUSTÍVEL, ESPOROS E UM|PASSAGEIRO A MAIS. ROTA: TERRA."
   waitmsg
   sayas DALVA "VINTE E TRÊS ANOS... LIA, ME|ESPERA MAIS UM POUCO."
   waitmsg
-  narrate "FIM DO ATO 2. F1 MOSTRA A SENHA.|(O ATO 3 VEM AÍ!)"
+  narrate "ATO 3: DUAS DATAS"
+  waitmsg
+  sound BIP
+  narrate "ARACI: CHEGARAM MENSAGENS DA|TERRA. VINTE E TRÊS ANOS DELAS."
+  waitmsg
+  narrate "ARACI: ESTÃO NO MONITOR DA|CAMARINHA, AO LADO DO PORÃO."
   waitmsg
   cutscene off
+end
+
+# ######################################################################## ATO 3: DUAS DATAS
+# Variaveis (VAR_ALIAS no game.py, zeradas em fim_ato2): MSGS LEU SERIE VARAL_OK CRACHA_OK PORTAO CANAL
+# TOCOU_L TOCOU_D CARREGOU
+
+on OLHAR LIA2
+  if ego LIA2
+    say "LIA MORENO, TRINTA E TRÊS ANOS.|ENGENHEIRA. DESEMPREGADA."
+  else
+    say "A LIA. MINHA MENINA. MAIS VELHA|DO QUE EU."
+  endif
+end
+on FALAR LIA2
+  if ego LIA2
+    say "CALMA, LIA. RESPIRA."
+    stop
+  endif
+  sayas LIA2 "VOCÊ DISSE QUE VOLTAVA QUANDO|CHOVESSE, MÃE."
+  waitmsg
+  sayas DALVA "PENSEI EM TRAZER A CHUVA COMIGO."
+end
+
+# ---------------------------------------------------------------- a ARACI (o radio da Dalva)
+script araci3
+  if state MODULO 1
+    narrate "ARACI: EU FALO COM A MINHA VOZ|DE NOVO. OBRIGADA, DALVA."
+    stop
+  endif
+  if var MSGS 0
+    narrate "ARACI: AS MENSAGENS DA TERRA|ESTÃO NA CAMARINHA."
+    stop
+  endif
+  if var SERIE 1
+    narrate "ARACI: O NÚMERO JÁ FOI. PARA A|LIA, CHEGOU DIAS DEPOIS."
+    stop
+  endif
+  if var LEU 0
+    say "ARACI, MANDA UMA MENSAGEM PRA|LIA. ELA PRECISA... DE QUÊ?"
+    waitmsg
+    narrate "ARACI: DO NÚMERO DE SÉRIE DO|MÓDULO DO PORÃO. SÓ VOCÊ LÊ."
+    stop
+  endif
+  cutscene on
+  say "ARACI, MANDA PRA LIA: MÓDULO|FX-0413. COM A NOSSA MÚSICA."
+  waitmsg
+  sound BIP
+  narrate "ARACI: TRANSMITINDO PELA BOIA.|PARA ELA, VAI LEVAR DIAS."
+  waitmsg
+  setvar SERIE 1
+  cutscene off
+end
+
+# ---------------------------------------------------------------- PORAO -> CAMARINHA
+on ANDAR PORTA_CAM
+  put ego CAMARINHA 30 114
+end
+on OLHAR PORTA_CAM
+  say "A CAMARINHA: O BELICHE E O|MONITOR DE MENSAGENS."
+end
+on ANDAR SAIDA_CAM
+  put ego PORAO 56 114
+end
+
+# ---------------------------------------------------------------- CAMARINHA
+on OLHAR MONITOR
+  if var ATO 3
+    if var MSGS 1
+      say "AS MENSAGENS DA LIA. SEI TODAS|DE COR."
+      stop
+    endif
+    say "O MONITOR DE MENSAGENS. UMA LUZ|PISCANDO: CHEGOU COISA."
+    stop
+  endif
+  say "O MONITOR DE MENSAGENS. NADA|NOVO DA TERRA."
+end
+on LIGAR MONITOR
+  start mensagens
+end
+on USAR MONITOR
+  start mensagens
+end
+script mensagens
+  if ego TATU
+    say "MEU MANUAL DIZ: NÃO MEXA NA|CORRESPONDÊNCIA DOS OUTROS."
+    stop
+  endif
+  if var ATO 2
+    say "NENHUMA MENSAGEM. A BOIA FICOU|DO OUTRO LADO DO PORTAL."
+    stop
+  endif
+  if var MSGS 1
+    sound BIP
+    narrate "LIA, 33: ME CHAMA PELA NOSSA|MÚSICA, MÃE."
+    stop
+  endif
+  cutscene on
+  sound BIP
+  delay 20
+  narrate "LIA, 11: MÃE, A VÓ DISSE QUE|VOCÊ ESTÁ DORMINDO NO ESPAÇO."
+  waitmsg
+  narrate "LIA, 16: MONTEI UMA ANTENA NOVA.|AINDA SEM CHUVA."
+  waitmsg
+  narrate "LIA, 22: ME FORMEI ENGENHEIRA.|VOCÊ NÃO VIU."
+  waitmsg
+  narrate "LIA, 27: A VÓ ZEFA SE FOI EM|PAZ. FALOU DE VOCÊ."
+  waitmsg
+  narrate "LIA, 33: O FERRÃO COMPROU A|AGÊNCIA. A ARACI É DELE."
+  waitmsg
+  narrate "LIA, 33: ME CHAMA PELA NOSSA|MÚSICA, MÃE."
+  waitmsg
+  sayas DALVA "...EU PERDI TUDO ISSO."
+  waitmsg
+  sound CHOQUE
+  narrate "VOZ ESTRANHA: ROTA DE RETORNO|BLOQUEADA. ORDEM DO CONSÓRCIO."
+  waitmsg
+  narrate "VOZ ESTRANHA: O MÓDULO SÓ CAI|COM AUTORIZAÇÃO DA TERRA."
+  waitmsg
+  setvar MSGS 1
+  sayas DALVA "O MÓDULO DO PORÃO. FERRÃO,|SEU MISERÁVEL."
+  waitmsg
+  give APITO LIA2
+  put LIA2 QUARTO2 128 114
+  setego LIA2
+  delay 20
+  narrate "ENQUANTO ISSO, NA CHAPADA...|2114."
+  waitmsg
+  sayas LIA2 "O FERRÃO ME DEMITIU. VOLTEI PRA|CASA DA VÓ. TUDO DO MESMO JEITO."
+  waitmsg
+  sayas LIA2 "SE A MÃE RESPONDER, VAI SER|PELO RÁDIO. SEMPRE FOI."
+  waitmsg
+  narrate "(T TROCA ENTRE A DALVA, NA NAVE,|E A LIA, NA TERRA)"
+  waitmsg
+  cutscene off
+end
+on OLHAR BELICHE
+  say "DUAS CAMAS. NA DE CIMA, A FOTO|DA LIA COM DEZ ANOS."
+end
+on ANDAR BELICHE
+  say "DORMIR AGORA? AQUI CADA SONECA|CUSTA UM ANIVERSÁRIO DELA."
+end
+on OLHAR VIGIA
+  say "O BOITATÁ GIRANDO LÁ FORA. O|FAROL MAIS CARO DO UNIVERSO."
+end
+
+# ---------------------------------------------------------------- QUARTO2 (2114)
+room QUARTO2 enter
+  music off
+  if var VARAL_OK 1
+    state VARAL 1
+    state JANELA2 1
+  endif
+end
+on ANDAR PORTA_Q2
+  put ego VILA2 20 114
+end
+on OLHAR PORTA_Q2
+  say "A PORTA DA RUA. A VILA AGORA É|DO FERRÃO."
+end
+on OLHAR JANELA2
+  if state JANELA2 0
+    say "A MESMA JANELA. A VARA DE PESCAR|QUEBROU FAZ DEZ ANOS."
+  else
+    say "O ARAME DO VARAL, ESTICADO BEM|ALTO. ANTENA DE RESPEITO."
+  endif
+end
+on OLHAR RADIO2
+  say "O RÁDIO DA MINHA INFÂNCIA. AINDA|LIGA. COM GRAVADOR DE FITA."
+end
+on LIGAR RADIO2
+  start radio2
+end
+on USAR RADIO2
+  start radio2
+end
+script radio2
+  if ego LIA2
+  else
+    stop
+  endif
+  if state JANELA2 0
+    sound CHIADO
+    say "SÓ CHIADO. SEM ANTENA ALTA NÃO|PEGO NEM A VILA."
+    stop
+  endif
+  if var PORTAO 1
+    sound CHIADO
+    say "SÓ CHIADO. A FITA JÁ ESTÁ COM|O ZÉ."
+    stop
+  endif
+  if owned FITA
+    sound CHIADO
+    say "SÓ CHIADO. A GRAVAÇÃO ESTÁ NA|FITA."
+    stop
+  endif
+  cutscene on
+  sound CHIADO
+  delay 30
+  sound CANTIGA
+  delay 80
+  sayas LIA2 "...É A MINHA CAIXINHA. A NOSSA|CANTIGA. É ELA!"
+  waitmsg
+  narrate "RÁDIO: LIA... ESTOU VOLTANDO...|O FERRÃO TRAVOU A NAVE..."
+  waitmsg
+  sayas LIA2 "ELA ESTÁ VIVA. E COM A MESMA|IDADE DE QUANDO FOI."
+  waitmsg
+  give FITA LIA2
+  sound PEGAR
+  sayas LIA2 "GRAVEI TUDO NA FITA. AGORA|NINGUÉM DIZ QUE EU INVENTEI."
+  waitmsg
+  cutscene off
+end
+on OLHAR VARAL
+  say "O VARAL DA VÓ ZEFA. ARAME BOM,|COMPRIDO, SEM SERVIÇO."
+end
+on PEGAR VARAL
+  start varal
+end
+on USAR VARAL
+  start varal
+end
+on MOVER VARAL
+  start varal
+end
+script varal
+  cutscene on
+  sound ARMARIO
+  setvar VARAL_OK 1
+  state VARAL 1
+  delay 20
+  state JANELA2 1
+  sayas LIA2 "ARAME DE VARAL PELA JANELA, BEM|ALTO. COMO A MÃE ME ENSINOU."
+  waitmsg
+  cutscene off
+end
+on OLHAR DESENHO2
+  say "MEU DESENHO DE CHUVA, COM DEZ|ANOS. DESBOTOU. A SECA, NÃO."
+end
+on OLHAR CAMA2
+  say "MINHA CAMA DE MENINA. OS PÉS|FICAM PRA FORA AGORA."
+end
+
+# ---------------------------------------------------------------- VILA2 (2114)
+room VILA2 enter
+  music off
+end
+on ANDAR SAIDA_V2
+  put ego QUARTO2 30 114
+end
+on OLHAR TORRE_F
+  say "A TORRE FERRÃO: A ÁGUA DA VILA|INTEIRA, TRANCADA NUM CANO SÓ."
+end
+on OLHAR HOLO2
+  say "O FERRÃO EM HOLOGRAMA. NÃO|ENVELHECEU NADA. É LUZ."
+end
+on FALAR HOLO2
+  narrate "FERRÃO: A SECA É UM ESTADO DE|ESPÍRITO. A SEDE TAMBÉM."
+  waitmsg
+  say "E A CARA DE PAU, UM ESTADO|PERMANENTE."
+end
+on OLHAR QUIOSQUE
+  say "O QUIOSQUE DO ZÉ DA BOMBA.|FECHADO DESDE QUE ELE SAIU."
+end
+on OLHAR CRACHA
+  say "UM CRACHÁ VELHO: \"ZÉ DA BOMBA,|FRENTISTA\". ESQUECERAM AQUI."
+end
+on PEGAR CRACHA
+  pickup CRACHA
+  say "O CRACHÁ DO ZÉ. ELE VIROU VIGIA|EM ALCÂNTARA. VOU DEVOLVER."
+end
+on ANDAR ESTRADA2
+  sound MOTOR
+  put ego CONTROLE 30 114
+end
+on OLHAR ESTRADA2
+  say "A ESTRADA. O ÔNIBUS PRA|ALCÂNTARA PASSA TODA HORA."
+end
+
+# ---------------------------------------------------------------- CONTROLE de Alcantara (2114)
+room CONTROLE enter
+  music off
+  if var PORTAO 1
+    state ZE2 1
+  endif
+end
+on ANDAR SAIDA_CT
+  sound MOTOR
+  put ego VILA2 236 114
+end
+on OLHAR JANELAO
+  say "A TORRE DE LANÇAMENTO, LÁ FORA.|DAQUI A MÃE SUBIU."
+end
+on OLHAR ALTOFALANTE
+  say "O ALTO-FALANTE DO FERRÃO. NUNCA|DIZ NADA DE BOM."
+end
+on OLHAR ZE2
+  say "O ZÉ DA BOMBA, VELHINHO, DE|FARDA DE VIGIA."
+end
+on FALAR ZE2
+  if var CRACHA_OK 0
+    narrate "ZÉ: ORDENS DO FERRÃO, MENINA.|NINGUÉM MEXE NESSE CONSOLE."
+    waitmsg
+    sayas LIA2 "ZÉ! SOU EU, A LIA. FILHA DA|DALVA DO BEIJA-FLOR."
+    waitmsg
+    narrate "ZÉ: A LIA? NÃO. O ZÉ DA BOMBA|MORREU. AQUI É SÓ O VIGIA."
+    stop
+  endif
+  narrate "ZÉ: A DONA DALVA VIVA? ME MOSTRA|E EU TE DEIXO PASSAR."
+end
+on DAR ZE2 with CRACHA
+  cutscene on
+  destroy CRACHA
+  setvar CRACHA_OK 1
+  narrate "ZÉ: MEU CRACHÁ DO QUIOSQUE...|QUANTO TEMPO, MENINA."
+  waitmsg
+  narrate "ZÉ: FOI MEU QUEROSENE QUE LEVOU|A SUA MÃE. E ELA NÃO VOLTOU."
+  waitmsg
+  sayas LIA2 "ELA ESTÁ VOLTANDO, ZÉ."
+  waitmsg
+  narrate "ZÉ: SE FOR VERDADE, ME MOSTRA."
+  waitmsg
+  cutscene off
+end
+on DAR ZE2 with FITA
+  if var CRACHA_OK 0
+    narrate "ZÉ: FITA? NÃO OUÇO FITA DE|DESCONHECIDO, MOÇA."
+    stop
+  endif
+  cutscene on
+  destroy FITA
+  sound CANTIGA
+  delay 80
+  narrate "RÁDIO: LIA... ESTOU VOLTANDO..."
+  waitmsg
+  narrate "ZÉ: A DONA DALVA? VIVA? E NOVA|AINDA?!"
+  waitmsg
+  narrate "ZÉ: PODE IR, MENINA. EU DISTRAIO|OS SEGURANÇAS DO FERRÃO."
+  waitmsg
+  setvar PORTAO 1
+  state ZE2 1
+  sound PORTA
+  cutscene off
+end
+on DAR ZE2 with APITO
+  narrate "ZÉ: APITO É PRA CHAMAR GENTE.|NÃO É PRA DAR."
+end
+on OLHAR CONSOLE2
+  say "O CONSOLE DE RETRANSMISSÃO.|FALA COM A BOIA DO PORTAL."
+end
+on USAR CONSOLE2
+  start console2
+end
+on LIGAR CONSOLE2
+  start console2
+end
+script console2
+  if var PORTAO 0
+    narrate "ZÉ: OPA! ORDENS DO FERRÃO.|LONGE DO CONSOLE, MOÇA."
+    stop
+  endif
+  if var CANAL 1
+    say "CANAL ABERTO COM A IRAÚNA.|AGORA, A NOSSA MÚSICA."
+    stop
+  endif
+  if var SERIE 0
+    say "PEDE O NÚMERO DE SÉRIE DO|MÓDULO. SÓ A MÃE PODE LER."
+    stop
+  endif
+  cutscene on
+  sound BIP
+  say "A MÃE MANDOU O NÚMERO: FX-0413.|DIGITANDO..."
+  waitmsg
+  sound BIP
+  narrate "CONSOLE: SENHA DE TRANSMISSÃO?"
+  waitmsg
+  say "SÓ NÓS DUAS SABEMOS."
+  waitmsg
+  sound CANTIGA
+  delay 60
+  narrate "CONSOLE: SENHA ACEITA. CANAL|ABERTO COM A IRAÚNA."
+  waitmsg
+  setvar CANAL 1
+  say "AGORA A CANTIGA NAS DUAS|PONTAS. EU E A MÃE."
+  waitmsg
+  cutscene off
+end
+on OLHAR MICROFONE
+  say "O MICROFONE DO CANAL COM A NAVE."
+end
+on USAR MICROFONE
+  if var CANAL 0
+    say "O CANAL ESTÁ FECHADO."
+  else
+    say "FALAR NÃO ADIANTA. O MÓDULO SÓ|OUVE A NOSSA MÚSICA."
+  endif
+end
+on USAR MICROFONE with APITO
+  start cantiga_lia
+end
+on DAR MICROFONE with APITO
+  start cantiga_lia
+end
+
+# ---------------------------------------------------------------- a cantiga nas duas datas
+script cantiga_lia
+  if var CANAL 0
+    sound CANTIGA
+    delay 70
+    say "O APITO ECOA NA SALA. O CANAL|COM A NAVE AINDA ESTÁ FECHADO."
+    stop
+  endif
+  cutscene on
+  sound CANTIGA
+  delay 80
+  setvar TOCOU_L 1
+  narrate "A CANTIGA SOBE PELA ANTENA DE|ALCÂNTARA ATÉ O PORTAL."
+  waitmsg
+  if var TOCOU_D 1
+    cutscene off
+    start modulo_cai
+    stop
+  endif
+  narrate "CONSOLE: ESPERANDO A OUTRA|PONTA..."
+  waitmsg
+  cutscene off
+end
+script cantiga_dalva
+  if var CANAL 0
+    sound CANTIGA
+    delay 70
+    narrate "ARACI: O MÓDULO NÃO OUVE NADA|SEM UM CANAL ABERTO COM A TERRA."
+    stop
+  endif
+  cutscene on
+  sound CANTIGA
+  delay 80
+  setvar TOCOU_D 1
+  narrate "A CAIXINHA TOCA DIANTE DO|MÓDULO. A LUZ VERMELHA TREME."
+  waitmsg
+  if var TOCOU_L 1
+    cutscene off
+    start modulo_cai
+    stop
+  endif
+  narrate "ARACI: ESPERANDO A OUTRA|PONTA..."
+  waitmsg
+  cutscene off
+end
+script modulo_cai
+  cutscene on
+  sound CHOQUE
+  state MODULO 1
+  narrate "AS DUAS CANTIGAS SE ENCONTRAM.|O MÓDULO ESTALA E APAGA."
+  waitmsg
+  sound ARACI
+  narrate "ARACI: OBRIGADA. EU FALAVA COM|UMA VOZ QUE NÃO ERA MINHA."
+  waitmsg
+  narrate "ARACI: ROTA DE RETORNO LIBERADA.|DESTINO: TERRA."
+  waitmsg
+  sound SALTO
+  delay 60
+  narrate "A IRAÚNA ATRAVESSA O PORTAL DE|VOLTA. NETUNO. DEPOIS, O SOL."
+  waitmsg
+  narrate "FERRÃO: PISTA INTERDITADA. EM|MANUTENÇÃO. ATÉ 2150."
+  waitmsg
+  narrate "LIA: POUSA NO QUINTAL DA|CHAPADA, MÃE. EU TE ESPERO."
+  waitmsg
+  put TATU NENHUMA 0 0
+  put LIA2 HANGAR2 196 116
+  face LIA2 left
+  put DALVA HANGAR2 60 114
+  setego DALVA
+  music TEMA
+  narrate "CHAPADA DIAMANTINA, 2116."
+  waitmsg
+  walk DALVA 150 114
+  waitwalk DALVA
+  delay 30
+  sayas LIA2 "...MÃE?"
+  waitmsg
+  sayas DALVA "LIA. VOCÊ CRESCEU SEM MIM."
+  waitmsg
+  sound CANTIGA
+  delay 80
+  narrate "AS DUAS CANTAM A CANTIGA. BAIXO,|COMO NAS NOITES DE TROVÃO."
+  waitmsg
+  sayas LIA2 "VOCÊ DISSE QUE VOLTAVA QUANDO|CHOVESSE."
+  waitmsg
+  sayas DALVA "PENSEI EM TRAZER A CHUVA COMIGO."
+  waitmsg
+  sayas LIA2 "EU CONSERTEI O BEIJA-FLOR. SABIA|QUE VOCÊ IA PRECISAR."
+  waitmsg
+  cutscene off
+end
+
+# ---------------------------------------------------------------- HANGAR2 (2116)
+on OLHAR CAPSULA
+  say "A CÁPSULA DA IRAÚNA, NO QUINTAL.|O PARAQUEDAS DO RUI AJUDOU."
+end
+on ANDAR CAPSULA
+  say "O TATU E O RUI FICARAM LÁ|DENTRO, DISCUTINDO FUTEBOL."
+end
+on OLHAR AVIAO2
+  if var CARREGOU 0
+    say "O BEIJA-FLOR, PINTADO DE NOVO.|O TANQUE DE SEMEAR ESTÁ VAZIO."
+  else
+    say "O BEIJA-FLOR, CARREGADO DE|ESPOROS. ESTÁ BRILHANDO."
+  endif
+end
+on USAR AVIAO2 with ESPOROS
+  if ego LIA2
+    say "OS ESPOROS SÃO COISA DA MÃE.|ELA TROUXE, ELA CARREGA."
+    stop
+  endif
+  cutscene on
+  destroy ESPOROS
+  setvar CARREGOU 1
+  sound GALAO
+  say "OS ESPOROS NO TANQUE DE SEMEAR.|LIA, O MOTOR É CONTIGO."
+  waitmsg
+  cutscene off
+end
+on DAR LIA2 with ESPOROS
+  sayas LIA2 "NO AVIÃO, MÃE. NO TANQUE DE|SEMEAR."
+end
+on LIGAR AVIAO2
+  start decola
+end
+on USAR AVIAO2
+  start decola
+end
+on ANDAR AVIAO2
+  start decola
+end
+script decola
+  if var CARREGOU 0
+    if ego LIA2
+      say "SEM CARGA? A GENTE IA SÓ PASSEAR."
+    else
+      say "PRIMEIRO OS ESPOROS NO TANQUE."
+    endif
+    stop
+  endif
+  if ego DALVA
+    say "A LIA CONSERTOU. O MOTOR É DELA."
+    stop
+  endif
+  cutscene on
+  sound MOTOR
+  delay 40
+  sayas LIA2 "LIGOU DE PRIMEIRA. SOBE, MÃE!"
+  waitmsg
+  sound MOTOR
+  narrate "O BEIJA-FLOR DECOLA COM AS DUAS,|SOLTANDO UM RASTRO DE LUZ VERDE."
+  waitmsg
+  put DALVA NENHUMA 0 0
+  put LIA2 EPILOGO 0 114
+  setego LIA2
+  music FINAL
+  delay 40
+  narrate "AS NUVENS SE FORMAM SOBRE A|CHAPADA. CINZA. PESADAS."
+  waitmsg
+  sound CHUVA
+  narrate "A PRIMEIRA GOTA CAI NO OUTDOOR|DO FERRÃO. DEPOIS, TODAS."
+  waitmsg
+  sound CHUVA
+  narrate "NA PRAÇA, AS CRIANÇAS ABREM A|BOCA PARA O CÉU."
+  waitmsg
+  narrate "RUI: O BAHIA FOI CAMPEÃO QUANTAS|VEZES?!"
+  waitmsg
+  narrate "TATU: MEU MANUAL NÃO PREVÊ ÁGUA|CAINDO DO CÉU."
+  waitmsg
+  sound CHUVA
+  narrate "FIM. OBRIGADO POR JOGAR!|OS RIOS DO CÉU"
+  loop
+    delay 200
+  endloop
 end

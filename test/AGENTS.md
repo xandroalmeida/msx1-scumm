@@ -4,6 +4,8 @@
   teclado), PSG com histórico (`psg_hist`), mapper ASCII16, `text_row`, screenshot PNG.
   **Não modela** temporização de acesso à VRAM, interrupções nem perda de escrita: algo pode passar
   aqui e falhar no MSX real (escrever na VRAM rápido demais com a tela ligada, por exemplo).
+- `vivo.py`: modo ao vivo — `VIVO=1 make test GAME=<jogo>` roda em tempo real (`VIVO=2` = dobro) e
+  transmite a tela em http://127.0.0.1:8767/ com o log ao lado; cutscenes seguram ~2,5 s por fala.
 - `harness.py`: importado pelo `games/<jogo>/play.py` (`from harness import *`). O jogo vem de
   `GAME` (env) ou da pasta do script; carrega `build/<jogo>/layout.json`.
 

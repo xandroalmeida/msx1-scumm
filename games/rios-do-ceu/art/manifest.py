@@ -110,7 +110,8 @@ ROOMS = {
     'PORAO': dict(
         desc='Cargo hold and small laboratory of the spaceship IRAUNA, full-body scale. Deep blue paneled walls '
              'with cyan light strips, dark matte floor. Far left: a closed sliding metal door. Left floor: an '
-             'EMPTY flat floor corner (nothing there). Left-center on the wall: a black sealed electronic box '
+             'EMPTY flat floor corner (nothing there); on the wall right behind it, a NARROW closed sliding metal door '
+             'with a small round glowing porthole window (to the crew quarters). Left-center on the wall: a black sealed electronic box '
              'with a glowing RED light and a yellow light, wired into the wall with cables (a suspicious add-on). '
              'Center-right: two empty metal shelves on the wall. Right: a big round airlock hatch with yellow '
              'hazard frame.',
@@ -181,6 +182,75 @@ ROOMS = {
                        'in the shadow all the flowers are OPEN and glowing bright cyan-green, releasing a mist of '
                        'tiny floating points of light (spores).', {'COPA': 1}),
         ]),
+    # ------------------------------------------------------------------ ato 3: duas datas
+    'CAMARINHA': dict(
+        desc='The tiny crew quarters of the spaceship IRAUNA, full-body scale (a person is a quarter of the image '
+             'height), cozy and melancholic. Deep blue paneled walls with cyan light strips, dark matte floor. Far '
+             'left: a closed sliding metal door. Center-left on the wall: a big dark message monitor with a soft '
+             'blue glowing screen (empty, no text). Right: a two-level bunk bed with crumpled blankets (magenta on '
+             'the top bunk, blue on the lower one). Upper right: a small round porthole showing a tiny blinding '
+             'white neutron star with cyan jets.',
+        base={}, variants=[]),
+    'QUARTO2': dict(
+        desc='The SAME girl\'s bedroom in the adobe house of the Chapada Diamantina, but 23 years later (2114): '
+             'dusty, faded, abandoned for years, warm orange sunset light through the window, seen from FAR AWAY '
+             '(wide view, like a dollhouse cut-away; the door is a third of the image height). Faded ochre '
+             'plastered walls with cracks, dark wooden ceiling beams, dark red-brown floor. Far left: a small '
+             'closed wooden door. Left-center: a small open wooden window showing the dry mesas under an orange '
+             'sunset sky, no antenna. Center: a low wooden desk with the same old ham radio (dark gray box, amber '
+             'dial, two knobs) now with a small cassette tape recorder on top. Right of the desk: a faded '
+             'child\'s drawing of rain clouds pinned on the wall, a low small bed with a faded patchwork quilt. '
+             'Far right: an old closed wardrobe. The upper right part of the wall above the bed is plain and '
+             'empty.',
+        base={'JANELA2': 0, 'VARAL': None},
+        variants=[
+            ('varal', 'A long thin metal clothesline wire is strung across the upper right of the room, above the '
+                      'bed, from wall to wall, with three faded clothes hanging on it (a blue shirt, a magenta '
+                      'towel, a white sheet).', {'VARAL': 0}),
+            ('antena', 'A long thin metal wire goes out of the window and up into the sky, tied high on a stick, '
+                       'like a radio antenna, with a wire going down to the radio.', {'JANELA2': 1}),
+        ]),
+    'VILA2': dict(
+        desc='The same dusty village square in the Bahia backlands, 23 years later (2114), during the drought, '
+             'harsh late afternoon sun, clear sky, no trees, no people. Left: a GIANT red cylindrical water '
+             'reservoir tower with a big yellow water drop symbol (no text) and thick pipes, fenced, towering '
+             'over everything. Center: a small dark metal hologram projector on the ground with a faint cyan '
+             'glow above it (EMPTY space above it, plain sky behind). Right: an ABANDONED red and yellow water '
+             'kiosk, paint peeling, boarded, its counter dusty and EMPTY. Far right: a dirt road leaving the '
+             'square. Cracked red earth ground.',
+        base={'CRACHA': None},
+        variants=[
+            ('cracha', 'A small white plastic ID badge with a red stripe lies on the dusty counter of the '
+                       'abandoned kiosk, on the left part of the counter.', {'CRACHA': 0}),
+        ],
+        sprites=_P.SPRITES['VILA2']),
+    'CONTROLE': dict(
+        desc='The mission control room of the Alcantara launch center, at night, full-body scale (a person is a '
+             'quarter of the image height). Dark blue-gray walls, dark matte floor. Far left: a closed metal '
+             'door. Top left and center: a huge window showing the night sky over the sea and a tall red-orange '
+             'launch tower lit by floodlights, purple and deep blue sky. Center-right: a big radio relay console '
+             'with colored buttons and screens, and a microphone on a thin stand rising from it. Right of the '
+             'console: an EMPTY spot (plain wall behind, nobody there). Top right corner: a black loudspeaker on '
+             'the wall.',
+        base={'ZE2': 0},
+        variants=[('sem', '(copy of the base: the old guard is stamped by the game)', {'ZE2': 1})],
+        sprites=_P.SPRITES['CONTROLE']),
+    'HANGAR2': dict(
+        desc='The same backyard of the small farmhouse in the dry Bahia backlands, but in 2116, at golden '
+             'sunset, warm orange sky with a few thin clouds starting to form, reddish mesas on the horizon, '
+             'cracked red earth, wide view. Left: a small white space capsule landed on the ground, scorched, '
+             'with a big red-and-white parachute collapsed behind it. Center and right, under an open shed with '
+             'a corrugated zinc roof on wooden posts: the small single-engine crop-duster airplane in side view '
+             '(propeller on the LEFT, tail on the right), freshly repainted bright yellow with a green stripe, '
+             'cockpit with cyan glass. Far right: the dirt road. Open ground in the middle (empty).',
+        base={}, variants=[]),
+    'EPILOGO': dict(
+        desc='Epilogue: the Chapada Diamantina plateau in Bahia under the FIRST RAIN in years. Heavy dark gray '
+             'and blue rain clouds fill the sky, long diagonal streaks of rain, the reddish mesas glistening '
+             'wet, a small yellow crop-duster airplane flying across the sky leaving a long glowing green trail '
+             'of light behind it, a little village with a white chapel far below, puddles on the red earth '
+             'reflecting the sky. Hopeful, beautiful, emotional.',
+        base={}, variants=[]),
     'TITULO': dict(
         desc='Title screen, deep space: the planet Neptune, huge and deep blue with soft cyan cloud bands, in the '
              'lower left; in the upper right, a gigantic glowing portal (a wormhole) like a ring of liquid glass '
