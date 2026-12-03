@@ -7,6 +7,7 @@
 | `bitmap.py` | salas bitmap: imagem 256×128 → 512 células Screen 2 (cache em `build/<jogo>/sc2cache`) |
 | `paint.py` | `Canvas` de pintura em cor real (4× a resolução da sala): gradientes, painéis, luz, esfera, sombra |
 | `screen2.mjs` | **cópia** de `../msx1-image/web/screen2.mjs` (conversor de imagens reais para Screen 2) |
+| `codex_art.py` | arte gerada pelo Codex e versionada em `games/<jogo>/art/` (skill `imagens-codex`); `apply()` é chamado pelo `sfc.py` |
 | `sc2enc.mjs` | ponte Node: `node sc2enc.mjs MÉTODO in.rgba out.vram [...]` |
 
 `sfc.py` roda com o Python do `.venv` (Pillow, numpy) — `make` já faz isso.
@@ -41,6 +42,8 @@ Rótulos de item ≤ 9 caracteres; de objeto ≤ 24.
 `method` = `spatial` (padrão, melhor), `detail`, `gradients`, `closeTones`. Objetos com `images` são
 pintados só nas renders deles (`o['paint'](cv, estado)`, com `context` para o estado de outros objetos);
 objetos sem `images` fazem parte do fundo. Cada render é uma conversão (~0,5 s, com cache).
+Com `room['image']`, um objeto pode ter `art={estado: 'arquivo'}`: o retângulo dele é copiado desse
+arquivo (variação da mesma sala) em vez de pintado.
 Para rascunhar e comparar os métodos fora do build: skill `arte-msx1` (`.agents/skills/arte-msx1/`).
 
 ## screen2.mjs

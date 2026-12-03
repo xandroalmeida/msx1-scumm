@@ -34,7 +34,7 @@ def encode_many(images, method, cachedir):
         key = hashlib.sha1(rgba + method.encode() + _ENC_HASH.encode()).hexdigest()
         out = os.path.join(cachedir, key + '.vram')
         paths.append(out)
-        if not os.path.exists(out):
+        if not os.path.exists(out) and out not in jobs:      # renders iguais convertem uma vez so
             src = os.path.join(cachedir, key + '.rgba')
             open(src, 'wb').write(rgba)
             jobs += [src, out]

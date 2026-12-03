@@ -615,7 +615,12 @@ def bitmap_room(gamedir, outdir, ri, room, robjs, init, L, report, layout, obj_i
         if room.get('paint'):
             room['paint'](cv)
         for o in robjs:
-            if o.get('paint') and (not o.get('images') or o['name'] in (only or ())):
+            if o.get('art') and o['name'] in (only or ()):       # imagem de estado vinda de um arquivo
+                x, y, ow, oh = o['rect']
+                if states[o['name']] in o['art']:                # estado sem imagem = a base
+                    cv.paste_from(os.path.join(gamedir, o['art'][states[o['name']]]),
+                                  x * 8, y * 8, ow * 8, oh * 8)
+            elif o.get('paint') and (not o.get('images') or o['name'] in (only or ())):
                 o['paint'](cv, states[o['name']])
         if room.get('post'):
             room['post'](cv)                # luz/vinheta finais, por cima de tudo
@@ -679,6 +684,8 @@ def build(gamedir, outdir):
     spec = importlib.util.spec_from_file_location('game', os.path.join(gamedir, 'game.py'))
     game = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(game)
+    import codex_art
+    codex_art.apply(game, gamedir)          # arte gerada e versionada em art/ (se o jogo tiver manifest)
     game.encode = encode
     os.makedirs(outdir, exist_ok=True)
     # opcionais com padrao

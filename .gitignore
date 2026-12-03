@@ -8,3 +8,4 @@ web/*.rom
 __pycache__/
 *.pyc
 .DS_Store
+games/*/art/ref/

@@ -22,6 +22,10 @@ história passam pelo usuário (e atualize o ROTEIRO quando a implementação di
 
 ## Arte (salas bitmap)
 
+- **As salas usam imagens geradas pelo Codex**, versionadas em `art/` ([art/README.md](art/README.md),
+  skill `imagens-codex`). As funções `paint_*` abaixo são a referência de composição (`ARTE_CODIGO=1`
+  volta a usá-las no build). Mudou a posição de um objeto? Mude o `paint_*` e regere a imagem.
+
 - Todas as salas são `paint=` em `game.py`, 32 colunas, pintadas com `tools/paint.py`.
 - Paleta que converte bem: azul (paredes `interior()`), ciano, verde, magenta, laranja (céu de Titã),
   cinza neutro. **Evite cinza azulado** (vira ruído). Use `post_*` com `vignette` ≤ 0,3.

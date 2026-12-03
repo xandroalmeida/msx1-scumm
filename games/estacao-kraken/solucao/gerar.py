@@ -17,9 +17,11 @@ from PIL import Image  # noqa: E402
 
 import paint  # noqa: E402
 import game  # noqa: E402
+import codex_art  # noqa: E402
 from sfc import PALETTE  # noqa: E402
 
 OUT = os.path.join(HERE, 'img')
+codex_art.apply(game, os.path.dirname(HERE))       # salas com arte gerada pelo Codex
 BUILD = os.path.join(ROOT, 'build', 'estacao-kraken')
 
 # cenas extras: (arquivo, sala, estados diferentes do inicial)
@@ -31,6 +33,22 @@ EXTRAS = [
     ('reator_sem_campo', 'REATOR', {'CAMPO': 1}),
     ('controle_desligado', 'CONTROLE', {'PAINEL_CHAVE': 1}),
 ]
+
+
+# arte gerada pelo Codex (games/estacao-kraken/art/): cena de cada imagem da pagina
+CODEX = {'lab_aberto': 'lab_alt', 'margem_lacre_quebrado': 'margem_base', 'anel_porta_aberta': 'anel_aberta',
+         'torre_nave': 'torre_alt', 'reator_sem_campo': 'reator_sem_campo', 'controle_desligado': 'controle_girada'}
+
+
+def codex_art(fname, room):
+    art = os.path.join(os.path.dirname(HERE), 'art')
+    if not room.get('image'):
+        return None
+    name = CODEX.get(fname)
+    if name is None:                                 # sala no estado inicial: a variacao 'ini' ou a base
+        r = room['name'].lower()
+        name = f'{r}_ini' if os.path.exists(os.path.join(art, f'{r}_ini.jpg')) else f'{r}_base'
+    return os.path.join(art, name + '.jpg')
 
 
 def render(room, states):
@@ -68,7 +86,9 @@ def main():
     jobs += [(f, next(r for r in game.ROOMS if r['name'] == rn), st) for f, rn, st in EXTRAS]
     t0 = time.time()
     for i, (fname, room, st) in enumerate(jobs, 1):
-        render(room, st).convert('RGB').save(os.path.join(OUT, fname + '.jpg'), quality=84, optimize=True)
+        art = codex_art(fname, room)
+        img = Image.open(art).resize((1024, 512), Image.LANCZOS) if art else render(room, st)
+        img.convert('RGB').save(os.path.join(OUT, fname + '.jpg'), quality=84, optimize=True)
         el = time.time() - t0
         print(f'[{i}/{len(jobs)}] {fname}  {el:.1f}s  ETA {el / i * (len(jobs) - i):.0f}s', flush=True)
     for r in game.ROOMS:
