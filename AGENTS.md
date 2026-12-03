@@ -26,6 +26,7 @@ pegar uma tarefa da descrição abaixo, leia o `SKILL.md` e siga-o.
 | Skill | Quando usar |
 |---|---|
 | [arte-msx1](.agents/skills/arte-msx1/SKILL.md) | criar/revisar salas bitmap, objetos com imagem, telas de título ou qualquer arte para MSX1 no estilo da Estação Kraken (pintura em cor real + conversão Screen 2 do msx1-image, 4 métodos comparados) |
+| [roteiro-jogo](.agents/skills/roteiro-jogo/SKILL.md) | criar ou revisar o roteiro (`games/<jogo>/ROTEIRO.md`) de um jogo novo: premissa, personagens, mapa, puzzles por ato, itens e encaixe nos limites do engine — antes de qualquer código |
 
 Skill nova: crie em `.agents/skills/` e os links nas outras pastas (`ln -s ../../.agents/skills/X .claude/skills/X`).
 
