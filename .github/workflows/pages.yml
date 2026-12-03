@@ -1,5 +1,6 @@
-# Publica o site dos jogos no GitHub Pages: compila e testa todos os jogos (make site) num runner macOS,
-# o mesmo ambiente do desenvolvimento (SDCC vem do bottle do Homebrew; o conversor de salas usa o Node).
+# Publica o site dos jogos no GitHub Pages: compila e testa todos os jogos (make site) num runner Linux.
+# O SDCC vem do Homebrew do runner (a mesma versao do bottle usado no Mac) e e ligado em .tools/, onde o
+# Makefile o procura; o resto (venv, WebMSX) vem do make setup. O conversor de salas usa o Node.
 # Ative em Settings > Pages > Source: "GitHub Actions".
 name: site
 
@@ -19,13 +20,20 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: ferramentas (SDCC, venv, WebMSX)
+      - name: SDCC (Homebrew do runner)
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install sdcc
+          V=$(sed -n 's/^SDCC_VER *= *//p' Makefile)
+          mkdir -p .tools && ln -s "$(brew --prefix sdcc)" ".tools/sdcc-$V"
+          ".tools/sdcc-$V/bin/sdcc" --version | head -1
+      - name: ferramentas (venv, WebMSX)
         run: make setup
       - name: compila, testa e monta o site
         run: make site
