@@ -161,6 +161,12 @@ class Canvas:
         k = (np.asarray(img, np.float32) / 255 - 0.5) * 2 * amount
         self.a += k[..., None]
 
+    def paste_from(self, path, x, y, w, h):
+        """copia o retangulo (coordenadas da sala) de outra imagem da mesma sala (variacao de estado)."""
+        src = Canvas.from_image(path, self.w, self.h).a
+        ys, xs = slice(int(y * S), int((y + h) * S)), slice(int(x * S), int((x + w) * S))
+        self.a[ys, xs] = src[ys, xs]
+
     def blur(self, radius=1.0):
         img = self.image().filter(ImageFilter.GaussianBlur(radius * S))
         self.a = np.asarray(img, np.float32) / 255.0

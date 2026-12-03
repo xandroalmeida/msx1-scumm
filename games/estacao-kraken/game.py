@@ -807,7 +807,7 @@ OBJECTS = [
     # ---- HIDRO
     dict(name='SAIDA_HIDRO', label='CORREDOR', room='HIDRO', rect=(1, 4, 4, 8), walk=(24, 104)),
     dict(name='PLANTAS', label='ALFACES', room='HIDRO', rect=(6, 3, 19, 8), walk=(128, 104)),
-    dict(name='LUZES', label='LUZES', room='HIDRO', rect=(7, 3, 18, 6), walk=(128, 104),
+    dict(name='LUZES', label='LUZES', room='HIDRO', rect=(6, 2, 20, 10), walk=(128, 104),
          paint=paint_luzes, images=(0, 1)),
     dict(name='BOMBA', label='BOMBA', room='HIDRO', rect=(26, 5, 5, 7), walk=(226, 104)),
     dict(name='CELULA', label='CÉLULA', room='HIDRO', rect=(28, 9, 2, 1), walk=(226, 104), item=True,
@@ -1151,3 +1151,4 @@ $  .#.## #.#.. .###. #...# ##### #...# #...#
 for _line in _F.strip('\n').splitlines():
     _p = _line.split()
     FONT[_p[0]] = _p[1:]
+
