@@ -1,0 +1,10 @@
+# ferramentas baixadas pelo `make setup` (recriadas com make setup)
+.tools/
+.venv/
+web/wmsx.js
+# saidas de build
+build/
+web/*.rom
+__pycache__/
+*.pyc
+.DS_Store

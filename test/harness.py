@@ -1,0 +1,287 @@
+"""Harness comum dos testes de jogo: liga um MSX headless (test/msxsim.py) na ROM de build/<jogo>/ e
+oferece leitura de estado, conferencia da VRAM, entrada de alto nivel (cursor, verbos, atalhos, senha)
+e screenshots em build/<jogo>/shots/.
+
+Uso em games/<jogo>/play.py:
+    import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..', 'test'))
+    from harness import *          # depois de harness.start('<jogo>') ... ver os play.py
+"""
+import json
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from msxsim import MSX
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GAME = os.environ.get('GAME') or os.path.basename(os.path.dirname(os.path.abspath(sys.argv[0])))
+B = os.path.join(ROOT, 'build', GAME)
+OUT = os.path.join(B, 'shots')
+os.makedirs(OUT, exist_ok=True)
+for f in os.listdir(OUT):
+    os.remove(os.path.join(OUT, f))
+LAY = json.load(open(os.path.join(B, 'layout.json')))
+OBJ = {name: oid for name, oid in LAY['objids'].items()}
+OBJD = {int(k): v for k, v in LAY['objects'].items()}
+ACT = LAY['actors']
+ROOM = LAY['rooms_ids']
+VAR = LAY['vars']
+VERB = LAY['verbs']
+ROLE = LAY['roles']          # verbos com papel no engine (walk, use, give, switch)
+ACT_SIZE = 20
+ACCENTS = {'#': 'Á', '$': 'Ã', '%': 'Â', '&': 'À', '*': 'É', '+': 'Ê', ';': 'Í', '<': 'Ó', '=': 'Õ',
+           '>': 'Ô', '@': 'Ú', '[': 'Ç'}
+
+msx = MSX(os.path.join(B, GAME + '.rom'), os.path.join(B, 'engine.map'))
+fails, step = [], [0]
+t0 = time.time()
+
+
+# ------------------------------------------------------------------ leitura de estado
+def text(row):
+    return ''.join(ACCENTS.get(c, c) for c in msx.text_row(row))
+
+
+def msg():
+    return (text(0) + ' ' + text(1)).strip()
+
+
+def actor(name, field):
+    off = {'x': (0, 2), 'y': (6, 1), 'room': (9, 1), 'walking': (13, 1)}[field]
+    return msx.peek('actors', ACT[name] * ACT_SIZE + off[0], off[1])
+
+
+def ego_name():
+    e = msx.peek('ego')
+    return [n for n, i in ACT.items() if i == e][0]
+
+
+def var(name):
+    return msx.peek('vars', VAR[name])
+
+
+def state(o):
+    return msx.peek('obj_state', OBJ[o])
+
+
+def owner(o):
+    return msx.peek('obj_owner', OBJ[o])
+
+
+def room():
+    return msx.peek('cur_room')
+
+
+def verify_screen():
+    r = room()
+    lay = LAY['rooms'][str(r)]
+    w, m = lay['w'], list(lay['map'])
+    if not msx.peek('room_lit'):
+        expect = None
+    else:
+        for oid in sorted(OBJD):
+            o = OBJD[oid]
+            if o['actor'] or o['room'] != r or owner(o['name']) != 0:
+                continue
+            img = o['img'][1 if msx.peek('obj_state', oid) else 0]
+            if not img:
+                continue
+            x, y, ow, oh = o['rect']
+            for yy in range(oh):
+                m[(y + yy) * w + x:(y + yy) * w + x + ow] = img[yy * ow:(yy + 1) * ow]
+        expect = m
+    camx = msx.peek('camx')
+    bad = 0
+    for row in range(16):
+        for col in range(32):
+            got = msx.vram[0x1800 + (row + 2) * 32 + col]
+            want = 0 if expect is None else expect[row * w + camx + col]
+            bad += got != want
+    return bad
+
+
+def check(cond, what):
+    print(f'    {"OK  " if cond else "FAIL"} {what}', flush=True)
+    if not cond:
+        fails.append(what)
+
+
+def shot(name):
+    bads = []
+    for _ in range(3):
+        msx.run_frames(1)
+        bads.append(verify_screen())
+        if not bads[-1]:
+            break
+    step[0] += 1
+    path = os.path.join(OUT, f'{step[0]:02d}_{name}.png')
+    msx.screenshot(path)
+    print(f'  [{msx.frame:6d}f sala={room()} ego={ego_name()}] "{msg()}" -> {os.path.basename(path)}', flush=True)
+    check(bads[-1] == 0, f'VRAM da sala confere ({name}) {bads}')
+
+
+# ------------------------------------------------------------------ esperas e entrada
+def idle(limit=2400):
+    for _ in range(limit):
+        msx.run_frames(1)
+        if (not actor(ego_name(), 'walking') and not msx.peek('msg_timer', 0, 2) and not msx.peek('cutscene')
+                and not msx.peek('sentence_busy')):
+            msx.run_frames(2)
+            return
+    raise RuntimeError(f'timeout esperando idle (msg="{msg()}")')
+
+
+def wait_msg(substr=None, limit=1500):
+    for _ in range(limit):
+        msx.run_frames(1)
+        if msx.peek('msg_timer', 0, 2) and (substr is None or substr in msg()):
+            return msg()
+    raise RuntimeError(f'mensagem nao apareceu: {substr!r} (tela: "{msg()}")')
+
+
+def skip_cutscene(limit=6000):
+    """Avanca a cutscene apertando espaco para pular cada fala (como o jogador faria)."""
+    for i in range(limit):
+        if not msx.peek('cutscene'):
+            return
+        msx.keys = {'space'} if i % 8 < 2 else set()
+        msx.run_frames(1)
+    raise RuntimeError('cutscene nao terminou')
+
+
+def click_verb(v):
+    row, col = VERB[v]
+    msx.click(col * 8 + 4, row * 8 + 4)
+
+
+def inv_pos(o):
+    items = [oid for oid in sorted(OBJD) if not OBJD[oid]['actor'] and msx.peek('obj_owner', oid) == msx.peek('ego')]
+    slot = items.index(OBJ[o])
+    return ((1, 11, 21)[slot % 3]) * 8 + 8, (22 + slot // 3) * 8 + 4
+
+
+def obj_pos(o):
+    od = OBJD[OBJ[o]]
+    camx = msx.peek('camx')
+    if od['actor']:
+        a = [n for n, i in ACT.items() if i == od['actor']][0]
+        return actor(a, 'x') - camx * 8, actor(a, 'y') + 16 - 10
+    x, y, w, h = od['rect']
+    return (x - camx) * 8 + w * 4, (y + 2) * 8 + h * 4
+
+
+def scroll_to(o):
+    """Anda ate o objeto ficar visivel (salas largas)."""
+    for _ in range(6):
+        sx, _sy = obj_pos(o)
+        if 8 <= sx <= 248:
+            return
+        msx.click(250 if sx > 248 else 4, 120)
+        idle()
+    raise RuntimeError(f'{o} nao ficou visivel')
+
+
+def inv_slot(o):
+    items = [oid for oid in sorted(OBJD) if not OBJD[oid]['actor'] and msx.peek('obj_owner', oid) == msx.peek('ego')]
+    return items.index(OBJ[o])
+
+
+def do(v, target, with_item=None, expect=None, keys=False):
+    """keys=True: verbo pela letra de atalho e item pela tecla 1-6 (sem mirar no menu)."""
+    if owner(target) != msx.peek('ego') or OBJD[OBJ[target]]['actor']:
+        scroll_to(target)
+    if keys:
+        press(LAY['verbkeys'][v])
+        if with_item:
+            press(str(inv_slot(with_item) + 1))
+    else:
+        click_verb(v)
+    if with_item and not keys:
+        msx.click(*inv_pos(with_item))
+    pos = inv_pos(target) if owner(target) == msx.peek('ego') and not OBJD[OBJ[target]]['actor'] else obj_pos(target)
+    msx.click(*pos)
+    got = wait_msg(expect) if expect else None
+    return got
+
+
+def trocar():
+    before = ego_name()
+    click_verb(ROLE['switch'])
+    for _ in range(60):                          # espera a carga da sala do outro personagem
+        msx.run_frames(1)
+        if room() == actor(ego_name(), 'room') and ego_name() != before:
+            break
+    print(f'    (trocar: {before} -> {ego_name()}, sala {room()}, busy={msx.peek("sentence_busy")}, cutscene={msx.peek("cutscene")})')
+
+
+# ------------------------------------------------------------------ som
+def psg_since(f0):
+    return msx.psg_hist[f0:]
+
+
+def sfx_seen(f0, noise=None):
+    """Canal C (efeitos) tocou desde o frame f0; noise=True/False exige ruido ligado/desligado."""
+    for r in psg_since(f0):
+        if r[10] & 15 and (noise is None or noise == (not r[7] & 0x20)):
+            return True
+    return False
+
+
+# ------------------------------------------------------------------ senha
+SAVE = LAY['save']
+
+
+def save_snapshot():
+    out = []
+    for kind, name, bits in SAVE:
+        if kind == 'var': out.append(var(name))
+        elif kind == 'state': out.append(state(name))
+        elif kind == 'owner': out.append(owner(name))
+        elif kind == 'room': out.append(actor(name, 'room'))
+        else: out.append(msx.peek('ego'))
+    return out
+
+
+def press(k, frames=2):
+    msx.keys = {k}
+    msx.run_frames(frames)
+    msx.keys = set()
+    msx.run_frames(2)
+
+
+def read_password():
+    press('f1')
+    m = msg()
+    if not m.startswith('SENHA:'):
+        raise RuntimeError(f'F1 nao mostrou a senha: "{m}"')
+    return m.split(':', 1)[1].replace(' ', '')
+
+
+def type_password(pw):
+    press('f2')
+    for ch in pw:
+        press(ch)
+    press('ret')
+    msx.run_frames(3)
+
+
+def go(door, expect_room):
+    do(ROLE['walk'], door)
+    for _ in range(900):
+        msx.run_frames(1)
+        if room() == ROOM[expect_room] and not actor(ego_name(), 'walking'):
+            break
+    msx.run_frames(3)                    # o script de entrada da sala comeca no frame seguinte
+    skip_cutscene()
+    idle()
+    check(room() == ROOM[expect_room], f'{ego_name()} chegou em {expect_room}')
+
+
+
+
+def finish():
+    dt = time.time() - t0
+    print(f'\n{msx.frame} frames ({msx.frame / 60 / 60:.1f} min de MSX) em {dt:.1f} s; trocas de banco: {msx.bank_switches}')
+    print('RESULTADO:', 'PASSOU' if not fails else f'FALHOU ({len(fails)}): {fails}')
+    sys.exit(1 if fails else 0)

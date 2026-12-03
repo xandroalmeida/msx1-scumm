@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>MSX1-SCUMM (WebMSX)</title>
+<style>body{background:#1b1b2b;color:#ccd;font-family:sans-serif;text-align:center;margin:0;padding:10px}
+small{color:#889} a{color:#9bf}</style></head>
+<body>
+<p id="info"></p>
+<div id="wmsx" style="text-align:center;margin:10px auto 0;"><div id="wmsx-screen"></div></div>
+<script>
+  // um engine, varios jogos: ?game=<pasta em games/> (a ROM e copiada para web/<jogo>.rom pelo `make run`)
+  var GAMES = {
+    'serra-fria': 'SERRA FRIA &mdash; RÁDIO FANTASMA &middot; demo 2',
+    'demo': 'Demo do POC (HALL / GARDEN)'
+  };
+  var game = new URLSearchParams(location.search).get('game') || 'serra-fria';
+  var links = Object.keys(GAMES).map(function (g) {
+    return g === game ? '<b>' + GAMES[g] + '</b>' : '<a href="?game=' + g + '">' + GAMES[g] + '</a>';
+  }).join(' &middot; ');
+  document.getElementById('info').innerHTML = links + '<br><small>Clique na tela do emulador. Setas movem a mira, ESPAÇO ' +
+    'clica (e pula falas). Letra em destaque = verbo, 1-6 = item do inventário. F1 senha, F2 carrega senha.</small>';
+  document.title = GAMES[game] ? GAMES[game].replace(/&[a-z]+;/g, '-') + ' (MSX1)' : document.title;
+  window.WMSX_GAME_ROM = game + '.rom';
+</script>
+<script src="wmsx.js"></script>
+<script>
+  WMSX.MACHINE = "MSX1A";
+  WMSX.CARTRIDGE1_URL = window.WMSX_GAME_ROM;
+  WMSX.CARTRIDGE1_FORMAT = "ASCII16";
+  WMSX.FAST_BOOT = 1;
+</script>
+</body></html>

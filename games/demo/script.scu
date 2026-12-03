@@ -1,0 +1,170 @@
+# Scripts da demo. Blocos: script NOME | room SALA enter | on VERBO OBJ [with OBJ] | default VERBO...
+# Falas: ate 2 linhas de 32. Variavel FINAL = final ja visto. Engine v2 (o mesmo do Serra Fria).
+
+script boot
+  put ego HALL 120 106
+  cutscene on
+  delay 30
+  say "WHERE AM I?"
+  waitmsg
+  say "I HAVE TO GET OUT OF HERE."
+  waitmsg
+  cutscene off
+end
+
+script lampblink
+  loop
+    state LAMP 1
+    delay 25
+    state LAMP 0
+    delay 6
+    state LAMP 1
+    delay 4
+    state LAMP 0
+    delay 40
+  endloop
+end
+
+room HALL enter
+  start lampblink
+end
+
+room GARDEN enter
+  if var FINAL 0
+    cutscene on
+    say "FRESH AIR! I MADE IT."
+    waitmsg
+    walk ego 150 112
+    waitwalk ego
+    say "THANKS FOR PLAYING THE POC!"
+    waitmsg
+    setvar FINAL 1
+    cutscene off
+  endif
+end
+
+default LOOK
+  say "NOTHING SPECIAL."
+end
+
+default PICKUP
+  say "I DON'T NEED THAT."
+end
+
+default OPEN CLOSE USE PUSH PULL TALK
+  say "THAT DOESN'T SEEM TO WORK."
+end
+
+# ---------------------------------------------------------------- porta
+on LOOK DOOR
+  if state DOOR 0
+    say "A SOLID OAK DOOR. LOCKED."
+  else
+    say "THE WAY OUT!"
+  endif
+end
+
+on OPEN DOOR
+  if state DOOR 1
+    say "IT'S ALREADY OPEN."
+  else
+    say "IT'S LOCKED."
+  endif
+end
+
+on CLOSE DOOR
+  say "NO WAY. I WANT OUT."
+end
+
+on USE DOOR with KEY
+  if state DOOR 0
+    state DOOR 1
+    say "CLICK! THE DOOR SWINGS OPEN."
+  else
+    say "IT'S ALREADY OPEN."
+  endif
+end
+
+on WALK DOOR
+  if state DOOR 1
+    put ego GARDEN 60 104
+  endif
+end
+
+# ---------------------------------------------------------------- capacho / chave
+on LOOK MAT
+  say "IT SAYS 'WELCOME'. IRONIC."
+end
+
+on PUSH MAT
+  if state MAT 0
+    state MAT 1
+    state KEY 1
+    say "THERE'S SOMETHING UNDER IT!"
+  else
+    say "IT'S FINE WHERE IT IS."
+  endif
+end
+
+on PULL MAT
+  if state MAT 0
+    state MAT 1
+    state KEY 1
+    say "THERE'S SOMETHING UNDER IT!"
+  else
+    say "IT'S FINE WHERE IT IS."
+  endif
+end
+
+on PICKUP MAT
+  say "TOO DIRTY."
+end
+
+on LOOK KEY
+  say "A SMALL BRASS KEY."
+end
+
+on PICKUP KEY
+  pickup KEY
+  say "GOT IT!"
+end
+
+# ---------------------------------------------------------------- resto
+on LOOK LAMP
+  say "IT FLICKERS. CREEPY."
+end
+
+on PULL LAMP
+  say "I'D RATHER NOT."
+end
+
+on LOOK PAINTING
+  say "NICE. ONLY 15 COLORS, THOUGH."
+end
+
+on LOOK PLANT
+  say "A PLASTIC PLANT."
+end
+
+on PICKUP PLANT
+  say "IT'S GLUED TO THE FLOOR."
+end
+
+on TALK PLANT
+  say "HELLO, PLANT."
+  waitmsg
+  delay 20
+  say "...IT DOESN'T TALK MUCH."
+end
+
+on WALK HOUSEDOOR
+  put ego HALL 56 104
+end
+
+on LOOK HOUSEDOOR
+  say "BACK INTO THAT HALL? NO."
+end
+
+on LOOK MOON
+  say "A FULL MOON. HOW POETIC."
+end

@@ -1,0 +1,780 @@
+# Serra Fria - Radio Fantasma | scripts
+# Falas: ate 2 linhas de 32 (quebra automatica; '|' forca quebra).
+# Atores: BIA TEO GANSA VALDEMAR ARLINDO (ego = personagem controlado).
+# Variaveis: GANSA_COMEU ENERGIA FUSIVEL_OK LANTERNA_PORAO VALDEMAR_VIU ARLINDO_VISTO ARLINDO_SALA FIM
+# Som: 'sound NOME' (game.SOUNDS, canal C) e 'music NOME|off' (game.MUSIC, canais A e B).
+# O que entra na senha esta em game.SAVE: os scripts de entrada de sala reposicionam os NPCs.
+
+script boot
+  give ALICATE BIA
+  give LANTERNA TEO
+  put BIA PORTAO 112 110
+  cutscene on
+  music INTRO
+  delay 40
+  narrate "SERRA FRIA, MINAS GERAIS. 1987.|MEIA-NOITE."
+  waitmsg
+  narrate "TODA NOITE, UMA VOZ CHIADA INVADE AS RÁDIOS DA CIDADE..."
+  waitmsg
+  sayas BIA "O SINAL VEM DAQUI, TÉO. DA ESTAÇÃO SERRA FRIA."
+  waitmsg
+  sayas TEO "QUE NEBLINA... TEM CERTEZA QUE QUER ENTRAR, BIA?"
+  waitmsg
+  sayas BIA "TENHO. E O PORTÃO NÃO VAI ME SEGURAR."
+  waitmsg
+  narrate "(USE 'TROCAR' PARA ALTERNAR|ENTRE A BIA E O TÉO.)"
+  waitmsg
+  narrate "(F1 MOSTRA A SENHA DO JOGO.|F2 CARREGA UMA SENHA.)"
+  waitmsg
+  music off
+  cutscene off
+end
+
+# ====================================================================== padroes
+default OLHAR
+  say "NADA DE ESPECIAL."
+end
+default PEGAR
+  say "NÃO PRECISO DISSO."
+end
+default ABRIR FECHAR
+  say "NÃO DÁ."
+end
+default USAR MOVER LIGAR
+  say "ISSO NÃO FUNCIONA."
+end
+default FALAR
+  say "ACHO QUE NÃO VAI RESPONDER."
+end
+default DAR
+  say "NÃO VAI ADIANTAR."
+end
+
+# ====================================================================== itens
+on OLHAR ALICATE
+  say "MEU ALICATE DE CONFIANÇA."
+end
+on OLHAR LANTERNA
+  say "LANTERNA DE PILHA. AINDA BEM QUE TROUXE."
+end
+on LIGAR LANTERNA
+  if inroom ego PORAO
+    if ego TEO
+      if var ENERGIA 0
+        setvar LANTERNA_PORAO 1
+        lights on
+        say "BEM MELHOR. QUE CHEIRO DE MOFO."
+      else
+        say "AGORA TEM LUZ. NÃO PRECISO."
+      endif
+    else
+      say "MELHOR DEVOLVER PRO TÉO."
+    endif
+  else
+    say "AQUI NÃO PRECISA."
+  endif
+end
+on USAR LANTERNA
+  say "MELHOR LIGAR ONDE ESTIVER ESCURO."
+end
+on OLHAR MILHO
+  say "UM PUNHADO DE MILHO."
+end
+on OLHAR FUSIVEL
+  say "UM FUSÍVEL NOVINHO. DE 30 AMPERES."
+end
+on OLHAR CARTA
+  say "'PROFESSOR, PARE DE INVADIR|NOSSA FREQUÊNCIA!' (RÁDIO)"
+end
+
+# ====================================================================== atores
+on OLHAR BIA
+  say "A BIA. ELA CONSERTA QUALQUER COISA."
+end
+on FALAR BIA
+  say "BIA, E SE FOR UM FANTASMA?"
+  waitmsg
+  sayas BIA "FANTASMA NÃO TRANSMITE EM AM, TÉO."
+end
+on OLHAR TEO
+  say "O TÉO. MEDROSO, MAS CABE EM QUALQUER LUGAR."
+end
+on FALAR TEO
+  say "CORAGEM, TÉO. É SÓ UM PRÉDIO VELHO."
+  waitmsg
+  sayas TEO "É ISSO QUE ME PREOCUPA."
+end
+on OLHAR GANSA
+  say "UMA GANSA DE GUARDA. PARECE BRAVA."
+end
+on FALAR GANSA
+  say "BOA NOITE, DONA GANSA..."
+  waitmsg
+  sound GANSA
+  sayas GANSA "QUÉN!"
+end
+on OLHAR VALDEMAR
+  say "O PROFESSOR VALDEMAR. CABELO DE CIENTISTA."
+end
+
+# ====================================================================== PORTAO
+on OLHAR PORTAO
+  if state PORTAO 0
+    say "PRESO COM UMA CORRENTE ENFERRUJADA."
+  else
+    say "ABERTO. A ESTAÇÃO É LÁ EM CIMA."
+  endif
+end
+on ABRIR PORTAO
+  if state PORTAO 0
+    say "TEM UMA CORRENTE. PRECISO CORTAR."
+  else
+    say "JÁ ESTÁ ABERTO."
+  endif
+end
+on USAR PORTAO with ALICATE
+  if state PORTAO 0
+    sound CORRENTE
+    say "CREC! LÁ SE VAI A CORRENTE."
+    state PORTAO 1
+  else
+    say "JÁ ESTÁ ABERTO."
+  endif
+end
+on ANDAR PORTAO
+  if state PORTAO 1
+    put ego PATIO 24 110
+  endif
+end
+on OLHAR CAIXA
+  say "UMA CAIXA DE CORREIO VELHA."
+end
+on ABRIR CAIXA
+  if state CAIXA 0
+    sound ABRIR
+    state CAIXA 1
+    state CARTA 1
+    say "TEM UMA CARTA AQUI DENTRO!"
+  else
+    say "JÁ ESTÁ ABERTA."
+  endif
+end
+on FECHAR CAIXA
+  state CAIXA 0
+  state CARTA 0
+end
+on PEGAR CARTA
+  pickup CARTA
+  say "VAMOS VER..."
+end
+on OLHAR PLACA
+  say "'ESTAÇÃO SERRA FRIA. ENTRADA PROIBIDA.'"
+end
+on OLHAR ESTRADA
+  say "A ESTRADA DE VOLTA PRA CIDADE."
+end
+on ANDAR ESTRADA
+  say "VOLTAR AGORA? NEM PENSAR."
+end
+
+# ====================================================================== PATIO
+room PATIO enter
+  if var GANSA_COMEU 0
+    start gansa_ronda
+    start gansa_vigia
+  else
+    put GANSA PATIO 112 112
+    face GANSA left
+  endif
+end
+
+# patrulha; se quem esta jogando tem milho, ela sente o cheiro, vem perto do paiol e fica parada
+script gansa_ronda
+  loop
+    if var GANSA_COMEU 1
+      stop
+    endif
+    if owned MILHO
+      walk GANSA 112 112
+      waitwalk GANSA
+      face GANSA left
+      delay 10
+    else
+      if var GANSA_LADO 0
+        setvar GANSA_LADO 1
+        walk GANSA 250 106
+      else
+        setvar GANSA_LADO 0
+        walk GANSA 340 116
+      endif
+      waitwalk GANSA
+      delay 40
+    endif
+  endloop
+end
+
+script gansa_vigia
+  loop
+    if var GANSA_COMEU 1
+      stop
+    endif
+    if not owned MILHO
+      if near ego GANSA 30
+        cutscene on
+        sound GANSA
+        sayas GANSA "QUÉN! QUÉN! QUÉÉÉN!"
+        walk ego 170 112
+        waitwalk ego
+        say "ESSA GANSA É DO CAPETA!"
+        waitmsg
+        cutscene off
+      endif
+    endif
+    break
+  endloop
+end
+
+on ANDAR SAIDA
+  put ego PORTAO 200 104
+end
+on OLHAR PAIOL
+  say "UM PAIOL DE MADEIRA."
+end
+on ABRIR PAIOL
+  if state PAIOL 0
+    sound ABRIR
+    state PAIOL 1
+    state SACO 1
+    say "CHEIRO DE MILHO."
+  else
+    say "JÁ ESTÁ ABERTO."
+  endif
+end
+on FECHAR PAIOL
+  state PAIOL 0
+  state SACO 0
+end
+on OLHAR SACO
+  say "UM SACO DE MILHO. RAÇÃO DE GANSA, TALVEZ?"
+end
+on PEGAR SACO
+  if owned MILHO
+    say "JÁ TENHO MILHO."
+  else
+    pickup MILHO
+    say "PEGUEI UM PUNHADO."
+  endif
+end
+on OLHAR POCO
+  say "UM POÇO. NÃO VOU OLHAR LÁ DENTRO."
+end
+on OLHAR PORTA_EST
+  say "A PORTA DA ESTAÇÃO."
+end
+on ANDAR PORTA_EST
+  if var GANSA_COMEU 0
+    sound GANSA
+    sayas GANSA "QUÉN!!"
+    say "ELA NÃO DEIXA NINGUÉM CHEGAR PERTO."
+  else
+    put ego SAGUAO 24 106
+  endif
+end
+on USAR GANSA with MILHO
+  setvar GANSA_COMEU 1
+  cutscene on
+  say "OLHA O MILHO, DONA GANSA!"
+  destroy MILHO
+  waitmsg
+  walk GANSA 112 112
+  waitwalk GANSA
+  face GANSA left
+  sayas GANSA "...NHAC NHAC NHAC."
+  waitmsg
+  cutscene off
+end
+on DAR GANSA with MILHO
+  setvar GANSA_COMEU 1
+  cutscene on
+  say "OLHA O MILHO, DONA GANSA!"
+  destroy MILHO
+  waitmsg
+  walk GANSA 112 112
+  waitwalk GANSA
+  face GANSA left
+  sayas GANSA "...NHAC NHAC NHAC."
+  waitmsg
+  cutscene off
+end
+
+# ====================================================================== SAGUAO
+on ANDAR PORTA_FRENTE
+  put ego PATIO 320 112
+end
+on ANDAR PORTA_COZ
+  put ego COZINHA 84 108
+end
+on ANDAR PORTA_CORR
+  put ego CORREDOR 24 108
+end
+on ANDAR ESCADA
+  put ego PORAO 36 108
+end
+on OLHAR ESCADA
+  say "UMA ESCADA DESCENDO PRO PORÃO."
+end
+on OLHAR BALCAO
+  say "O BALCÃO DA RECEPÇÃO. QUANTA POEIRA."
+end
+on OLHAR LIVRO
+  say "LIVRO DE VISITAS. A ÚLTIMA FOI EM 1979."
+end
+on PEGAR LIVRO
+  say "MELHOR DEIXAR ONDE ESTÁ."
+end
+on OLHAR RADIO
+  say "UM RÁDIO DE PILHA, SINTONIZADO NA FREQUÊNCIA DA VOZ."
+end
+room SAGUAO enter
+  if var ARLINDO_SALA 1
+    put ARLINDO SAGUAO 150 106
+    face ARLINDO right
+  endif
+end
+
+on LIGAR RADIO
+  cutscene on
+  sound ESTATICA
+  narrate "...CHHHH... SOCORRO..."
+  waitmsg
+  narrate "...ALGUÉM ME OUVE?... CHHHH..."
+  waitmsg
+  if var ARLINDO_VISTO 1
+    if var ARLINDO_SALA 0
+      setvar ARLINDO_SALA 1
+      narrate "(PASSOS ARRASTADOS NO CORREDOR...)"
+      waitmsg
+      put ARLINDO SAGUAO 228 100
+      walk ARLINDO 150 106
+      waitwalk ARLINDO
+      face ARLINDO right
+      sayas ARLINDO "ZZZ... A NOVELA... JÁ COMEÇOU?... ZZZ"
+      waitmsg
+      cutscene off
+      say "ELE VEIO ATRÁS DO RÁDIO! O CORREDOR ESTÁ LIVRE."
+      stop
+    endif
+  endif
+  cutscene off
+  if ego TEO
+    say "TÔ COM UM MAU PRESSENTIMENTO."
+  else
+    say "É UMA GRAVAÇÃO. TEM CHIADO DE FITA."
+  endif
+end
+on OLHAR QUADRO
+  say "'PROF. VALDEMAR, FUNDADOR DA ESTAÇÃO.'"
+end
+
+# ====================================================================== COZINHA
+on ANDAR PORTA_SAG
+  put ego SAGUAO 60 104
+end
+on OLHAR FOGAO
+  say "FOGÃO A LENHA. AINDA ESTÁ MORNO..."
+  waitmsg
+  if ego TEO
+    say "ALGUÉM MORA AQUI. SOCORRO."
+  endif
+end
+on OLHAR MESA
+  say "UMA XÍCARA DE CAFÉ PELA METADE."
+end
+on OLHAR ARMARIO
+  say "PRATOS, PANELAS E MUITA TEIA."
+end
+on ABRIR ARMARIO
+  say "SÓ LOUÇA. NADA ÚTIL."
+end
+on OLHAR GAVETA
+  say "UMA GAVETA DO ARMÁRIO."
+end
+on ABRIR GAVETA
+  if state GAVETA 0
+    sound ABRIR
+    state GAVETA 1
+    if not owned FUSIVEL
+      state FUSIVEL 1
+      say "TEM UM FUSÍVEL AQUI!"
+    endif
+  else
+    say "JÁ ESTÁ ABERTA."
+  endif
+end
+on FECHAR GAVETA
+  state GAVETA 0
+  state FUSIVEL 0
+end
+on PEGAR FUSIVEL
+  pickup FUSIVEL
+  say "ISSO PODE SER ÚTIL."
+end
+on ABRIR GELADEIRA
+  say "QUEIJO MINAS DE 1979. ECA."
+end
+on OLHAR GELADEIRA
+  say "UMA GELADEIRA ANTIGA. ESTÁ DESLIGADA."
+end
+on OLHAR JANELA
+  say "SÓ NEBLINA LÁ FORA."
+end
+
+# ====================================================================== PORAO
+room PORAO enter
+  if var ENERGIA 0
+    if inroom TEO PORAO
+      if var LANTERNA_PORAO 1
+        stop
+      endif
+    endif
+    lights off
+    say "ESTÁ UM BREU AQUI EMBAIXO."
+  endif
+end
+
+on ANDAR ESCADA_SOBE
+  if ego TEO
+    setvar LANTERNA_PORAO 0
+  endif
+  put ego SAGUAO 192 94
+end
+on OLHAR ESCADA_SOBE
+  say "A ESCADA DE VOLTA PRO SAGUÃO."
+end
+on OLHAR GERADOR
+  if var ENERGIA 1
+    say "FUNCIONANDO QUE É UMA BELEZA."
+  else
+    if var FUSIVEL_OK 0
+      say "UM GERADOR A DIESEL. O FUSÍVEL ESTÁ QUEIMADO."
+    else
+      say "FUSÍVEL NOVO NO LUGAR. É SÓ LIGAR."
+    endif
+  endif
+end
+on USAR GERADOR with FUSIVEL
+  if ego TEO
+    say "NÃO ENTENDO NADA DE GERADOR. ISSO É COM A BIA."
+  else
+    destroy FUSIVEL
+    setvar FUSIVEL_OK 1
+    say "PRONTO, FUSÍVEL TROCADO."
+  endif
+end
+on LIGAR GERADOR
+  if var ENERGIA 1
+    say "JÁ ESTÁ LIGADO."
+  else
+    if var FUSIVEL_OK 0
+      say "NADA. ACHO QUE O FUSÍVEL QUEIMOU."
+    else
+      sound GERADOR
+      setvar ENERGIA 1
+      state GERADOR 1
+      state LAMPADA 1
+      lights on
+      say "VRRRUMMM! LUZ!"
+    endif
+  endif
+end
+on OLHAR LAMPADA
+  if var ENERGIA 1
+    say "ACESA."
+  else
+    say "APAGADA. SEM ENERGIA."
+  endif
+end
+on OLHAR BANCADA
+  say "FERRAMENTAS VELHAS E UM MAPA DE ESTRELAS."
+end
+
+# ====================================================================== TRANSMISSAO
+room TRANSMISSAO enter
+  start gravador_gira
+end
+
+script gravador_gira
+  loop
+    state GRAVADOR 1
+    delay 12
+    state GRAVADOR 0
+    delay 12
+  endloop
+end
+
+on ANDAR PORTA_T
+  put ego CORREDOR 112 108
+end
+on OLHAR GRAVADOR
+  say "UMA FITA EM LOOP. É A VOZ DO RÁDIO!"
+  waitmsg
+  say "ALGUÉM GRAVOU O PEDIDO DE SOCORRO."
+end
+on USAR GRAVADOR
+  say "MELHOR DEIXAR. É UMA PISTA."
+end
+on OLHAR TRANSMISSOR
+  say "UM TRANSMISSOR DE ONDAS CURTAS. ENORME."
+end
+on LIGAR TRANSMISSOR
+  if var ENERGIA 0
+    say "NÃO TEM FORÇA. O GERADOR DEVE ESTAR PARADO."
+  else
+    state TRANSMISSOR 1
+    say "LIGOU! O PAINEL DIZ: ANTENA NA CÚPULA."
+  endif
+end
+on OLHAR MICROFONE
+  say "UM MICROFONE DE MESA."
+end
+on FALAR MICROFONE
+  say "ALÔ? ALÔ? CÂMBIO?"
+  waitmsg
+  sound ESTATICA
+  narrate "...CHHHHH..."
+end
+on OLHAR CADERNO
+  say "'O SINAL VEM DE CIMA. PRECISO DE MAIS POTÊNCIA.' - V."
+end
+on PEGAR CADERNO
+  say "É DO PROFESSOR. VOU DEIXAR AQUI."
+end
+
+# ====================================================================== CORREDOR
+room CORREDOR enter
+  if var ARLINDO_SALA 1
+    put ARLINDO SAGUAO 150 106
+    stop
+  endif
+  if var ARLINDO_VISTO 0
+    setvar ARLINDO_VISTO 1
+    cutscene on
+    say "TEM ALGUÉM ANDANDO AQUI... DE PIJAMA?!"
+    waitmsg
+    sayas ARLINDO "ZZZ... A NOVELA DAS OITO... ZZZ..."
+    waitmsg
+    say "ELE ESTÁ DORMINDO! MELHOR NÃO ACORDAR."
+    waitmsg
+    cutscene off
+  endif
+  start arlindo_ronda
+  start arlindo_vigia
+end
+
+script arlindo_ronda
+  loop
+    walk ARLINDO 120 110
+    waitwalk ARLINDO
+    delay 40
+    walk ARLINDO 340 110
+    waitwalk ARLINDO
+    delay 40
+  endloop
+end
+
+script arlindo_vigia
+  loop
+    if near ego ARLINDO 18
+      cutscene on
+      sound FLAGRADO
+      sayas ARLINDO "HÃ?! QUEM ESTÁ AÍ?! FORA DAQUI!"
+      waitmsg
+      put ego SAGUAO 228 100
+      say "UFA. ELE ACORDA BRAVO... E SÓ PENSA NA NOVELA."
+      waitmsg
+      cutscene off
+      stop
+    endif
+    break
+  endloop
+end
+
+on OLHAR ARLINDO
+  if var ARLINDO_SALA 0
+    say "O CRACHÁ DIZ 'ARLINDO - ZELADOR'. É SONÂMBULO!"
+  else
+    say "DORMINDO EM PÉ, OUVINDO O RÁDIO."
+  endif
+end
+on FALAR ARLINDO
+  if var ARLINDO_SALA 0
+    say "SEU ARLINDO? ACORDA..."
+    waitmsg
+    sayas ARLINDO "ZZZ... CINCO MINUTINHOS, MARTA... ZZZ"
+  else
+    sayas ARLINDO "ZZZ... SHHH! A NOVELA... ZZZ"
+  endif
+end
+
+on ANDAR PORTA_SAG2
+  put ego SAGUAO 228 100
+end
+on ANDAR PORTA_RADIO
+  put ego TRANSMISSAO 228 108
+end
+on OLHAR QUADROS
+  say "FOTOS DE ECLIPSES E DE UM RADIOTELESCÓPIO."
+end
+on OLHAR DUTO
+  if state DUTO 0
+    say "UM DUTO DE VENTILAÇÃO COM GRADE."
+  else
+    say "O DUTO VAI NA DIREÇÃO DA CÚPULA."
+  endif
+end
+on MOVER DUTO
+  if state DUTO 0
+    sound GRADE
+    state DUTO 1
+    say "A GRADE SOLTOU FÁCIL."
+  else
+    say "JÁ ESTÁ SEM GRADE."
+  endif
+end
+on ABRIR DUTO
+  if state DUTO 0
+    sound GRADE
+    state DUTO 1
+    say "A GRADE SOLTOU FÁCIL."
+  else
+    say "JÁ ESTÁ ABERTO."
+  endif
+end
+on ANDAR DUTO
+  if state DUTO 0
+    say "TEM UMA GRADE NO CAMINHO."
+  else
+    if ego TEO
+      say "LÁ VOU EU..."
+      waitmsg
+      put ego CUPULA 40 112
+    else
+      say "SOU GRANDE DEMAIS PRA ESSE DUTO. O TÉO CABE."
+    endif
+  endif
+end
+on OLHAR INTERFONE
+  say "UM INTERFONE. DEVE CHAMAR A CÚPULA."
+end
+on USAR INTERFONE
+  if var ENERGIA 0
+    say "MUDO. SEM ENERGIA."
+  else
+    cutscene on
+    sayas VALDEMAR "QUEM ESTÁ AÍ?!"
+    waitmsg
+    say "SOMOS DO CLUBE DE RADIOAMADOR DA CIDADE!"
+    waitmsg
+    sayas VALDEMAR "RADIOAMADORES? ENTREM, ENTREM!"
+    waitmsg
+    state PORTA_CUP 1
+    cutscene off
+  endif
+end
+on FALAR INTERFONE
+  if var ENERGIA 0
+    say "MUDO. SEM ENERGIA."
+  else
+    cutscene on
+    sayas VALDEMAR "QUEM ESTÁ AÍ?!"
+    waitmsg
+    say "SOMOS DO CLUBE DE RADIOAMADOR DA CIDADE!"
+    waitmsg
+    sayas VALDEMAR "RADIOAMADORES? ENTREM, ENTREM!"
+    waitmsg
+    state PORTA_CUP 1
+    cutscene off
+  endif
+end
+on OLHAR PORTA_CUP
+  say "UMA PORTA DE METAL. 'CÚPULA'."
+end
+on ABRIR PORTA_CUP
+  if state PORTA_CUP 0
+    say "TRANCADA POR DENTRO."
+  else
+    say "JÁ ESTÁ ABERTA."
+  endif
+end
+on ANDAR PORTA_CUP
+  if state PORTA_CUP 1
+    put ego CUPULA 40 112
+  else
+    say "ESTÁ TRANCADA."
+  endif
+end
+
+# ====================================================================== CUPULA
+room CUPULA enter
+  if var VALDEMAR_VIU 0
+    setvar VALDEMAR_VIU 1
+    cutscene on
+    sayas VALDEMAR "VISITAS?! HÁ ANOS NINGUÉM SOBE AQUI!"
+    waitmsg
+    say "O SENHOR É O PROFESSOR VALDEMAR?"
+    waitmsg
+    sayas VALDEMAR "EM PESSOA. TRANQUEI A CÚPULA NA TEMPESTADE..."
+    waitmsg
+    sayas VALDEMAR "...E ESQUECI DE SAIR. TEM UM SINAL LÁ EM CIMA."
+    waitmsg
+    cutscene off
+  endif
+end
+
+on ANDAR PORTA_SAI
+  state PORTA_CUP 1
+  put ego CORREDOR 352 108
+end
+on OLHAR TELESCOPIO
+  say "UM TELESCÓPIO ENORME, APONTADO PRA FENDA."
+end
+on OLHAR RECEPTOR
+  say "UM RECEPTOR LIGADO NA ANTENA."
+end
+on OLHAR CEU
+  say "ESTRELAS. MUITAS ESTRELAS."
+end
+on FALAR VALDEMAR
+  if var ENERGIA 0
+    sayas VALDEMAR "O GERADOR PIFOU NA TEMPESTADE."
+    waitmsg
+    sayas VALDEMAR "SEM FORÇA, O SINAL NÃO SAI DAQUI. SÓ A FITA."
+    waitmsg
+    sayas VALDEMAR "O FUSÍVEL RESERVA FICA NA COZINHA."
+  else
+    start final
+  endif
+end
+
+script final
+  cutscene on
+  music FINAL
+  sayas VALDEMAR "ENERGIA! AGORA SIM!"
+  waitmsg
+  walk VALDEMAR 210 112
+  waitwalk VALDEMAR
+  sayas VALDEMAR "VOU LIGAR O RECEPTOR NO TRANSMISSOR..."
+  waitmsg
+  state RECEPTOR 1
+  state TRANSMISSOR 1
+  delay 60
+  narrate "NAQUELA NOITE, TODOS OS RÁDIOS DA CIDADE TOCARAM..."
+  waitmsg
+  narrate "...UM SINAL QUE VINHA DAS ESTRELAS."
+  waitmsg
+  setvar FIM 1
+  narrate "FIM. OBRIGADO POR JOGAR!|SERRA FRIA - DEMO 2"
+  loop
+    delay 200
+  endloop
+end
