@@ -40,7 +40,7 @@ Compilado **uma vez** para todos os jogos (`build/engine/`). Tudo que é do jogo
 - Opcodes 0–35 (`enum OP_*`), mesma numeração do `OP` em `tools/sfc.py`. **Opcode novo = no fim do
   enum + no `OP` do sfc + no `stmt()` do compilador.** `OP_SAYB` (35) = fala num banco de textos
   (quem, banco, ponteiro) copiada para `msgtxt`.
-- Limites: `MAXOBJ` 96, `MAXACT` 6, `MAXBOX` 8, `vars[64]`, `robj[32]` (objetos+atores por sala).
+- Limites: `MAXOBJ` 128, `MAXACT` 6, `MAXBOX` 8, `vars[64]`, `robj[32]` (objetos+atores por sala).
   Ao subir um limite, suba o equivalente em `sfc.py` (`MAX_*`).
 
 ## Senha

@@ -1,0 +1,1440 @@
+# Os Rios do Céu | scripts
+# Falas: ate 2 linhas de 32 (quebra automatica; '|' forca quebra).
+# Atores: DALVA LIA (ego = personagem controlado). Narrador = radio, legendas e a ARACI.
+# Variaveis do ato 1: ATO CHAMADO RECUSA CONVENCIDA ABAST BRIEF
+
+script boot
+  put LIA QUARTO 128 114
+  put DALVA HANGAR 90 114
+  give APITO DALVA
+  setego LIA
+  cutscene on
+  delay 30
+  narrate "CHAPADA DIAMANTINA, BAHIA. 2091.|SEIS ANOS SEM CHUVA."
+  waitmsg
+  narrate "OS RIOS VOADORES, A UMIDADE QUE|A AMAZÔNIA MANDAVA, SECARAM."
+  waitmsg
+  sayas LIA "O RÁDIO SÓ CHIA DESDE QUE O|VENTO DERRUBOU A ANTENA."
+  waitmsg
+  narrate "(SETAS MOVEM A MIRA, ESPAÇO|CLICA, A LETRA ACESA É O VERBO)"
+  waitmsg
+  cutscene off
+end
+
+# ====================================================================== padroes
+default OLHAR
+  if ego TATU
+    say "MEU MANUAL NÃO TEM ESSE VERBETE."
+  else
+    say "NADA DE ESPECIAL."
+  endif
+end
+default PEGAR
+  say "NÃO PRECISO DISSO."
+end
+default ABRIR FECHAR
+  say "NÃO DÁ."
+end
+default USAR MOVER LIGAR
+  say "ISSO NÃO FUNCIONA."
+end
+default TOCAR
+  say "TOCAR? NÃO SAI MÚSICA DAÍ."
+end
+default FALAR
+  say "NÃO RESPONDE."
+end
+default DAR
+  say "NÃO VAI ADIANTAR."
+end
+
+# ====================================================================== personagens
+on OLHAR DALVA
+  if ego LIA
+    say "MINHA MÃE. JÁ FOI ASTRONAUTA.|HOJE SEMEIA NUVEM QUE NÃO VEM."
+  else
+    say "EU MESMA. QUARENTA ANOS E UM|AVIÃO SEM SERVIÇO."
+  endif
+end
+on OLHAR LIA
+  if ego DALVA
+    say "A LIA. DEZ ANOS, RADIOAMADORA|E MAIS TEIMOSA QUE A AVÓ."
+  else
+    say "EU. LIA MORENO, DEZ ANOS."
+  endif
+end
+on FALAR DALVA
+  if ego DALVA
+    say "FALAR SOZINHA É COISA DE|QUEM MORA NO SERTÃO."
+    stop
+  endif
+  if var CHAMADO 0
+    sayas LIA "MÃE, UM DIA VAI CHOVER?"
+    waitmsg
+    sayas DALVA "VAI, FILHA. UM DIA."
+    stop
+  endif
+  if var CONVENCIDA 1
+    sayas DALVA "VOU, FILHA. MAS ANTES A GENTE|SE DESPEDE DIREITO."
+    stop
+  endif
+  start recusa
+end
+script recusa
+  cutscene on
+  sayas LIA "MÃE! A AGÊNCIA TE CHAMOU NO|RÁDIO! ACHARAM UMA ÁRVORE..."
+  waitmsg
+  sayas LIA "...QUE FAZ CHOVER! DO OUTRO|LADO DO PORTAL!"
+  waitmsg
+  sayas DALVA "EU OUVI, LIA. O RÁDIO É ALTO."
+  waitmsg
+  sayas DALVA "E NÃO VOU. NÃO TENHO COM QUEM|DEIXAR VOCÊ."
+  waitmsg
+  sayas LIA "E SE EU ACHAR ALGUÉM?"
+  waitmsg
+  sayas DALVA "AÍ A GENTE CONVERSA."
+  waitmsg
+  setvar RECUSA 1
+  cutscene off
+end
+on FALAR LIA
+  if ego LIA
+    say "PSIU. EU ESTOU PENSANDO."
+    stop
+  endif
+  if var CONVENCIDA 0
+    sayas DALVA "VAI BRINCAR NA SOMBRA, FILHA.|SE ACHAR UMA."
+    stop
+  endif
+  if owned APITO
+    sayas DALVA "TENHO UMA COISA PRA TE DAR|ANTES DE IR."
+    stop
+  endif
+  sayas LIA "VOCÊ VOLTA LOGO, NÉ?"
+  waitmsg
+  sayas DALVA "VOLTO QUANDO CHOVER."
+end
+
+# ====================================================================== itens
+on OLHAR APITO
+  say "O APITO DE BARRO. TOCA A NOSSA|CANTIGA DE NINAR."
+end
+on TOCAR APITO
+  start apito
+end
+on USAR APITO
+  start apito
+end
+script apito
+  sound CANTIGA
+  delay 70
+  if ego DALVA
+    say "SOL, MI, LÁ, SOL, RÉ. A CANTIGA|QUE A LIA DORME OUVINDO."
+  else
+    say "A CANTIGA DA MÃE. NO APITO|FICA MAIS BONITA."
+  endif
+end
+on OLHAR CAIXINHA
+  if owned CAIXINHA
+    say "A CAIXINHA DE MÚSICA QUE A LIA|MONTOU. TOCA A NOSSA CANTIGA."
+  else
+    say "MINHA CAIXINHA DE MÚSICA. EU|MONTEI COM PEÇA DE RÁDIO VELHO."
+  endif
+end
+on PEGAR CAIXINHA
+  pickup CAIXINHA
+  say "MINHA CAIXINHA. TOCA A CANTIGA|QUE A MÃE CANTA PRA MIM."
+end
+on TOCAR CAIXINHA
+  start caixinha
+end
+on USAR CAIXINHA
+  start caixinha
+end
+on LIGAR CAIXINHA
+  start caixinha
+end
+script caixinha
+  if not owned CAIXINHA
+    say "PRIMEIRO EU PEGO."
+    stop
+  endif
+  if inroom DALVA PORAO
+    if ego DALVA
+      if state TATU_BOLA 0
+        start acorda_tatu
+        stop
+      endif
+    endif
+  endif
+  sound CANTIGA
+  delay 70
+  say "PLIM, PLIM... A NOSSA CANTIGA."
+end
+on OLHAR BILHETE
+  say "\"VAI, MINHA FILHA. A MENINA FICA|COMIGO. ZEFA.\""
+end
+on OLHAR GALAO
+  say "UM GALÃO DE QUEROSENE. DÁ PRA|CHEGAR A ALCÂNTARA."
+end
+on OLHAR CILINDRO
+  say "IODETO DE PRATA, PRA SEMEAR|NUVEM. FAZ SEIS ANOS QUE SOBRA."
+end
+
+# ====================================================================== QUARTO
+on ANDAR PORTA_Q
+  put ego HANGAR 28 114
+end
+on OLHAR PORTA_Q
+  say "DÁ NO QUINTAL, ONDE A MÃE|CONSERTA O AVIÃO."
+end
+on OLHAR JANELA
+  if state JANELA 0
+    say "A CHAPADA. NENHUMA NUVEM. O|CAPIM ESTÁ DA COR DO CHÃO."
+  else
+    say "A VARA DO VÔ VIROU ANTENA.|ELE IA ACHAR GRAÇA."
+  endif
+end
+on ABRIR JANELA
+  say "JÁ ESTÁ ABERTA. SÓ ENTRA VENTO|QUENTE."
+end
+on FECHAR JANELA
+  say "SE FECHAR, O QUARTO VIRA FORNO."
+end
+on USAR JANELA with VARA
+  start antena
+end
+on USAR RADIO with VARA
+  start antena
+end
+script antena
+  sound ARMARIO
+  destroy VARA
+  state JANELA 1
+  say "AMARREI O FIO DA ANTENA NA PONTA|DA VARA. AGORA SIM!"
+end
+on OLHAR RADIO
+  if state JANELA 0
+    say "MEU RÁDIO AMADOR. SEM ANTENA,|NÃO ESCUTA NEM A VILA."
+  else
+    say "MEU RÁDIO, COM ANTENA NOVA."
+  endif
+end
+on USAR RADIO
+  start radio
+end
+on LIGAR RADIO
+  start radio
+end
+on FALAR RADIO
+  start radio
+end
+script radio
+  if state JANELA 0
+    sound CHIADO
+    say "SÓ CHIADO. A ANTENA PRECISA|SUBIR BEM ALTO, PELA JANELA."
+    stop
+  endif
+  if var CHAMADO 1
+    sound CHIADO
+    say "SÓ A VILA FALANDO DE ÁGUA.|A AGÊNCIA NÃO CHAMOU DE NOVO."
+    stop
+  endif
+  cutscene on
+  sound RADIO
+  delay 30
+  narrate "RÁDIO: AGÊNCIA CRUZEIRO CHAMANDO|DALVA MORENO. RESPONDA."
+  waitmsg
+  narrate "RÁDIO: A SONDA JACI-1 VOLTOU A|FALAR. ATRAVÉS DO PORTAL."
+  waitmsg
+  narrate "RÁDIO: ACHOU UMA ÁRVORE CUJOS|ESPOROS FAZEM CHOVER."
+  waitmsg
+  narrate "RÁDIO: PRECISAMOS DE UMA PILOTA|QUE ENTENDA DE CHUVA."
+  waitmsg
+  sayas LIA "MÃE!!! TEM UM FOGUETE TE|CHAMANDO NO RÁDIO!"
+  waitmsg
+  setvar CHAMADO 1
+  cutscene off
+end
+on OLHAR DESENHO
+  say "EU DESENHEI A CHUVA DE MEMÓRIA.|TINHA QUATRO ANOS DA ÚLTIMA."
+end
+on PEGAR DESENHO
+  say "FICA NA PAREDE. É PRA LEMBRAR."
+end
+on OLHAR CAMA
+  say "MINHA CAMA. DE NOITE A MÃE CANTA|A CANTIGA ATÉ EU DORMIR."
+end
+on USAR CAMA
+  say "AGORA NÃO. TEM COISA ACONTECENDO."
+end
+on OLHAR ARMARIO
+  if state ARMARIO 0
+    say "O ARMÁRIO DO VÔ. AGORA É MEU."
+  else
+    say "ROUPA, CAIXA DE PEÇA E A TRALHA|DE PESCA DO VÔ."
+  endif
+end
+on ABRIR ARMARIO
+  if state ARMARIO 0
+    sound ARMARIO
+    state ARMARIO 1
+    if not owned VARA
+      if state JANELA 0
+        state VARA 1
+        say "A VARA DE PESCAR DO VÔ. PRA QUÊ|VARA, SE NÃO TEM MAIS RIO?"
+        stop
+      endif
+    endif
+    say "ROUPA E PEÇA DE RÁDIO VELHO."
+  else
+    say "JÁ ESTÁ ABERTO."
+  endif
+end
+on FECHAR ARMARIO
+  if state ARMARIO 1
+    sound ARMARIO
+    state ARMARIO 0
+    if state VARA 1
+      state VARA 0
+    endif
+  else
+    say "JÁ ESTÁ FECHADO."
+  endif
+end
+on OLHAR VARA
+  say "A VARA DE PESCAR DO VÔ. COMPRIDA|E LEVE. DAVA UMA BOA ANTENA."
+end
+on PEGAR VARA
+  pickup VARA
+  say "COMPRIDA E LEVE. DAVA UMA|BOA ANTENA."
+end
+
+# ====================================================================== HANGAR (quintal)
+on ANDAR SAIDA_CASA
+  put ego QUARTO 32 114
+end
+on OLHAR SAIDA_CASA
+  say "A PORTA DOS FUNDOS DE CASA."
+end
+on ANDAR ESTRADA
+  if ego DALVA
+    if var CONVENCIDA 0
+      say "NÃO TENHO NADA PRA FAZER NA|VILA. O MOTOR ME ESPERA."
+      stop
+    endif
+  endif
+  put ego VILA 20 114
+end
+on OLHAR ESTRADA
+  say "A ESTRADA DE TERRA ATÉ A VILA."
+end
+on OLHAR AVIAO
+  if var ABAST 0
+    say "O BEIJA-FLOR. AVIÃO SEMEADOR DE|NUVEM. TANQUE VAZIO."
+  else
+    say "O BEIJA-FLOR, ABASTECIDO.|PRONTO PRA SUBIR."
+  endif
+end
+on ANDAR AVIAO
+  start partida
+end
+on LIGAR AVIAO
+  start partida
+end
+on USAR AVIAO
+  start partida
+end
+on ABRIR AVIAO
+  say "A CABINE ESTÁ ABERTA. O PROBLEMA|É O TANQUE."
+end
+on USAR AVIAO with GALAO
+  if ego LIA
+    say "MELHOR A MÃE FAZER ISSO."
+    stop
+  endif
+  sound GALAO
+  destroy GALAO
+  setvar ABAST 1
+  say "TANQUE CHEIO. DÁ PRA CHEGAR NO|MARANHÃO, SE O VENTO AJUDAR."
+end
+on USAR AVIAO with CILINDRO
+  say "SEMEAR O QUÊ? NÃO TEM NUVEM."
+end
+script partida
+  if ego LIA
+    say "SÓ A MÃE PILOTA O BEIJA-FLOR."
+    stop
+  endif
+  if var CONVENCIDA 0
+    say "NÃO VOU A LUGAR NENHUM.|TENHO UMA FILHA PRA CRIAR."
+    stop
+  endif
+  if var ABAST 0
+    say "COM O TANQUE VAZIO? NÃO SAIO|NEM DO QUINTAL."
+    stop
+  endif
+  if owned APITO
+    say "NÃO VOU SEM ME DESPEDIR DA LIA.|TENHO UMA COISA PRA DAR A ELA."
+    stop
+  endif
+  if not owned CAIXINHA
+    say "A LIA DISSE QUE TINHA UM|PRESENTE PRA MIM."
+    stop
+  endif
+  if not inroom LIA HANGAR
+    say "CADÊ A LIA? NÃO SAIO SEM UM|ABRAÇO."
+    stop
+  endif
+  cutscene on
+  sayas DALVA "VOLTO QUANDO CHOVER."
+  waitmsg
+  sayas LIA "PROMETE?"
+  waitmsg
+  sayas DALVA "PROMETO."
+  waitmsg
+  walk DALVA 140 112
+  waitwalk DALVA
+  sound MOTOR
+  delay 60
+  sayas LIA "TCHAU, MÃE..."
+  waitmsg
+  narrate "O BEIJA-FLOR SOBE NO CÉU SEM|NUVEM E SOME NO RUMO DO NORTE."
+  waitmsg
+  put LIA NENHUMA 0 0
+  put DALVA PLATAFORMA 40 114
+  setego DALVA
+  delay 20
+  narrate "CENTRO DE LANÇAMENTO DE|ALCÂNTARA, MARANHÃO."
+  waitmsg
+  cutscene off
+end
+on PEGAR CILINDRO
+  start cilindro
+end
+on MOVER CILINDRO
+  start cilindro
+end
+script cilindro
+  if ego LIA
+    say "PESADO DEMAIS PRA MIM. NEM|ARRASTANDO."
+    stop
+  endif
+  if var CONVENCIDA 0
+    say "PRA QUÊ? NÃO TEM NUVEM PRA|SEMEAR."
+    stop
+  endif
+  pickup CILINDRO
+  say "UFA. QUEM SABE ALGUÉM AINDA|QUEIRA ISSO."
+end
+on OLHAR BANCADA
+  say "FERRAMENTA, GRAXA E UMA FOTO DA|DALVA DE MACACÃO DE ASTRONAUTA."
+end
+on PEGAR BANCADA
+  say "AS FERRAMENTAS FICAM. O AVIÃO|ESTÁ CONSERTADO."
+end
+
+# ---------------------------------------------------------------- a despedida
+on DAR LIA with APITO
+  cutscene on
+  give APITO LIA
+  sayas DALVA "É SEU. O APITO DE BARRO DA SUA|AVÓ."
+  waitmsg
+  sayas DALVA "PRA VOCÊ ME CHAMAR."
+  waitmsg
+  sayas LIA "E SE VOCÊ NÃO OUVIR?"
+  waitmsg
+  sayas DALVA "EU OUÇO. SEMPRE OUVI."
+  waitmsg
+  cutscene off
+end
+on DAR DALVA with CAIXINHA
+  cutscene on
+  give CAIXINHA DALVA
+  sayas LIA "EU MONTEI. TOCA A NOSSA."
+  waitmsg
+  sayas DALVA "...FILHA."
+  waitmsg
+  sayas LIA "E VOU FAZER DA CANTIGA A SENHA|DO MEU RÁDIO."
+  waitmsg
+  sayas LIA "SÓ NÓS DUAS SABEMOS."
+  waitmsg
+  cutscene off
+end
+on DAR DALVA with BILHETE
+  cutscene on
+  destroy BILHETE
+  setvar CONVENCIDA 1
+  sayas DALVA "\"VAI, MINHA FILHA. A MENINA|FICA COMIGO. ZEFA.\""
+  waitmsg
+  sayas DALVA "ESSA SUA AVÓ SEMPRE GANHA."
+  waitmsg
+  sayas DALVA "MAS O BEIJA-FLOR ESTÁ DE TANQUE|VAZIO. E O ZÉ SÓ VENDE FIADO..."
+  waitmsg
+  sayas DALVA "...PRO FERRÃO."
+  waitmsg
+  cutscene off
+end
+on DAR DALVA with VARA
+  sayas DALVA "PESCAR ONDE, FILHA?"
+end
+
+# ====================================================================== VILA
+on ANDAR SAIDA_VILA
+  put ego HANGAR 236 114
+end
+on OLHAR SAIDA_VILA
+  say "A ESTRADA DE VOLTA PRA CASA."
+end
+on OLHAR IGREJA
+  say "A IGREJA DA VILA. TODO DOMINGO|TEM REZA PRA CHOVER."
+end
+on ABRIR IGREJA
+  say "FECHADA. O PADRE FOI REZAR EM|OUTRA VILA MAIS SECA."
+end
+on OLHAR ZEFA
+  say "A VÓ ZEFA, NA ÚNICA SOMBRA DA|PRAÇA. SABE DE TUDO NA VILA."
+end
+on FALAR ZEFA
+  if ego DALVA
+    sayas DALVA "A SENHORA CUIDA DELA MESMO?"
+    waitmsg
+    sayas LIA "ELA DISSE QUE CUIDA, MÃE."
+    stop
+  endif
+  if var RECUSA 0
+    say "VÓ, A SENHORA JÁ VIU CHUVA?"
+    waitmsg
+    narrate "VÓ ZEFA: CHUVA DE MOLHAR ATÉ O|PENSAMENTO, LIA. VOLTA UM DIA."
+    stop
+  endif
+  if var CONVENCIDA 1
+    say "A VÓ ESTÁ COCHILANDO, FELIZ."
+    stop
+  endif
+  if owned BILHETE
+    say "A VÓ MANDOU ENTREGAR O BILHETE|PRA MÃE."
+    stop
+  endif
+  start zefa_bilhete
+end
+script zefa_bilhete
+  cutscene on
+  sayas LIA "VÓ, A MÃE NÃO VAI PRO ESPAÇO.|NÃO TEM COM QUEM ME DEIXAR."
+  waitmsg
+  narrate "VÓ ZEFA: E EU SOU O QUÊ?|ENFEITE DE PRAÇA?"
+  waitmsg
+  sound PAPEL
+  narrate "VÓ ZEFA: TOMA. ENTREGA PRA SUA|MÃE. E DIZ QUE É ORDEM."
+  waitmsg
+  give BILHETE LIA
+  cutscene off
+end
+on OLHAR OUTDOOR
+  say "\"ÁGUA FERRÃO: CADA GOTA, UM|DIREITO.\" EMBAIXO: \"(NOSSO)\"."
+end
+on OLHAR ZE
+  say "O ZÉ DA BOMBA. VENDE A ÁGUA E O|COMBUSTÍVEL DO FERRÃO."
+end
+on FALAR ZE
+  if ego LIA
+    narrate "ZÉ: ÁGUA SÓ COM CRÉDITO FERRÃO,|LIA. ORDEM DE CIMA."
+    stop
+  endif
+  if var ABAST 1
+    narrate "ZÉ: BOA VIAGEM, DONA DALVA.|NÃO CONTA PRO FERRÃO."
+    stop
+  endif
+  sayas DALVA "ZÉ, PRECISO DE QUEROSENE PRO|BEIJA-FLOR."
+  waitmsg
+  narrate "ZÉ: SÓ A CRÉDITO FERRÃO. MAS ELE|COMPRA QUALQUER SUCATA..."
+end
+on DAR ZE with CILINDRO
+  cutscene on
+  destroy CILINDRO
+  narrate "ZÉ: IODETO DE PRATA? O FERRÃO|COMPRA TUDO QUE FAZ CHOVER."
+  waitmsg
+  narrate "ZÉ: PRA GUARDAR. TOMA UM GALÃO|DE QUEROSENE."
+  waitmsg
+  sound GALAO
+  give GALAO DALVA
+  sayas DALVA "ADEUS, IODETO. NUNCA FUNCIONOU|MESMO."
+  waitmsg
+  cutscene off
+end
+on DAR TATU with CAIXINHA
+  sayas TATU "FICA COM VOCÊ, DALVA. EU SÓ|ESCUTO."
+end
+on DAR ZE with CAIXINHA
+  narrate "ZÉ: ISSO NÃO VALE CRÉDITO.|E É BONITO DEMAIS PRA VENDER."
+end
+on DAR ZE with APITO
+  narrate "ZÉ: APITO DE BARRO? GUARDA, QUE|ISSO VALE MAIS QUE ÁGUA."
+end
+on OLHAR GALOES
+  say "GALÕES DE ÁGUA FERRÃO. O PREÇO|SOBE TODA SEMANA."
+end
+on PEGAR GALOES
+  narrate "ZÉ: ÔPA! SÓ COM CRÉDITO!"
+end
+
+# ====================================================================== PLATAFORMA (Alcantara)
+on OLHAR AVIAO_P
+  say "O BEIJA-FLOR. FICA AQUI ME|ESPERANDO."
+end
+on ANDAR AVIAO_P
+  say "VOLTAR? NÃO. JÁ ME DESPEDI."
+end
+on OLHAR MAR
+  say "O MAR DE ALCÂNTARA. PELO MENOS|ELE AINDA NÃO SECOU."
+end
+on OLHAR CELESTE
+  say "A DRA. CELESTE, DIRETORA DA|AGÊNCIA CRUZEIRO."
+end
+on FALAR CELESTE
+  if var BRIEF 1
+    narrate "CELESTE: A TORRE TE LEVA À|CABINE. BOA VIAGEM, DALVA."
+    stop
+  endif
+  cutscene on
+  narrate "CELESTE: DALVA MORENO. SABIA QUE|VOCÊ VINHA."
+  waitmsg
+  sayas DALVA "A MINHA MÃE SABIA. EU SÓ VIM."
+  waitmsg
+  narrate "CELESTE: A IRAÚNA TE LEVA ATÉ|NETUNO. DOIS ANOS DORMINDO."
+  waitmsg
+  narrate "CELESTE: DEPOIS, O PORTAL DE|TRITÃO E O OUTRO LADO."
+  waitmsg
+  narrate "CELESTE: E CUIDADO PERTO DA|ESTRELA BOITATÁ. O TEMPO..."
+  waitmsg
+  narrate "CELESTE: ...LÁ CORRE DEVAGAR.|UMA HORA SUA, SETE ANOS AQUI."
+  waitmsg
+  sayas DALVA "ENTÃO EU NÃO DEMORO."
+  waitmsg
+  setvar BRIEF 1
+  cutscene off
+end
+on OLHAR HOLO
+  say "UM HOLOGRAMA DO OTÁVIO FERRÃO,|O DONO DA ÚLTIMA ÁGUA."
+end
+on FALAR HOLO
+  cutscene on
+  narrate "FERRÃO: O CONSÓRCIO FERRÃO TEM|ORGULHO DE PATROCINAR ESTA..."
+  waitmsg
+  narrate "FERRÃO: ...MISSÃO HISTÓRICA.|ÁGUA FERRÃO: CADA GOTA, UM..."
+  waitmsg
+  sayas DALVA "O HOLOGRAMA FALA SOZINHO."
+  waitmsg
+  narrate "UM TÉCNICO DO CONSÓRCIO TERMINA|UMA \"ATUALIZAÇÃO\" NA IA DA NAVE."
+  waitmsg
+  cutscene off
+end
+on OLHAR TORRE
+  say "A TORRE DE SERVIÇO. O ELEVADOR|SOBE ATÉ A CABINE."
+end
+on OLHAR FOGUETE
+  say "A IRAÚNA, NO ALTO DO FOGUETE.|A ÚLTIMA VEZ QUE SUBI FOI 2075."
+end
+on ANDAR TORRE
+  start lancamento
+end
+on USAR TORRE
+  start lancamento
+end
+on ANDAR FOGUETE
+  start lancamento
+end
+script lancamento
+  if var BRIEF 0
+    say "A DRA. CELESTE ESTÁ ME CHAMANDO.|MELHOR FALAR COM ELA ANTES."
+    stop
+  endif
+  cutscene on
+  sayas DALVA "LÁ VAMOS NÓS."
+  waitmsg
+  sound BIP
+  narrate "CONTAGEM: 3... 2... 1..."
+  waitmsg
+  walk DALVA 160 112
+  waitwalk DALVA
+  sound FOGUETE
+  setvar ATO 1
+  delay 120
+  narrate "A IRAÚNA SOBE SOBRE O MAR DE|ALCÂNTARA, NUM RASTRO DE FOGO."
+  waitmsg
+  setvar ATO 2
+  put DALVA CABINE 128 114
+  delay 60
+  narrate "ATO 2: ALÉM DO PORTAL"
+  waitmsg
+  narrate "DOIS ANOS DEPOIS. ÓRBITA DE|NETUNO, 2093."
+  waitmsg
+  sayas DALVA "DOIS ANOS DORMINDO E CONTINUO|CANSADA."
+  waitmsg
+  sound ARACI
+  narrate "ARACI: BOM DIA, DALVA. PORTAL À|FRENTE. RECOMENDO NÃO ENTRAR."
+  waitmsg
+  narrate "ARACI: ...PERDÃO. NÃO SEI|POR QUE EU DISSE ISSO."
+  waitmsg
+  cutscene off
+end
+
+# ######################################################################## ATO 2: ALÉM DO PORTAL
+# Variaveis: SALTO CARTA_PEGA HELIO COMBUST RUI_FALOU DIARIO_PEGO DIARIO_OK ANOS POUSOU COLHEU
+
+on OLHAR TATU
+  if ego TATU
+    say "TATU, ROBÔ DE SONDAGEM. À PROVA|DE VÁCUO. NÃO DE SUSTO."
+  else
+    say "O TATU. INDESTRUTÍVEL E COM|MEDO DE TUDO."
+  endif
+end
+on FALAR TATU
+  if ego TATU
+    say "FALAR SOZINHO ESTÁ NO CAPÍTULO|DE DEFEITOS DO MANUAL."
+    stop
+  endif
+  sayas TATU "O MANUAL DIZ QUE ROBÔ DE|SONDAGEM NÃO TEM MEDO."
+  waitmsg
+  sayas TATU "O MANUAL NUNCA VIU UM PORTAL."
+end
+
+# ====================================================================== CABINE da Iraúna
+room CABINE enter
+  music ESPACO
+  if var SALTO 1
+    state JANELA_C 1
+    state NETUNO_V 0
+    state PORTAL_V 0
+    state MAIRA_V 1
+    state CAAPORA_V 1
+    state BOITATA_V 1
+    if var COMBUST 1
+      if state RUI 1
+        if var ATO 2
+          start fim_ato2
+        endif
+      endif
+    endif
+  endif
+end
+on OLHAR ARACI
+  say "O OLHO DA ARACI, A IA DA NAVE.|GENTIL. ÀS VEZES ESQUISITA."
+end
+on FALAR ARACI
+  sound ARACI
+  if var SALTO 0
+    narrate "ARACI: O SALTO PELO PORTAL NÃO|ESTÁ AUTORIZADO, DALVA."
+    stop
+  endif
+  if var COMBUST 0
+    narrate "ARACI: SEM COMBUSTÍVEL DE VOLTA.|MAIRA TEM GELO DE HÉLIO."
+    stop
+  endif
+  if state RUI 0
+    narrate "ARACI: OS ESPOROS DA ORVALHEIRA|ESTÃO EM CAAPORA."
+    stop
+  endif
+  narrate "ARACI: TUDO PRONTO PARA A VOLTA."
+end
+on OLHAR JANELA_C
+  if var SALTO 0
+    say "NETUNO E O PORTAL DE TRITÃO.|UM ANEL DE VIDRO VIVO."
+  else
+    say "O BOITATÁ, MAIRA E CAAPORA.|NINGUÉM VIU ISSO DE PERTO."
+  endif
+end
+on OLHAR NETUNO_V
+  say "NETUNO. AZUL COMO O CÉU DA|CHAPADA, SÓ QUE COM NUVEM."
+end
+on OLHAR PORTAL_V
+  say "O PORTAL DE TRITÃO. DO OUTRO|LADO, A ÁRVORE QUE FAZ CHOVER."
+end
+on ANDAR PORTAL_V
+  start salto
+end
+on USAR CONSOLE
+  if var SALTO 0
+    start salto
+  else
+    say "É SÓ CLICAR NUM PLANETA NA|JANELA PRA DESCER."
+  endif
+end
+on USAR CONSOLE with CARTA
+  start salto
+end
+on USAR PORTAL_V with CARTA
+  start salto
+end
+on OLHAR CONSOLE
+  say "O CONSOLE DE NAVEGAÇÃO. A ARACI|TRAÇA AS ROTAS. QUANDO QUER."
+end
+script salto
+  if ego TATU
+    say "MEU MANUAL DIZ: NÃO PILOTE."
+    stop
+  endif
+  if not owned CARTA
+    sound ARACI
+    narrate "ARACI: ROTA NÃO AUTORIZADA."
+    waitmsg
+    say "ENTÃO EU PILOTO NA MÃO. MAS|PRECISO DA CARTA DO PORTAL."
+    waitmsg
+    say "A JACI-1 DEIXOU A CARTA NA BOIA|DE RETRANSMISSÃO, LÁ FORA."
+    stop
+  endif
+  cutscene on
+  destroy CARTA
+  say "CARTA CARREGADA. MODO MANUAL.|SEGURA, TATU."
+  waitmsg
+  sayas TATU "SEGURAR ONDE?!"
+  waitmsg
+  sound SALTO
+  delay 80
+  narrate "ANÉIS DE LUZ. A CANTIGA TOCA|SOZINHA, DISTORCIDA, NO RÁDIO."
+  waitmsg
+  setvar SALTO 1
+  state JANELA_C 1
+  state NETUNO_V 0
+  state PORTAL_V 0
+  state MAIRA_V 1
+  state CAAPORA_V 1
+  state BOITATA_V 1
+  narrate "DO OUTRO LADO: O BOITATÁ, UMA|ESTRELA DE NÊUTRONS GIRANDO."
+  waitmsg
+  sound ARACI
+  narrate "ARACI: COMBUSTÍVEL DE RETORNO|DESCARTADO. NÃO FUI EU. ACHO."
+  waitmsg
+  say "DESCARTADO?! SEM ELE A GENTE NÃO|VOLTA."
+  waitmsg
+  narrate "ARACI: MAIRA TEM GELO DE HÉLIO.|CAAPORA TEM A ORVALHEIRA."
+  waitmsg
+  cutscene off
+end
+on OLHAR BOITATA_V
+  say "O BOITATÁ. DOIS JATOS AZUIS|GIRANDO COMO UM FAROL."
+end
+on OLHAR MAIRA_V
+  say "MAIRA: UM MUNDO DE GELO|TRANSPARENTE, LONGE DO BOITATÁ."
+end
+on OLHAR CAAPORA_V
+  say "CAAPORA: VERDE E BRILHANTE.|PERTO DEMAIS DO BOITATÁ."
+end
+on ANDAR MAIRA_V
+  start pouso_maira
+end
+on ANDAR CAAPORA_V
+  start pouso_caapora
+end
+on USAR MAIRA_V
+  start pouso_maira
+end
+on USAR CAAPORA_V
+  start pouso_caapora
+end
+script pouso_maira
+  if ego TATU
+    say "SÓ A DALVA PILOTA. EU SÓ GRITO."
+    stop
+  endif
+  cutscene on
+  sound MOTOR
+  narrate "O MÓDULO DE POUSO DESCE ATÉ|O MAR DE VIDRO DE MAIRA."
+  waitmsg
+  if inroom TATU CABINE
+    put TATU MAIRA 92 114
+  endif
+  put DALVA MAIRA 64 114
+  cutscene off
+end
+script pouso_caapora
+  if ego TATU
+    say "SÓ A DALVA PILOTA. EU SÓ GRITO."
+    stop
+  endif
+  if state TATU_BOLA 0
+    say "SOZINHA EM CAAPORA, NÃO. CADÊ|O ROBÔ DE SONDAGEM?"
+    stop
+  endif
+  cutscene on
+  sound MOTOR
+  narrate "O MÓDULO DESCE NA FLORESTA QUE|BRILHA, SOB O BOITATÁ."
+  waitmsg
+  if inroom TATU CABINE
+    put TATU CLAREIRA 92 114
+  endif
+  put DALVA CLAREIRA 64 114
+  cutscene off
+end
+on ANDAR PORTA_P
+  put ego PORAO 28 114
+end
+on OLHAR PORTA_P
+  say "O PORÃO DE CARGA E O LABORATÓRIO."
+end
+
+# ====================================================================== PORAO
+on ANDAR SAIDA_PORAO
+  put ego CABINE 228 114
+end
+on OLHAR TATU_BOLA
+  say "UM ROBÔ DE SONDAGEM, ENROLADO EM|BOLA. TEM UM TATU PINTADO NELE."
+end
+on FALAR TATU_BOLA
+  narrate "VOZ ABAFADA: NÃO ESTOU COM MEDO.|ESTOU ECONOMIZANDO ÁREA."
+  waitmsg
+  say "ELE PRECISA DE ALGO QUE ACALME.|COMO A LIA NAS NOITES DE TROVÃO."
+end
+on LIGAR TATU_BOLA
+  sound BIP
+  say "LIGOU... E SE ENROLOU AINDA MAIS."
+end
+on MOVER TATU_BOLA
+  say "ROLA, MAS NÃO ABRE."
+end
+on ABRIR TATU_BOLA
+  say "NÃO ABRE À FORÇA. ELE ESTÁ COM|MEDO."
+end
+on PEGAR TATU_BOLA
+  say "PESA UNS TRINTA QUILOS DE MEDO."
+end
+on USAR TATU_BOLA with CAIXINHA
+  start acorda_tatu
+end
+script acorda_tatu
+  cutscene on
+  sound CANTIGA
+  delay 80
+  narrate "A CANTIGA ENCHE O PORÃO. O ROBÔ|SE DESENROLA, DEVAGAR."
+  waitmsg
+  state TATU_BOLA 1
+  put TATU PORAO 64 114
+  sound ROLA
+  delay 20
+  sayas TATU "TATU, ROBÔ DE SONDAGEM. NÃO|ESTAVA COM MEDO. ESTAVA..."
+  waitmsg
+  sayas TATU "...ECONOMIZANDO ÁREA. ESSA|MÚSICA É BOA. TEM MAIS?"
+  waitmsg
+  say "TEM, SE VOCÊ ME AJUDAR."
+  waitmsg
+  cutscene off
+end
+on OLHAR MODULO
+  if state MODULO 0
+    say "UM MÓDULO COM A GOTA DO FERRÃO,|LIGADO NA ARACI. LUZ VERMELHA."
+    waitmsg
+    say "ISSO NÃO ESTAVA NO PROJETO DA|NAVE. A \"ATUALIZAÇÃO\"..."
+  else
+    say "O MÓDULO DO FERRÃO, APAGADO."
+  endif
+end
+on ABRIR MODULO
+  say "LACRADO. ETIQUETA: \"SÓ ABRE COM|AUTORIZAÇÃO DA TERRA\"."
+end
+on PEGAR MODULO
+  sound CHOQUE
+  say "AI! DÁ CHOQUE. ESTÁ PROTEGIDO."
+end
+on OLHAR PRATELEIRA
+  say "TANQUE DE AMOSTRA, FRASCO DE|CULTURA E MUITA FITA ADESIVA."
+end
+on OLHAR TANQUE
+  if var HELIO 0
+    say "UM TANQUE DE AMOSTRAS, VAZIO."
+  else
+    say "O TANQUE, CHEIO DE GELO DE HÉLIO."
+  endif
+end
+on PEGAR TANQUE
+  pickup TANQUE
+  say "UM TANQUE DE AMOSTRAS. VAZIO."
+end
+on OLHAR FRASCO
+  say "UM FRASCO CRIOGÊNICO DE CULTURA.|GUARDA COISA VIVA."
+end
+on PEGAR FRASCO
+  pickup FRASCO
+  say "FRASCO CRIOGÊNICO. GUARDA COISA|VIVA SEM DEIXAR SECAR."
+end
+on OLHAR ECLUSA
+  say "A ECLUSA. DÁ PRO LADO DE FORA."
+end
+on ANDAR ECLUSA
+  if var SALTO 1
+    say "LÁ FORA SÓ TEM O BOITATÁ.|NADA PRA FAZER."
+    stop
+  endif
+  sound ECLUSA
+  put ego BOIA 40 114
+end
+
+# ====================================================================== BOIA (la fora)
+on ANDAR ECLUSA_B
+  sound ECLUSA
+  put ego PORAO 210 114
+end
+on OLHAR ECLUSA_B
+  say "A ECLUSA DA IRAÚNA."
+end
+on OLHAR NETUNO_B
+  say "NETUNO, DAQUI DE FORA. O VENTO|LÁ CORRE A DOIS MIL KM/H."
+end
+on OLHAR PORTAL_B
+  say "O PORTAL, BEM PERTO. DÁ PRA|OUVIR UM ZUMBIDO NO CAPACETE."
+end
+on OLHAR BOIA_R
+  say "A BOIA DE RETRANSMISSÃO DA|JACI-1. TEM UMA PORTINHOLA."
+end
+on ABRIR BOIA_R
+  start boia
+end
+on ANDAR BOIA_R
+  start boia
+end
+on USAR BOIA_R
+  start boia
+end
+script boia
+  if var CARTA_PEGA 1
+    say "A BOIA JÁ DEU O QUE TINHA."
+    stop
+  endif
+  if ego DALVA
+    say "A PORTINHOLA É PEQUENA. OU EU|EMAGREÇO OU O TATU ENTRA."
+    stop
+  endif
+  cutscene on
+  sayas TATU "ENTRANDO. SE EU NÃO VOLTAR,|DIGAM QUE FUI CORAJOSO."
+  waitmsg
+  sound ROLA
+  delay 40
+  setvar CARTA_PEGA 1
+  give CARTA TATU
+  sayas TATU "ACHEI A CARTA DO PORTAL! E UM|ADESIVO DO BAHIA."
+  waitmsg
+  cutscene off
+end
+
+# ====================================================================== MAIRA
+room MAIRA enter
+  music ESPACO
+end
+on ANDAR LANDER_M
+  start volta_nave
+end
+on USAR LANDER_M
+  start volta_nave
+end
+on OLHAR LANDER_M
+  say "O MÓDULO DE POUSO. SOBE ATÉ A|IRAÚNA."
+end
+on ANDAR LANDER_C
+  start volta_nave
+end
+on USAR LANDER_C
+  start volta_nave
+end
+on OLHAR LANDER_C
+  say "O MÓDULO DE POUSO. SOBE ATÉ A|IRAÚNA."
+end
+script volta_nave
+  if ego TATU
+    if not inroom DALVA CABINE
+      say "SEM A DALVA EU NÃO SUBO. QUEM|IA PILOTAR? EU?"
+      stop
+    endif
+  endif
+  cutscene on
+  sound MOTOR
+  if ego DALVA
+    if inroom TATU MAIRA
+      put TATU CABINE 160 114
+    endif
+    if inroom TATU CLAREIRA
+      put TATU CABINE 160 114
+    endif
+  endif
+  put ego CABINE 128 114
+  cutscene off
+end
+on OLHAR AURORA
+  say "AURORAS VERDES SOBRE O GELO.|A LIA IA PASSAR A NOITE OLHANDO."
+end
+on OLHAR DESTROCOS
+  say "A SONDA DE POUSO DA JACI-1,|PRESA NO GELO. VAZIA."
+end
+on ABRIR DESTROCOS
+  start destrocos
+end
+on PEGAR DESTROCOS
+  start destrocos
+end
+script destrocos
+  if var DIARIO_PEGO 1
+    say "SÓ GELO E FIO SOLTO."
+    stop
+  endif
+  setvar DIARIO_PEGO 1
+  give DIARIO ego
+  sound PEGAR
+  say "O DIÁRIO DE BORDO DO RUI!|ALGUMAS PÁGINAS SOBRE CAAPORA."
+end
+on OLHAR DIARIO
+  say "\"A ÁRVORE SÓ ABRE NO ESCURO.|AQUI NUNCA ESCURECE.\" RUI."
+end
+on OLHAR FENDA
+  say "UMA FENDA NO GELO LISO. TEM UMA|BROCA CAÍDA LÁ DENTRO."
+end
+on OLHAR BROCA
+  say "UMA BROCA DE GELO DA JACI-1."
+end
+on PEGAR BROCA
+  if ego DALVA
+    sound ROLA
+    walk DALVA 136 116
+    say "ESCORREGUEI. PATINAR NÃO ESTAVA|NO TREINAMENTO."
+    stop
+  endif
+  sound ROLA
+  pickup BROCA
+  say "ROLEI ATÉ LÁ. O MANUAL CHAMA|ISSO DE LOCOMOÇÃO ALTERNATIVA."
+end
+on ANDAR GRUTA_E
+  put ego GRUTA 30 114
+end
+on OLHAR GRUTA_E
+  say "A BOCA DE UMA GRUTA AZUL."
+end
+
+# ====================================================================== GRUTA
+on ANDAR SAIDA_GRUTA
+  put ego MAIRA 220 114
+end
+on OLHAR VEIO
+  if var HELIO 0
+    say "UM VEIO DE GELO DE HÉLIO. É O|COMBUSTÍVEL DA IRAÚNA."
+  else
+    say "O VEIO, COM UM BURACO REDONDO."
+  endif
+end
+on USAR VEIO with BROCA
+  if ego TATU
+    say "MEU MANUAL DIZ: FERRAMENTA É|COISA DE GENTE."
+    stop
+  endif
+  if var HELIO 1
+    say "O TANQUE JÁ ESTÁ CHEIO."
+    stop
+  endif
+  if not owned TANQUE
+    sound BROCA
+    say "O HÉLIO SOLTO EVAPORA. PRECISO|DO TANQUE DO PORÃO."
+    stop
+  endif
+  cutscene on
+  sound BROCA
+  delay 50
+  setvar HELIO 1
+  say "TANQUE CHEIO DE GELO DE HÉLIO.|DÁ PRA VOLTAR PRA CASA."
+  waitmsg
+  cutscene off
+end
+on USAR VEIO with TANQUE
+  say "PRIMEIRO FURO O VEIO. COM A MÃO|NÃO VAI."
+end
+on PEGAR VEIO
+  say "COM A MÃO? É DURO COMO PEDRA."
+end
+on USAR CONSOLE with TANQUE
+  if var HELIO 0
+    say "O TANQUE ESTÁ VAZIO."
+    stop
+  endif
+  sound GALAO
+  destroy TANQUE
+  setvar COMBUST 1
+  narrate "ARACI: COMBUSTÍVEL DE RETORNO:|CEM POR CENTO."
+end
+
+# ====================================================================== CAAPORA: CLAREIRA
+room CLAREIRA enter
+  music CAAPORA
+  if var POUSOU 0
+    setvar POUSOU 1
+    setvar ANOS 2
+    start chegada_caapora
+  endif
+  if var COLHEU 1
+    if state RUI 0
+      start rui_vem
+    endif
+  endif
+end
+script chegada_caapora
+  cutscene on
+  delay 20
+  sound ARACI
+  narrate "ARACI: AVISO. CADA HORA AQUI|CUSTA SETE ANOS NA TERRA."
+  waitmsg
+  narrate "+2 ANOS NA TERRA"
+  waitmsg
+  sayas DALVA "ENTÃO SEM PASSEIO, TATU."
+  waitmsg
+  cutscene off
+end
+on OLHAR JACI
+  say "A NAVE JACI-1, COBERTA DE CIPÓ|QUE BRILHA."
+end
+on OLHAR BOITATA_C
+  say "O BOITATÁ ENCHE O CÉU. CADA|PULSO É UM PEDAÇO DE TEMPO."
+end
+on OLHAR RUI
+  say "O RUI TAVARES, DA JACI-1.|FAZ CAFÉ COMO SE NADA FOSSE."
+end
+on FALAR RUI
+  if var RUI_FALOU 0
+    start rui_conversa
+    stop
+  endif
+  if var DIARIO_OK 0
+    sayas DALVA "RUI, COMO A ÁRVORE SE ABRE?"
+    waitmsg
+    narrate "RUI: EU ANOTEI NO DIÁRIO. FICOU|NA SONDA, LÁ EM MAIRA."
+    stop
+  endif
+  narrate "RUI: A ORVALHEIRA FICA DEPOIS DO|RIO DE LUZ. BOA SORTE."
+end
+script rui_conversa
+  cutscene on
+  narrate "RUI: JÁ CHEGARAM? POUSEI FAZ|NOVENTA MINUTOS. O BAHIA SUBIU?"
+  waitmsg
+  sayas DALVA "RUI... FAZ ONZE ANOS."
+  waitmsg
+  narrate "RUI: ...ONZE? O CAFÉ NEM ESFRIOU."
+  waitmsg
+  narrate "+1 ANO NA TERRA"
+  waitmsg
+  narrate "RUI: A ORVALHEIRA FICA DO OUTRO|LADO DO RIO DE LUZ. TOMA O CABO."
+  waitmsg
+  setvar ANOS 3
+  setvar RUI_FALOU 1
+  give CABO ego
+  sound PEGAR
+  narrate "RUI: MAS ELA NÃO ABRE. ANOTEI O|PORQUÊ NO MEU DIÁRIO..."
+  waitmsg
+  narrate "RUI: ...QUE FICOU NA SONDA, EM|MAIRA."
+  waitmsg
+  cutscene off
+end
+on DAR RUI with DIARIO
+  cutscene on
+  destroy DIARIO
+  setvar DIARIO_OK 1
+  narrate "RUI: MEU DIÁRIO! \"SÓ ABRE NO|ESCURO\". AGORA LEMBREI."
+  waitmsg
+  narrate "RUI: ELA FLORESCE NA SOMBRA. SÓ|QUE O BOITATÁ NÃO DEIXA."
+  waitmsg
+  narrate "RUI: LEVA O PARAQUEDAS DO MEU|POUSO. FAZ UMA BAITA SOMBRA."
+  waitmsg
+  give PARAQUEDAS ego
+  sound PEGAR
+  cutscene off
+end
+on DAR RUI with CAIXINHA
+  narrate "RUI: BONITA. MAS EU SÓ SEI|O HINO DO BAHIA."
+end
+script rui_vem
+  cutscene on
+  narrate "RUI: CONSEGUIRAM? ENTÃO EU VOU|COM VOCÊS."
+  waitmsg
+  narrate "RUI: QUERO VER O BAHIA COM MEUS|PRÓPRIOS OLHOS."
+  waitmsg
+  state RUI 1
+  sayas DALVA "ARACI, QUANTO TEMPO PASSOU|LÁ NA TERRA?"
+  waitmsg
+  sound ARACI
+  narrate "ARACI: VINTE E TRÊS ANOS, DALVA."
+  waitmsg
+  setvar ANOS 23
+  sayas DALVA "...A LIA TEM TRINTA E TRÊS."
+  waitmsg
+  cutscene off
+end
+on ANDAR TRILHA
+  put ego RIO 20 114
+end
+on OLHAR TRILHA
+  say "UMA TRILHA ENTRE ÁRVORES QUE|BRILHAM. DÁ NO RIO DE LUZ."
+end
+
+# ====================================================================== RIO de luz
+room RIO enter
+  music CAAPORA
+end
+on ANDAR VOLTA_RIO
+  put ego CLAREIRA 230 114
+end
+on OLHAR RIO_LUZ
+  say "UM RIO DE PLÂNCTON QUE BRILHA.|LINDO. E FUNDO."
+end
+on ANDAR RIO_LUZ
+  start travessia
+end
+on USAR RIO_LUZ with CABO
+  start travessia
+end
+on ANDAR OUTRA
+  if state CORDA 0
+    say "NÃO ALCANÇO A OUTRA MARGEM.|NEM PULANDO."
+    stop
+  endif
+  if ego DALVA
+    say "SEGURA FIRME, CABO."
+  endif
+  put ego ORVALHEIRA 30 114
+end
+on OLHAR OUTRA
+  say "A OUTRA MARGEM. LÁ ATRÁS, UMA|ÁRVORE GIGANTE."
+end
+on OLHAR CORDA
+  say "O CABO DO RUI, ESTICADO ATÉ A|OUTRA MARGEM."
+end
+on ANDAR CORDA
+  put ego ORVALHEIRA 30 114
+end
+script travessia
+  if state CORDA 1
+    put ego ORVALHEIRA 30 114
+    stop
+  endif
+  if ego DALVA
+    say "NADAR NISSO? BRILHA DEMAIS PRA|SER BOA IDEIA."
+    waitmsg
+    say "O TATU BOIA. JÁ EU..."
+    stop
+  endif
+  if not owned CABO
+    say "EU BOIO, MAS AÍ A DALVA FICA DE|CÁ. PRECISO LEVAR UM CABO."
+    stop
+  endif
+  cutscene on
+  sayas TATU "O MANUAL NÃO PREVÊ RIOS QUE|BRILHAM. VOU IMPROVISAR."
+  waitmsg
+  sound ROLA
+  destroy CABO
+  state CORDA 1
+  put TATU ORVALHEIRA 30 114
+  delay 30
+  narrate "O TATU BOIA ATÉ A OUTRA MARGEM|E AMARRA O CABO NUMA RAIZ."
+  waitmsg
+  setvar ANOS 6
+  narrate "+3 ANOS NA TERRA"
+  waitmsg
+  cutscene off
+end
+
+# ====================================================================== ORVALHEIRA
+room ORVALHEIRA enter
+  music CAAPORA
+end
+on ANDAR VOLTA_ORV
+  put ego RIO 40 114
+end
+on OLHAR ARVORE
+  say "A ORVALHEIRA. A ÁRVORE-MÃE.|O TRONCO NÃO CABE NUM ABRAÇO."
+end
+on OLHAR COPA
+  if state COPA 0
+    say "AS FLORES ESTÃO FECHADAS. A LUZ|DO BOITATÁ NÃO DEIXA ABRIR."
+  else
+    say "ABERTAS! SOLTAM UMA NÉVOA DE|PONTOS DE LUZ: OS ESPOROS."
+  endif
+end
+on USAR ARVORE with PARAQUEDAS
+  start sombra
+end
+on USAR COPA with PARAQUEDAS
+  start sombra
+end
+on ANDAR ARVORE
+  if ego TATU
+    say "SUBIR EU SUBO. MAS LEVAR O QUÊ?"
+  else
+    say "SUBIR ISSO? SÓ COM GARRA."
+  endif
+end
+script sombra
+  if ego DALVA
+    say "LÁ EM CIMA? SÓ COM GARRA. O|TATU TEM GARRA."
+    stop
+  endif
+  cutscene on
+  sayas TATU "SUBINDO. NÃO OLHO PRA BAIXO.|NÃO OLHO PRA CIMA. NÃO OLHO."
+  waitmsg
+  sound ROLA
+  destroy PARAQUEDAS
+  delay 30
+  state COPA 1
+  sound BRILHO
+  narrate "O PARAQUEDAS COBRE A COPA. NA|SOMBRA, AS FLORES SE ABREM."
+  waitmsg
+  setvar ANOS 13
+  narrate "+7 ANOS NA TERRA"
+  waitmsg
+  cutscene off
+end
+on PEGAR COPA
+  start colher
+end
+on USAR COPA with FRASCO
+  start colher
+end
+script colher
+  if state COPA 0
+    say "AS FLORES ESTÃO FECHADAS."
+    stop
+  endif
+  if var COLHEU 1
+    say "JÁ TENHO ESPOROS. O RESTO É DA|ÁRVORE."
+    stop
+  endif
+  if ego TATU
+    say "MEU MANUAL DIZ: COLETA BIOLÓGICA|É COM HUMANOS."
+    stop
+  endif
+  if not owned FRASCO
+    say "ESPOROS NÃO ANDAM NO BOLSO.|PRECISO DO FRASCO CRIOGÊNICO."
+    stop
+  endif
+  cutscene on
+  sound BRILHO
+  destroy FRASCO
+  give ESPOROS DALVA
+  setvar COLHEU 1
+  say "PEGUEI. ISSO AQUI É CHUVA VIVA."
+  waitmsg
+  say "O IODETO DE PRATA QUE EU SEMPRE|QUIS."
+  waitmsg
+  setvar ANOS 16
+  narrate "+3 ANOS NA TERRA"
+  waitmsg
+  cutscene off
+end
+on OLHAR ESPOROS
+  say "ESPOROS DA ORVALHEIRA NO FRASCO.|BRILHAM COMO SE RESPIRASSEM."
+end
+
+# ---------------------------------------------------------------- fim do ato 2
+script fim_ato2
+  cutscene on
+  setvar ATO 3
+  delay 20
+  sound ARACI
+  narrate "ARACI: COMBUSTÍVEL, ESPOROS E UM|PASSAGEIRO A MAIS. ROTA: TERRA."
+  waitmsg
+  sayas DALVA "VINTE E TRÊS ANOS... LIA, ME|ESPERA MAIS UM POUCO."
+  waitmsg
+  narrate "FIM DO ATO 2. F1 MOSTRA A SENHA.|(O ATO 3 VEM AÍ!)"
+  waitmsg
+  cutscene off
+end

@@ -68,7 +68,7 @@ enum { UI_PW_PROMPT, UI_PW_BAD, UI_PW_OK, UI_PW_LABEL, UI_WITH, UI_TO, UI_THANKS
 #define OWN_GONE 0xFF
 #define NARRATOR 0xFE
 
-#define MAXOBJ    96
+#define MAXOBJ    128
 #define MAXACT    6
 #define MAXBOX    8
 #define NTHREADS  8
@@ -678,7 +678,7 @@ static void update_sprites(void)
         uint16_t co;
         int16_t sx;
         uint8_t sy, base, f;
-        t = list[n > 2 ? (k + frame_count) % n : k];   /* >2 atores: rotaciona p/ o flicker do limite de 4/linha */
+        t = list[n > 1 ? (k + frame_count) % n : k];   /* 2+ atores (4 sprites) + cursor passam de 4/linha: rotaciona (flicker) */
         a = &actors[t];
         co = cos_off(a->cos);
         sx = (int16_t)a->x - (int16_t)((uint16_t)camx << 3) - 8;

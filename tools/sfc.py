@@ -38,7 +38,7 @@ BANK_SIZE = 0x4000
 BASE = 0x8000
 MAX_ROOM_TILES = 172            # 172-191 no banco 2: letras destacadas dos atalhos
 ROOM_ROWS = 16
-MAX_OBJ = 96
+MAX_OBJ = 128
 MAX_ACT = 6
 MAX_BOX = 8
 MAX_VARS = 63
@@ -1033,8 +1033,17 @@ def build(gamedir, outdir):
         save_bits += bits
     if save_bits > 96:
         raise BuildError(f'senha grande demais: {save_bits} bits')
-    if len(rooms) - bool(titles) >= 16 and any(b < 5 for k, _, b in game.SAVE if k == 'room'):
-        raise BuildError('salas demais para 4 bits')
+    # campo de sala com poucos bits: o jogo declara em SAVE_ROOMS as salas por onde o ator anda
+    allowed = getattr(game, 'SAVE_ROOMS', {})
+    for k, name, b in game.SAVE:
+        if k != 'room':
+            continue
+        if name in allowed:
+            bad = [r for r in allowed[name] if rooms[r] >= 1 << b]
+            if bad:
+                raise BuildError(f'SAVE: sala de {name} em {b} bits nao comporta {bad}')
+        elif len(rooms) - bool(titles) >= 1 << b:
+            raise BuildError(f'salas demais para {b} bits (declare SAVE_ROOMS[{name!r}])')
 
     G.label('verbs')
     for i, (_, row, col, key, label) in enumerate(game.VERB_LAYOUT):

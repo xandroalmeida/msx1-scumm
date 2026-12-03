@@ -59,7 +59,7 @@ O roteiro vem **antes** do código e precisa de aprovação do usuário. Modelo 
   ~2 KB por sala tile; ROM até 512 KB. Sala bitmap não tem "luz apagada".
 - **Atores**: até 6 (jogáveis + NPCs). Sprites de 1 cor, 4 por linha: 3 atores na mesma altura + cursor
   piscam — separe os personagens nos puzzles.
-- **Objetos**: até 96 no jogo, 32 (objetos+atores) por sala; 2 estados de imagem por objeto.
+- **Objetos**: até 128 no jogo (cada um custa ~20 B do banco GLOBAL de 16 KB), 32 (objetos+atores) por sala; 2 estados de imagem por objeto.
 - **Verbos**: 12 na grade 3×4 (ANDAR, OLHAR, PEGAR, TROCAR, ABRIR, FECHAR, USAR, DAR, MOVER, FALAR,
   LIGAR + 1 temático, como TOCAR). Diálogos são falas encadeadas, sem árvore de escolhas.
 - **Som**: PSG — efeitos curtos e músicas de 2 vozes; um motivo musical curto funciona bem como tema.
