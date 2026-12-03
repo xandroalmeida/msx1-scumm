@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estação Kraken — Solução</title>
+<style>
+  :root {
+    --bg: #07060d; --panel: #110f1c; --line: #2a2540;
+    --text: #e6e2ef; --dim: #9a93b0;
+    --titan: #e8a040; --titan2: #c86a20; --argo: #40e0ff; --crystal: #ff40ff; --ok: #30ff60;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  a { color: var(--argo); }
+  img { display: block; max-width: 100%; }
+
+  /* ---------------------------------------------------------------- capa */
+  header.hero {
+    position: relative; min-height: 78vh; display: flex; align-items: flex-end;
+    background: url(img/torre_nave.jpg) center 30% / cover no-repeat;
+  }
+  header.hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(7,6,13,0) 30%, rgba(7,6,13,.75) 70%, var(--bg) 100%);
+  }
+  .hero-inner { position: relative; z-index: 1; padding: 0 6vw 7vh; max-width: 1100px; }
+  .kicker { font: 600 13px var(--mono); letter-spacing: .35em; color: var(--titan); text-transform: uppercase; }
+  h1 {
+    margin: .2em 0 .1em; font: 800 clamp(40px, 8vw, 92px)/1 var(--mono); letter-spacing: .04em;
+    color: #fff; text-shadow: 0 0 30px rgba(232,160,64,.55);
+  }
+  .sub { font: 500 clamp(16px, 2.2vw, 22px) var(--mono); color: var(--titan); letter-spacing: .12em; }
+  .spoiler { margin-top: 18px; color: var(--dim); max-width: 560px; }
+
+  /* ---------------------------------------------------------------- navegacao */
+  nav.top {
+    position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    padding: 10px 6vw; background: rgba(7,6,13,.86); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); font: 600 13px var(--mono); letter-spacing: .08em;
+  }
+  nav.top a {
+    color: var(--text); text-decoration: none; padding: 6px 10px; border-radius: 4px; text-transform: uppercase;
+  }
+  nav.top a:hover { background: var(--panel); color: var(--titan); }
+  .toggle {
+    margin-left: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+  }
+  .toggle button {
+    font: inherit; letter-spacing: inherit; border: 0; padding: 6px 12px; cursor: pointer;
+    background: transparent; color: var(--dim);
+  }
+  .toggle button[aria-pressed="true"] { background: var(--titan); color: #1a0c04; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 0 6vw 80px; }
+  section { padding-top: 64px; }
+  h2 {
+    font: 800 clamp(26px, 4vw, 40px)/1.1 var(--mono); letter-spacing: .05em; margin: 0 0 6px; text-transform: uppercase;
+  }
+  h2 .n { color: var(--titan); }
+  .lead { color: var(--dim); margin: 0 0 28px; max-width: 760px; }
+  h3 {
+    font: 700 18px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--argo);
+    margin: 40px 0 12px;
+  }
+
+  /* ---------------------------------------------------------------- imagens das salas */
+  .shot { position: relative; margin: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #000; }
+  .shot img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+  .shot img.msx { display: none; image-rendering: pixelated; }
+  body.msx .shot img.real { display: none; }
+  body.msx .shot img.msx { display: block; }
+  .shot figcaption {
+    position: absolute; left: 0; bottom: 0; padding: 4px 10px; font: 700 12px var(--mono); letter-spacing: .14em;
+    text-transform: uppercase; background: rgba(7,6,13,.75); color: var(--titan);
+  }
+
+  .step { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; margin: 26px 0; }
+  .step.flip .shot { order: 2; }
+  @media (max-width: 820px) { .step { grid-template-columns: 1fr; } .step.flip .shot { order: 0; } }
+  ol.walk { margin: 0; padding-left: 0; list-style: none; counter-reset: s; }
+  ol.walk li { counter-increment: s; position: relative; padding: 0 0 12px 40px; }
+  ol.walk li::before {
+    content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center; font: 700 13px var(--mono); background: var(--panel);
+    border: 1px solid var(--titan2); color: var(--titan);
+  }
+  .who {
+    display: inline-block; font: 700 11px var(--mono); letter-spacing: .1em; padding: 1px 7px; border-radius: 3px;
+    vertical-align: 2px; margin-right: 4px;
+  }
+  .who.iara { background: #f0f0f0; color: #111; }
+  .who.faisca { background: #f0e070; color: #111; }
+  .who.bento { background: #c8a040; color: #111; }
+  .v { font: 700 .92em var(--mono); color: var(--titan); letter-spacing: .03em; }
+  .o { font: 700 .92em var(--mono); color: #fff; letter-spacing: .03em; }
+  q { font-family: var(--mono); font-size: .9em; color: var(--argo); quotes: "“" "”"; }
+  .note {
+    border-left: 3px solid var(--crystal); background: rgba(255,64,255,.06); padding: 10px 14px; margin: 16px 0;
+    color: var(--dim); border-radius: 0 4px 4px 0;
+  }
+  .note b { color: var(--text); }
+
+  /* ---------------------------------------------------------------- spoiler por ato */
+  details.act { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin-top: 18px; }
+  details.act > summary {
+    cursor: pointer; list-style: none; padding: 18px 22px; font: 700 15px var(--mono); letter-spacing: .08em;
+    text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;
+  }
+  details.act > summary::-webkit-details-marker { display: none; }
+  details.act > summary::after { content: "MOSTRAR ▾"; color: var(--titan); font-size: 12px; }
+  details.act[open] > summary::after { content: "ESCONDER ▴"; }
+  details.act > .body { padding: 0 22px 22px; }
+
+  /* ---------------------------------------------------------------- personagens */
+  .cast { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; gap: 16px; }
+  .card img { width: 48px; height: auto; image-rendering: pixelated; flex: none; align-self: flex-start; }
+  .card h4 { margin: 0 0 4px; font: 800 16px var(--mono); letter-spacing: .08em; }
+  .card p { margin: 0; color: var(--dim); font-size: 14px; }
+  .card .can { color: var(--ok); } .card .cant { color: #ff8080; }
+
+  /* ---------------------------------------------------------------- controles, mapa, tabela */
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; }
+  .keys div { display: flex; gap: 12px; align-items: baseline; }
+  kbd {
+    font: 700 12px var(--mono); padding: 2px 7px; border-radius: 4px; background: #1d1930; border: 1px solid #3a3358;
+    border-bottom-width: 3px; color: var(--titan); white-space: nowrap;
+  }
+  .verbs { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 22px; font: 600 14px var(--mono); margin: 12px 0 0; }
+  .verbs b { color: #1a0c04; background: var(--titan); padding: 0 3px; }
+  pre.map {
+    font: 13px/1.45 var(--mono); color: var(--argo); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 18px; overflow-x: auto;
+  }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 18px; }
+  .rooms .shot figcaption { font-size: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 700 12px var(--mono); letter-spacing: .12em; color: var(--titan); text-transform: uppercase; }
+  td:first-child { font: 700 14px var(--mono); color: #fff; white-space: nowrap; }
+
+  .ending { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .ending { grid-template-columns: 1fr; } }
+  .ending > div { background: #0c0b16; border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+  .ending h4 { margin: 0 0 10px; font: 800 16px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .ending .good h4 { color: var(--ok); } .ending .bad h4 { color: #ff8080; }
+
+  footer { border-top: 1px solid var(--line); color: var(--dim); text-align: center; padding: 30px 6vw 50px; font-size: 14px; }
+  .argo { font: 600 14px var(--mono); color: var(--argo); letter-spacing: .06em; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">MSX1 · Aventura point-and-click · Guia completo</div>
+    <h1>ESTAÇÃO KRAKEN</h1>
+    <div class="sub">CONTAGEM REGRESSIVA EM TITÃ</div>
+    <p class="spoiler">Titã, 2134. Três sobreviventes, um reator sabotado e uma nave de cristal que vai voltar.
+      Este guia tem a solução inteira: cada ato fica escondido até você abrir.</p>
+  </div>
+</header>
+
+<nav class="top">
+  <a href="#personagens">Personagens</a>
+  <a href="#controles">Controles</a>
+  <a href="#mapa">Mapa</a>
+  <a href="#ato1">Ato 1</a>
+  <a href="#ato2">Ato 2</a>
+  <a href="#ato3">Ato 3</a>
+  <a href="#itens">Itens</a>
+  <span class="toggle" role="group" aria-label="Imagens">
+    <button type="button" data-mode="real" aria-pressed="true">Pintura</button>
+    <button type="button" data-mode="msx" aria-pressed="false">No MSX1</button>
+  </span>
+</nav>
+
+<main>
+
+<!-- ======================================================================= personagens -->
+<section id="personagens">
+  <h2>A tripulação que ficou</h2>
+  <p class="lead">Três personagens jogáveis, cada um com o que pode e o que não pode fazer. Os puzzles
+    nascem dessa diferença: quase tudo exige que eles cooperem.</p>
+  <div class="cast">
+    <div class="card"><img src="img/sprite_iara.png" alt="Sprite da Iara">
+      <div><h4>IARA</h4><p>Xenobióloga, chefe do Projeto RAIZ.</p>
+        <p class="can">Biometria, laboratório, operar o macaco.</p>
+        <p class="cant">Não sai da base nem entra no reator.</p></div></div>
+    <div class="card"><img src="img/sprite_faisca.png" alt="Sprite do FAÍSCA">
+      <div><h4>FAÍSCA</h4><p>Robô de manutenção, literal e otimista.</p>
+        <p class="can">Lá fora, no reator, pelos dutos; grava e toca sons. A Sentinela não o vê.</p>
+        <p class="cant">Fraco para peso; não entende ironia.</p></div></div>
+    <div class="card"><img src="img/sprite_bento.png" alt="Sprite do Bento">
+      <div><h4>BENTO</h4><p>Comandante, ferido na perna. Jogável depois do resgate.</p>
+        <p class="can">Console e código de comando, armário dele.</p>
+        <p class="cant">Dutos e o laboratório.</p></div></div>
+    <div class="card"><img src="img/sprite_sentinela.png" alt="Sprite da Sentinela">
+      <div><h4>SENTINELA</h4><p>Drone de cristal dos Silenciosos.</p>
+        <p class="cant">Expulsa da central de dados tudo que é quente.</p></div></div>
+  </div>
+  <p class="note">A <b>ARGO</b>, a IA da base, não aparece: ela fala na cor do narrador e anuncia o tempo
+    até a falha do reator. Não há cronômetro de verdade. Ninguém morre e não há beco sem saída.</p>
+</section>
+
+<!-- ======================================================================= controles -->
+<section id="controles">
+  <h2>Controles</h2>
+  <p class="lead">Mire com as setas ou o joystick e clique com espaço. Cada verbo tem uma letra de atalho.</p>
+  <div class="keys">
+    <div><kbd>↑ ↓ ← →</kbd> move a mira</div>
+    <div><kbd>ESPAÇO</kbd> clica / pula a fala</div>
+    <div><kbd>1</kbd>–<kbd>6</kbd> item do inventário</div>
+    <div><kbd>F1</kbd> mostra a senha</div>
+    <div><kbd>F2</kbd> digita uma senha</div>
+    <div><kbd>T</kbd> TROCAR de personagem</div>
+  </div>
+  <div class="verbs">
+    <span><b>A</b>NDAR</span><span><b>O</b>LHAR</span><span><b>P</b>EGAR</span><span><b>T</b>ROCAR</span>
+    <span>A<b>B</b>RIR</span><span>FE<b>C</b>HAR</span><span><b>U</b>SAR</span><span><b>D</b>AR</span>
+    <span><b>M</b>OVER</span><span><b>F</b>ALAR</span><span><b>L</b>IGAR</span><span>TOCA<b>R</b></span>
+  </div>
+  <p class="note"><b>TROCAR</b> passa para o próximo personagem em cena (Iara → FAÍSCA → Bento). Com mais
+    de um na mesma sala, uma <b>seta amarela</b> marca o selecionado. <b>DAR</b> um item a outro personagem
+    só funciona com os dois na mesma sala.</p>
+</section>
+
+<!-- ======================================================================= mapa -->
+<section id="mapa">
+  <h2>A estação</h2>
+  <p class="lead">Quatorze salas e um epílogo. O anel leste é o eixo: dele saem a enfermaria, os
+    alojamentos, a oficina, o comando e o reator.</p>
+<pre class="map">[LAB]──[CORREDOR CENTRAL]──[HIDROPÔNICA]
+              │
+         [ANEL LESTE]──[ENFERMARIA] [ALOJAMENTOS] [OFICINA]──(eclusa)──[MARGEM]──[TORRE]
+              │                                       │ (duto: só o FAÍSCA)
+              ├──[COMANDO]──[CENTRAL DE DADOS]────────┘
+              │                (Sentinela)
+              └──[CONTROLE DO REATOR]──[NÚCLEO] (só o FAÍSCA)
+                         └──[DOCA DE EVACUAÇÃO]</pre>
+  <div class="rooms" id="rooms"></div>
+</section>
+
+<!-- ======================================================================= ato 1 -->
+<section id="ato1">
+  <h2><span class="n">Ato 1</span> — Despertar</h2>
+  <p class="lead">Tutorial: a Iara, presa no isolamento, e depois o FAÍSCA.</p>
+  <details class="act"><summary>Solução do ato 1</summary><div class="body">
+
+    <div class="step">
+      <figure class="shot" data-room="lab" data-real="lab_aberto"><figcaption>Laboratório de isolamento</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who iara">IARA</span> <span class="v">ABRIR</span> <span class="o">GAVETA</span>: aparece o <span class="o">BISTURI</span> a laser. <span class="v">PEGAR</span> <span class="o">BISTURI</span>.</li>
+        <li><span class="v">USAR</span> <span class="o">BISTURI</span> com o <span class="o">PAINEL DA TRAVA</span>, ao lado da porta: os parafusos saem.</li>
+        <li><span class="v">MOVER</span> <span class="o">PAINEL</span>: a trava manual libera a porta.</li>
+        <li>Saia pela <span class="o">PORTA</span> para o corredor central.</li>
+      </ol>
+    </div>
+
+    <div class="step flip">
+      <figure class="shot" data-room="hidro"><figcaption>Hidropônica</figcaption></figure>
+      <ol class="walk">
+        <li>O <span class="o">INTERFONE</span> do corredor chia: tem alguém no comando.</li>
+        <li>Entre na <span class="o">HIDROPÔNICA</span> e <span class="v">PEGAR</span> <span class="o">CÉLULA</span> na bomba. <q>DESCULPEM, ALFACES.</q></li>
+        <li>No corredor, <span class="v">USAR</span> <span class="o">CÉLULA</span> com o <span class="o">ROBÔ</span>. O FAÍSCA acorda: <q>BOM DIA! DETECTO 1 HUMANA, 0 CAFÉ E 1 REATOR EXPLODINDO.</q></li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="corredor"><figcaption>Corredor central</figcaption></figure>
+      <p>A partir daqui o <span class="v">TROCAR</span> alterna entre a Iara e o FAÍSCA. A ARGO lista o que
+        os Silenciosos sabotaram: <b>refrigeração</b>, <b>dados</b> e <b>rádio</b>. A passagem da direita leva ao anel leste.</p>
+    </div>
+  </div></details>
+</section>
+
+<!-- ======================================================================= ato 2 -->
+<section id="ato2">
+  <h2><span class="n">Ato 2</span> — Desfazer a sabotagem</h2>
+  <p class="lead">Três frentes, em qualquer ordem. A única dependência: a central de dados (C) precisa do
+    Bento solto (B).</p>
+  <details class="act"><summary>Solução do ato 2</summary><div class="body">
+
+    <h3>A · A refrigeração</h3>
+    <div class="step">
+      <figure class="shot" data-room="oficina"><figcaption>Oficina e eclusa</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who faisca">FAÍSCA</span> Corredor → anel leste → <span class="o">OFICINA</span>. <span class="v">PEGAR</span> <span class="o">CHAVE</span> (inglesa) e <span class="v">PEGAR</span> <span class="o">MAÇARICO</span>.</li>
+        <li>Saia pela <span class="o">ECLUSA</span>. A Iara não pode: sem traje, ela congela.</li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="margem"><figcaption>Margem do Kraken Mare</figcaption></figure>
+      <ol class="walk">
+        <li><span class="v">USAR</span> <span class="o">MAÇARICO</span> no <span class="o">CRISTAL</span>: <q>NEM UM ARRANHÃO.</q> É a dica de que força não resolve.</li>
+        <li><span class="v">PEGAR</span> <span class="o">CRISTAL</span>: o FAÍSCA arranca um <span class="o">FRAGMENTO</span>.</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="torre"><figcaption>Torre de antena</figcaption></figure>
+      <ol class="walk">
+        <li>Siga o caminho até a <span class="o">TORRE</span>. <span class="v">USAR</span> <span class="o">CHAVE</span> com a <span class="o">ANTENA</span>: ela volta a apontar para a Terra.</li>
+        <li><span class="v">LIGAR</span> <span class="o">REGISTRADOR</span>: o FAÍSCA grava as 4 notas dos Silenciosos, que viram o item <span class="o">SINAL</span>.</li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="lab"><figcaption>Microscópio do laboratório</figcaption></figure>
+      <ol class="walk">
+        <li>Volte à oficina e <span class="v">DAR</span> <span class="o">FRAGMENTO</span> à Iara (os dois na oficina).</li>
+        <li><span class="who iara">IARA</span> No laboratório, <span class="v">USAR</span> <span class="o">FRAGMENTO</span> com o <span class="o">MICROSCÓPIO</span>: <q>ELE VIBRA EM QUATRO FREQUÊNCIAS... COMO NOTAS MUSICAIS.</q></li>
+        <li><span class="who faisca">FAÍSCA</span> Na margem, <span class="v">TOCAR</span> <span class="o">CRISTAL</span>. O lacre estilhaça e a refrigeração volta.</li>
+      </ol>
+    </div>
+    <p class="note">Antes da análise no microscópio, o FAÍSCA se recusa a tocar música para um cristal.</p>
+
+    <h3>B · O comandante</h3>
+    <div class="step">
+      <figure class="shot" data-room="enfermaria"><figcaption>Enfermaria</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who iara">IARA</span> Na <span class="o">ENFERMARIA</span>, <span class="v">PEGAR</span> <span class="o">CÁPSULA</span> de oxigênio. Leve-a à oficina e <span class="v">DAR</span> <span class="o">CÁPSULA</span> ao FAÍSCA.</li>
+        <li><span class="who faisca">FAÍSCA</span> <span class="v">ANDAR</span> no <span class="o">DUTO DE VENTILAÇÃO</span> (só ele cabe) até o <span class="o">COMANDO</span>.</li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="comando"><figcaption>Módulo de comando</figcaption></figure>
+      <ol class="walk">
+        <li><span class="v">DAR</span> <span class="o">CÁPSULA</span> ao Bento. Ele conta que a solda cede com o macaco hidráulico.</li>
+        <li>Volte pelo duto e <span class="v">PEGAR</span> <span class="o">MACACO</span> na oficina (agora o FAÍSCA aceita arrastar).</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="anel" data-real="anel_porta_aberta"><figcaption>Anel leste</figcaption></figure>
+      <ol class="walk">
+        <li>No anel, <span class="v">USAR</span> <span class="o">MACACO</span> com a porta do <span class="o">COMANDO</span>.</li>
+        <li><span class="who iara">IARA</span> <span class="v">MOVER</span> <span class="o">MACACO</span>: o FAÍSCA não tem força para isso. A porta abre. <q>OBRIGADO. AGORA ME DIGAM QUE O REATOR ESTÁ SOB CONTROLE.</q></li>
+        <li>O <span class="who bento">BENTO</span> entra no TROCAR.</li>
+      </ol>
+    </div>
+
+    <h3>C · Os dados e a Sentinela</h3>
+    <div class="step flip">
+      <figure class="shot" data-room="alojamentos"><figcaption>Alojamentos</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who iara">IARA</span> Nos <span class="o">ALOJAMENTOS</span>, <span class="v">PEGAR</span> e <span class="v">LIGAR</span> o <span class="o">AQUECEDOR</span>. <span class="v">DAR</span> <span class="o">AQUECEDOR</span> ao FAÍSCA.</li>
+        <li><span class="who bento">BENTO</span> No comando, <span class="v">USAR</span> <span class="o">CONSOLE</span>: libera a escotilha de descarte da central.</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="dados"><figcaption>Central de dados</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who faisca">FAÍSCA</span> Entre na <span class="o">CENTRAL DE DADOS</span>. A Sentinela expulsa quem é quente, mas o FAÍSCA é frio.</li>
+        <li><span class="v">USAR</span> <span class="o">AQUECEDOR</span> com a <span class="o">ESCOTILHA</span>: a Sentinela segue o calor até o mar de metano. <q>FECHA! TCHAU, LUSTRE!</q></li>
+        <li><span class="who bento">BENTO</span> <span class="v">USAR</span> <span class="o">TERMINAL</span>: o código de comando.</li>
+        <li><span class="who iara">IARA</span> <span class="v">USAR</span> <span class="o">LEITOR DE MÃO</span>. O apagamento é cancelado e os dados seguem para a Terra, desde que a antena esteja alinhada (parte A).</li>
+      </ol>
+    </div>
+    <p class="argo">ARGO: A SOBRECARGA NÃO CAI. OBJETO ESTRANHO NO REATOR.</p>
+  </div></details>
+</section>
+
+<!-- ======================================================================= ato 3 -->
+<section id="ato3">
+  <h2><span class="n">Ato 3</span> — O Espinho</h2>
+  <p class="lead">No núcleo do reator há um cristal negro que força a sobrecarga, protegido por um campo
+    que só cai com o reator desligado. A porta do reator, no fim do anel, agora leva ao controle.</p>
+  <details class="act"><summary>Solução do ato 3</summary><div class="body">
+
+    <h3>As duas chaves</h3>
+    <div class="step">
+      <figure class="shot" data-room="controle" data-real="controle_desligado"><figcaption>Controle do reator</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who bento">BENTO</span> Nos alojamentos, <span class="v">ABRIR</span> <span class="o">ARMÁRIO DO BENTO</span> (só ele sabe a senha): <span class="o">CHAVE RESERVA</span>. <span class="v">DAR</span> <span class="o">RESERVA</span> à Iara, que precisa estar lá.</li>
+        <li><span class="who bento">BENTO</span> No comando, <span class="v">USAR</span> <span class="o">CONSOLE</span>: <q>CHAVE 1 GIRADA.</q></li>
+        <li><span class="who iara">IARA</span> No controle do reator, <span class="v">USAR</span> <span class="o">RESERVA</span> com o <span class="o">PAINEL DE DESLIGAMENTO</span>. O reator para e o campo cai. A ordem das chaves tanto faz.</li>
+      </ol>
+    </div>
+
+    <h3>O núcleo</h3>
+    <div class="step flip">
+      <figure class="shot" data-room="reator"><figcaption>Núcleo do reator</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who faisca">FAÍSCA</span> No controle, <span class="v">ANDAR</span> no <span class="o">NÚCLEO</span>: só ele aguenta a radiação.</li>
+        <li><span class="v">TOCAR</span> <span class="o">ESPINHO</span>: <q>RACHOU, MAS NÃO QUEBROU. ACHO QUE ELE GOSTOU DA MÚSICA.</q> A Iara sugere a antena da torre, na potência máxima.</li>
+        <li>A nave dos Silenciosos volta. O Bento oferece a fuga na cápsula.</li>
+        <li><span class="v">PEGAR</span> <span class="o">ESPINHO</span>.</li>
+      </ol>
+    </div>
+    <p class="note"><b>Aperte F1 agora</b> e anote a senha: ela volta para antes da escolha final.</p>
+
+    <h3>A escolha</h3>
+    <div class="ending">
+      <div class="good">
+        <h4>Ficar e lutar — final verdadeiro</h4>
+        <figure class="shot" data-room="torre" data-real="torre_nave"><figcaption>A nave sobre a torre</figcaption></figure>
+        <ol class="walk" style="margin-top:16px">
+          <li><span class="who bento">BENTO</span> No comando, <span class="v">USAR</span> <span class="o">CONSOLE</span>: a antena passa a apontar para a nave.</li>
+          <li><span class="who faisca">FAÍSCA</span> Anel → oficina → eclusa → margem → <span class="o">TORRE</span>. <span class="v">USAR</span> <span class="o">ESPINHO</span> com a <span class="o">ANTENA</span>: ele fica amarrado no mastro.</li>
+          <li><span class="v">TOCAR</span> <span class="o">ANTENA</span>. As quatro notas, amplificadas, estilhaçam o Espinho e o casco da nave.</li>
+        </ol>
+        <p class="argo">ARGO: CONTENÇÃO ESTÁVEL. NENHUMA FALHA PREVISTA.</p>
+      </div>
+      <div class="bad">
+        <h4>Fugir — final incompleto</h4>
+        <figure class="shot" data-room="doca"><figcaption>Doca de evacuação</figcaption></figure>
+        <ol class="walk" style="margin-top:16px">
+          <li>Na <span class="o">DOCA DE EVACUAÇÃO</span>, depois que o Espinho rachou, <span class="v">USAR</span> <span class="o">CÁPSULA DE FUGA</span>.</li>
+          <li>A estação explode. Os dados chegam à Terra, as culturas vivas não.</li>
+          <li>Depois do <q>FIM?</q>, o jogo volta para a doca, antes da escolha.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="step" style="margin-top:36px">
+      <figure class="shot" data-room="epilogo"><figcaption>Epílogo</figcaption></figure>
+      <p><b>Meses depois, na Terra.</b> A RAIZ vingou: um campo verde sob um céu ainda cinzento.<br>
+        <q>TRÊS ANOS NESSES TUBOS. VALEU CADA MINUTO.</q></p>
+    </div>
+  </div></details>
+</section>
+
+<!-- ======================================================================= itens -->
+<section id="itens">
+  <h2>Itens</h2>
+  <p class="lead">Onde fica cada um, quem usa e para quê. Spoiler leve.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Onde</th><th>Quem</th><th>Para quê</th></tr></thead>
+    <tbody>
+      <tr><td>BISTURI</td><td>gaveta do laboratório</td><td>Iara</td><td>abrir o painel da trava</td></tr>
+      <tr><td>CÉLULA</td><td>bomba da hidropônica</td><td>Iara</td><td>religar o FAÍSCA</td></tr>
+      <tr><td>CHAVE</td><td>oficina</td><td>FAÍSCA</td><td>alinhar a antena</td></tr>
+      <tr><td>MAÇARICO</td><td>oficina</td><td>FAÍSCA</td><td>nada: mostra que o cristal não cede à força</td></tr>
+      <tr><td>FRAGMENTO</td><td>lacre de cristal</td><td>FAÍSCA → Iara</td><td>análise no microscópio</td></tr>
+      <tr><td>SINAL</td><td>registrador da torre</td><td>FAÍSCA</td><td>lacre, Espinho e final</td></tr>
+      <tr><td>CÁPSULA</td><td>enfermaria</td><td>Iara → FAÍSCA → Bento</td><td>oxigênio para o Bento</td></tr>
+      <tr><td>MACACO</td><td>oficina</td><td>FAÍSCA arrasta, Iara opera</td><td>abrir a porta soldada</td></tr>
+      <tr><td>AQUECEDOR</td><td>alojamentos</td><td>Iara liga, FAÍSCA joga</td><td>atrair a Sentinela para a escotilha</td></tr>
+      <tr><td>RESERVA</td><td>armário do Bento</td><td>Bento → Iara</td><td>segunda chave do desligamento</td></tr>
+      <tr><td>ESPINHO</td><td>núcleo do reator</td><td>FAÍSCA</td><td>o final</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  Estação Kraken — jogo original para MSX1 (Screen 2, MegaROM ASCII16), feito com o engine MSX1-SCUMM.<br>
+  Imagens: as salas pintadas em cor real antes da conversão; o botão <b>No MSX1</b> mostra o resultado na paleta do TMS9918.
+</footer>
+
+<script>
+  const ROOMS = [
+    ['lab', 'Laboratório'], ['corredor', 'Corredor central'], ['hidro', 'Hidropônica'], ['anel', 'Anel leste'],
+    ['enfermaria', 'Enfermaria'], ['alojamentos', 'Alojamentos'], ['oficina', 'Oficina'], ['margem', 'Margem'],
+    ['torre', 'Torre de antena'], ['comando', 'Comando'], ['dados', 'Central de dados'],
+    ['controle', 'Controle do reator'], ['reator', 'Núcleo'], ['doca', 'Doca de evacuação'], ['epilogo', 'Epílogo'],
+  ];
+  const grid = document.getElementById('rooms');
+  for (const [id, name] of ROOMS) {
+    const f = document.createElement('figure');
+    f.className = 'shot'; f.dataset.room = id;
+    f.innerHTML = `<figcaption>${name}</figcaption>`;
+    grid.appendChild(f);
+  }
+  // cada figura: pintura original (ou uma variante) + a previa convertida para o MSX1
+  for (const f of document.querySelectorAll('figure.shot')) {
+    const room = f.dataset.room, real = f.dataset.real || room;
+    const cap = f.querySelector('figcaption');
+    const a = new Image(); a.className = 'real'; a.loading = 'lazy'; a.src = `img/${real}.jpg`; a.alt = cap.textContent;
+    const b = new Image(); b.className = 'msx'; b.loading = 'lazy'; b.src = `img/msx_${room}.png`; b.alt = cap.textContent + ' no MSX1';
+    f.prepend(a, b);
+  }
+  for (const btn of document.querySelectorAll('.toggle button')) {
+    btn.addEventListener('click', () => {
+      document.body.classList.toggle('msx', btn.dataset.mode === 'msx');
+      for (const o of document.querySelectorAll('.toggle button')) o.setAttribute('aria-pressed', o === btn);
+    });
+  }
+  // links do menu abrem o ato correspondente
+  for (const a of document.querySelectorAll('nav.top a[href^="#ato"]')) {
+    a.addEventListener('click', () => { document.querySelector(a.getAttribute('href') + ' details').open = true; });
+  }
+</script>
+</body>
+</html>

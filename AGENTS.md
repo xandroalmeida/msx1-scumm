@@ -41,6 +41,19 @@ make run                    # WebMSX em http://127.0.0.1:8765/index.html?game=<j
 make clean | distclean      # apaga build/ | apaga também tudo que o setup baixou
 ```
 
+## Imagens geradas
+
+- Ao criar ou revisar uma sala bitmap, rode `make GAME=<jogo>` e confira o par de imagens em
+  `build/<jogo>/`, usando o identificador da sala em minúsculas no nome dos arquivos.
+  - `source_<sala>.png` guarda a pintura RGB antes da conversão para Screen 2, em 512×256.
+  - `preview_<sala>.png` mostra a sala convertida para Screen 2, ampliada para 512×256.
+- Para salas desenhadas em tiles, o build gera `preview_<sala>.png`. Se precisar exportar o desenho
+  original, use `build/<jogo>/source_<sala>.png` e renderize a partir do código em `game.py`.
+- Para estudos fora do jogo, use `build/arte/<nome>/`. O renderizador da skill `arte-msx1` salva a
+  imagem anterior à conversão como `fonte.png` nesse diretório.
+- Mantenha as fontes editáveis no diretório do jogo. Os PNGs em `build/` são saídas geradas e ficam
+  fora do Git.
+
 ## Regras do projeto
 
 - **Instale tudo dentro da pasta do projeto** (`.tools/`, `.venv/`, `web/`) e mantenha um alvo do

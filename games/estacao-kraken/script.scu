@@ -1,8 +1,8 @@
-# Estação Kraken - Contagem Regressiva em Titã | scripts (atos 1 e 2)
+# Estação Kraken - Contagem Regressiva em Titã | scripts (atos 1, 2 e 3)
 # Falas: ate 2 linhas de 32 (quebra automatica; '|' forca quebra).
 # Atores: IARA FAISCA (ego = personagem controlado). A ARGO (IA da base) fala como narrador.
 # Variaveis: ATO FAISCA_ON ANALISE REFRIG BENTO_OXI BENTO_LIVRE ESC_LIB SENTINELA_FORA CODIGO
-#            DADOS_OK DADOS_ENV FEITOS
+#            DADOS_OK DADOS_ENV FEITOS | ato 3: RES_PEGA CHAVE1 CHAVE2 RACHADO MIRA FIM
 
 script boot
   put IARA LAB 140 112
@@ -468,10 +468,18 @@ script abre_comando
   cutscene off
 end
 on OLHAR PORTA_REATOR
-  say "O REATOR. RADIAÇÃO DEMAIS PARA|ENTRAR AGORA."
+  if var ATO 3
+    say "O CONTROLE DO REATOR. AGORA É|LÁ QUE TUDO SE DECIDE."
+  else
+    say "O REATOR. RADIAÇÃO DEMAIS PARA|ENTRAR AGORA."
+  endif
 end
 on ANDAR PORTA_REATOR
-  say "COM ESSA RADIAÇÃO? NEM PENSAR."
+  if var ATO 3
+    put ego CONTROLE 36 108
+  else
+    say "COM ESSA RADIAÇÃO? NEM PENSAR."
+  endif
 end
 
 # ====================================================================== ENFERMARIA
@@ -507,7 +515,13 @@ on OLHAR ARMARIO_B
 end
 on ABRIR ARMARIO_B
   if ego BENTO
-    say "MEU UNIFORME DE GALA...|E A CHAVE RESERVA DO REATOR."
+    if var RES_PEGA 0
+      setvar RES_PEGA 1
+      give RESERVA ego
+      say "MEU UNIFORME DE GALA...|E A CHAVE RESERVA DO REATOR."
+    else
+      say "SÓ O UNIFORME DE GALA. PARA|O ENTERRO DE ALGUÉM, ESPERO."
+    endif
   else
     say "TRANCADO. SÓ O BENTO TEM A SENHA."
   endif
@@ -730,6 +744,10 @@ on OLHAR CONSOLE
 end
 on USAR CONSOLE
   if ego BENTO
+    if var ATO 3
+      start console_ato3
+      stop
+    endif
     if var ESC_LIB 0
       sound BIP
       setvar ESC_LIB 1
@@ -931,7 +949,325 @@ script progresso
     waitmsg
     narrate "ARGO: A SOBRECARGA NÃO CAI.|OBJETO ESTRANHO NO REATOR."
     waitmsg
-    narrate "(FIM DO ATO 2. O ATO 3 VEM|NA PRÓXIMA FASE.)"
+    setvar ATO 3
+    narrate "ARGO: NÚCLEO COM RADIAÇÃO|LETAL PARA HUMANOS."
+    waitmsg
+    narrate "ATO 3: O ESPINHO"
     waitmsg
   endif
+end
+
+# ====================================================================== ATO 3
+on OLHAR RESERVA
+  say "A CHAVE RESERVA DO REATOR.|A SEGUNDA DO DESLIGAMENTO."
+end
+on OLHAR ESPINHO
+  if owned ESPINHO
+    say "O ESPINHO. FRIO E ZUMBINDO."
+  else
+    say "UM CRISTAL NEGRO NO NÚCLEO.|É ELE QUE FORÇA O REATOR."
+  endif
+end
+
+# ---------------------------------------------------------------- CONTROLE DO REATOR
+on ANDAR SAIDA_CTRL
+  put ego ANEL 236 108
+end
+on OLHAR VISOR
+  if state CAMPO 0
+    say "O NÚCLEO. TEM ALGO PRETO ALI|DENTRO, NUM CAMPO MAGENTA."
+  else
+    say "O NÚCLEO DESLIGADO. O CAMPO CAIU."
+  endif
+end
+on OLHAR PAINEL_CHAVE
+  say "DESLIGAMENTO DE EMERGÊNCIA:|DUAS CHAVES GIRADAS JUNTAS."
+end
+on USAR PAINEL_CHAVE
+  say "PRECISA DE UMA CHAVE AQUI. A|OUTRA FICA NO COMANDO."
+end
+on USAR PAINEL_CHAVE with RESERVA
+  if ego BENTO
+    say "A MINHA VAI NO COMANDO. AQUI|PRECISA DE OUTRA MÃO."
+    stop
+  endif
+  if state PAINEL_CHAVE 1
+    say "JÁ ESTÁ GIRADA."
+    stop
+  endif
+  sound CHAVE
+  destroy RESERVA
+  state PAINEL_CHAVE 1
+  setvar CHAVE2 1
+  if var CHAVE1 1
+    start desliga
+  else
+    say "CHAVE 2 GIRADA. FALTA A DO|COMANDO, AO MESMO TEMPO."
+  endif
+end
+on OLHAR PORTA_NUCLEO
+  say "O NÚCLEO DO REATOR. SÓ O FAÍSCA|AGUENTA A RADIAÇÃO."
+end
+on ANDAR PORTA_NUCLEO
+  if ego FAISCA
+    sound PORTA
+    put FAISCA REATOR 40 110
+  else
+    say "RADIAÇÃO LETAL. É TRABALHO|PARA O FAÍSCA."
+  endif
+end
+on OLHAR PORTA_DOCA
+  say "A DOCA DE EVACUAÇÃO."
+end
+on ANDAR PORTA_DOCA
+  put ego DOCA 36 108
+end
+
+# ---------------------------------------------------------------- COMANDO (ato 3)
+script console_ato3
+  if var RACHADO 1
+    if var MIRA 0
+      sound BIP
+      setvar MIRA 1
+      sayas BENTO "ANTENA APONTADA PARA A NAVE.|TOCA, FAÍSCA. TOCA ALTO."
+    else
+      sayas BENTO "A ANTENA ESTÁ NA MIRA DA NAVE."
+    endif
+    stop
+  endif
+  if state CAMPO 1
+    sayas BENTO "REATOR PARADO. AGORA É COM O FAÍSCA."
+    stop
+  endif
+  if var CHAVE1 1
+    sayas BENTO "MINHA CHAVE ESTÁ GIRADA.|FALTA A RESERVA."
+    stop
+  endif
+  sound CHAVE
+  setvar CHAVE1 1
+  if var CHAVE2 1
+    start desliga
+  else
+    sayas BENTO "CHAVE 1 GIRADA. ESPERANDO A|SEGUNDA, NO CONTROLE DO REATOR."
+  endif
+end
+script desliga
+  cutscene on
+  sound DESLIGA
+  state CAMPO 1
+  narrate "ARGO: DESLIGAMENTO DE EMERGÊNCIA|INSTÁVEL. 40 MINUTOS."
+  waitmsg
+  narrate "ARGO: O CAMPO DO NÚCLEO CAIU."
+  waitmsg
+  cutscene off
+end
+
+# ---------------------------------------------------------------- REATOR (so o FAISCA)
+on ANDAR SAIDA_REATOR
+  sound PORTA
+  put ego CONTROLE 182 108
+end
+on OLHAR NUCLEO
+  say "O NÚCLEO DO REATOR. AQUI DENTRO|EU BRILHO NO ESCURO."
+end
+on OLHAR CAMPO
+  say "UM CAMPO DE FORÇA MAGENTA EM|VOLTA DO ESPINHO."
+end
+on PEGAR CAMPO
+  sound CHOQUE
+  say "BZZT! NÃO ENCOSTO MAIS NISSO."
+end
+on TOCAR CAMPO
+  start toca_espinho
+end
+on PEGAR ESPINHO
+  if state CAMPO 0
+    sound CHOQUE
+    say "BZZT! O CAMPO NÃO DEIXA. SÓ CAI|COM O REATOR DESLIGADO."
+    stop
+  endif
+  if var RACHADO 0
+    say "CRAVADO FUNDO DEMAIS.|NÃO SAI NO BRAÇO."
+    stop
+  endif
+  pickup ESPINHO
+  say "SOLTOU! PESADO E GELADO."
+end
+on TOCAR ESPINHO
+  start toca_espinho
+end
+on USAR ESPINHO with SINAL
+  start toca_espinho
+end
+on TOCAR NUCLEO
+  start toca_espinho
+end
+script toca_espinho
+  if not owned SINAL
+    say "TOCAR O QUÊ? NÃO SEI NENHUMA MÚSICA."
+    stop
+  endif
+  if state CAMPO 0
+    sound SINAL
+    say "O CAMPO ABAFA O SOM. PRIMEIRO|TEM QUE DESLIGAR O REATOR."
+    stop
+  endif
+  if var RACHADO 1
+    say "JÁ RACHOU. AGORA PRECISO DE|MAIS VOLUME. MUITO MAIS."
+    stop
+  endif
+  cutscene on
+  sound SINAL
+  say "AS QUATRO NOTAS..."
+  waitmsg
+  sound CRISTAL
+  setvar RACHADO 1
+  sayas FAISCA "RACHOU, MAS NÃO QUEBROU.|ACHO QUE ELE GOSTOU DA MÚSICA."
+  waitmsg
+  sayas IARA "(RÁDIO) MAIS VOLUME: A ANTENA|DA TORRE, NA POTÊNCIA TODA!"
+  waitmsg
+  sound SIRENE
+  state NAVE 1
+  narrate "ARGO: NAVE DESCONHECIDA SE|APROXIMANDO. 10 MINUTOS."
+  waitmsg
+  sayas BENTO "(RÁDIO) VOLTARAM PARA COLHER."
+  waitmsg
+  sayas BENTO "(RÁDIO) A CÁPSULA DE FUGA AINDA|FUNCIONA. OS DADOS JÁ SUBIRAM."
+  waitmsg
+  sayas BENTO "(RÁDIO) A GENTE PODE IR EMBORA.|OU FICAR E BRIGAR."
+  waitmsg
+  cutscene off
+end
+
+# ---------------------------------------------------------------- TORRE (ato 3)
+on OLHAR NAVE
+  say "A NAVE DE CRISTAL DELES,|DESCENDO DEVAGAR."
+end
+on TOCAR NAVE
+  start toca_torre
+end
+on USAR MASTRO with ESPINHO
+  start prende_espinho
+end
+on USAR ANTENA with ESPINHO
+  start prende_espinho
+end
+script prende_espinho
+  if var RACHADO 0
+    say "PARA QUÊ?"
+    stop
+  endif
+  destroy ESPINHO
+  sound CHAVE
+  state ESPINHO_ANT 1
+  say "AMARRADO NO MASTRO, BEM NA|FRENTE DA ANTENA."
+end
+on OLHAR ESPINHO_ANT
+  say "O ESPINHO, PRESO NA FRENTE DA ANTENA."
+end
+on TOCAR ESPINHO_ANT
+  start toca_torre
+end
+on TOCAR ANTENA
+  start toca_torre
+end
+script toca_torre
+  if not owned SINAL
+    say "TOCAR O QUÊ? NÃO SEI NENHUMA MÚSICA."
+    stop
+  endif
+  if state ESPINHO_ANT 0
+    say "TOCAR PARA O CÉU? PRIMEIRO O|ESPINHO TEM QUE ESTAR AQUI."
+    stop
+  endif
+  if var MIRA 0
+    say "A ANTENA AINDA APONTA PARA A|TERRA. O BENTO MUDA NO COMANDO."
+    stop
+  endif
+  cutscene on
+  sayas FAISCA "VOLUME MÁXIMO. QUATRO NOTAS.|LÁ VAI!"
+  waitmsg
+  sound SINAL
+  delay 70
+  sound CRISTAL
+  state ESPINHO_ANT 0
+  narrate "O ESPINHO ESTILHAÇA. E O CASCO|DA NAVE RACHA DE PONTA A PONTA."
+  waitmsg
+  sound CRISTAL
+  delay 30
+  state NAVE 0
+  narrate "A NAVE SOBE EM ESPIRAL E|SOME NA NEBLINA LARANJA."
+  waitmsg
+  narrate "ARGO: CONTENÇÃO ESTÁVEL.|NENHUMA FALHA PREVISTA."
+  waitmsg
+  sayas FAISCA "POSSO TOCAR DE NOVO?"
+  waitmsg
+  narrate "A IARA RELIGA O REATOR. AS|CULTURAS DA RAIZ ESTÃO SALVAS."
+  waitmsg
+  setvar FIM 1
+  music FINAL
+  put BENTO NENHUMA 0 0
+  put FAISCA EPILOGO 150 116
+  put IARA EPILOGO 110 112
+  setego IARA
+  delay 60
+  narrate "MESES DEPOIS, NA TERRA."
+  waitmsg
+  narrate "A RAIZ VINGOU. UM CAMPO VERDE|SOB UM CÉU AINDA CINZENTO."
+  waitmsg
+  sayas IARA "TRÊS ANOS NESSES TUBOS.|VALEU CADA MINUTO."
+  waitmsg
+  narrate "FIM. OBRIGADO POR JOGAR!|ESTAÇÃO KRAKEN"
+  loop
+    delay 200
+  endloop
+end
+
+# ---------------------------------------------------------------- DOCA (o final incompleto)
+on ANDAR SAIDA_DOCA
+  put ego CONTROLE 230 108
+end
+on OLHAR PAINEL_DOCA
+  say "A CÁPSULA DE FUGA ESTÁ PRONTA.|TRÊS LUGARES."
+end
+on OLHAR TUBO
+  say "O TUBO DE LANÇAMENTO. LÁ EM|CIMA, O CÉU DE TITÃ."
+end
+on OLHAR CAPSULA_FUGA
+  say "A CÁPSULA DE FUGA. A ÚLTIMA|SAÍDA DA ESTAÇÃO."
+end
+on ANDAR CAPSULA_FUGA
+  start fuga
+end
+on USAR CAPSULA_FUGA
+  start fuga
+end
+on ABRIR CAPSULA_FUGA
+  start fuga
+end
+script fuga
+  if var RACHADO 0
+    say "FUGIR AGORA? SEM NEM TENTAR?"
+    stop
+  endif
+  cutscene on
+  say "CHEGA. VAMOS EMBORA."
+  waitmsg
+  sound PORTA
+  narrate "O BENTO PILOTA. A CÁPSULA SOBE|PELO TUBO..."
+  waitmsg
+  sound EXPLOSAO
+  narrate "...E A ESTAÇÃO KRAKEN EXPLODE|LÁ EMBAIXO."
+  waitmsg
+  narrate "OS DADOS CHEGAM À TERRA.|AS CULTURAS VIVAS, NÃO."
+  waitmsg
+  narrate "SEM A CEPA, A RAIZ NÃO PASSA DE|UMA RECEITA SEM SEMENTE."
+  waitmsg
+  narrate "EM TITÃ, A NAVE DE CRISTAL|POUSA NA CRATERA E COLHE."
+  waitmsg
+  narrate "FIM? ... AINDA DÁ TEMPO DE|FAZER DIFERENTE."
+  waitmsg
+  narrate "(DE VOLTA À DOCA, ANTES DA|ESCOLHA. F1 MOSTRA A SENHA.)"
+  waitmsg
+  cutscene off
 end

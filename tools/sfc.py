@@ -42,6 +42,9 @@ MAX_VARS = 63
 LINE = 32
 NARRATOR = 0xFE
 CURSOR_PAT = 63
+MARKER_PAT = 62                         # seta sobre o personagem selecionado
+MARKER = ['................'] * 8 + ['..AAAAAAAAAAA...', '...AAAAAAAAA....', '....AAAAAAA.....',
+                                    '.....AAAAA......', '......AAA.......', '.......A........'] + ['................'] * 2
 OF_HIDDEN0, OF_DARKOK, OF_ACTOR = 1, 2, 4
 
 # acentos -> codigos livres da fonte (32..95)
@@ -875,9 +878,10 @@ def build(gamedir, outdir):
             cos_base[cname] = block(cos['frames'])
             cos_legs[cname] = 0
     npats = len(pats)
-    if npats > CURSOR_PAT:
-        raise BuildError(f'padroes de sprite demais: {npats}')
-    pats += [bytes(32)] * (CURSOR_PAT - len(pats)) + [sprite16(game.CURSOR, 'A')]
+    if npats > MARKER_PAT:
+        raise BuildError(f'padroes de sprite demais: {npats} (max {MARKER_PAT})')
+    pats += [bytes(32)] * (MARKER_PAT - len(pats))
+    pats += [sprite16(getattr(game, 'MARKER', MARKER), 'A'), sprite16(game.CURSOR, 'A')]
     for p in pats:
         G.raw(p)
 
@@ -1060,7 +1064,7 @@ def build(gamedir, outdir):
     for r in report:
         print(r)
     print(f'banco 1 GLOBAL: {len(G.b)} de {BANK_SIZE} bytes (scripts: {sc.n}, vars: {len(sc.vars)}, '
-          f'objetos: {len(objs)}, sprites: {len(blocks)} blocos, {npats} de {CURSOR_PAT} padroes, '
+          f'objetos: {len(objs)}, sprites: {len(blocks)} blocos, {npats} de {MARKER_PAT} padroes, '
           f'senha: {save_bits} bits = {(save_bits + 4) // 5} caracteres)')
     print(f'falas: {len(sc.texts)} ({ntext} bytes) nos bancos de dados')
     for i, bl in enumerate(banks):

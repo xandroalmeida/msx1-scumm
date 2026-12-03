@@ -299,9 +299,13 @@ def type_password(pw):
     for ch in pw:
         press(ch)
     press('ret')
-    for _ in range(120):                         # carregar uma sala bitmap leva alguns frames
-        msx.run_frames(1)
-        if 'DIGITE' not in msg():
+    last, still = None, 0
+    for _ in range(300):                         # carregar uma sala bitmap leva alguns frames:
+        msx.run_frames(1)                        # espera a mensagem final ficar parada
+        m = msg()
+        still = still + 1 if m == last else 0
+        last = m
+        if still >= 10 and 'DIGITE' not in m:
             break
 
 

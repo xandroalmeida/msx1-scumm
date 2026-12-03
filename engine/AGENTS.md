@@ -61,3 +61,5 @@ R7 = 0x98/0xBC (preserva os bits de E/S do PSG — o joystick depende disso).
 - Escrever na VRAM com a tela ligada: use os laços em C (`vdp_write`); `otir` só com a tela desligada
   (`vdp_reg(1, 0x82)`) ou para 32 bytes (`out_row32`).
 - `TROCAR` só vai para jogáveis com `room != 0`; sem ninguém mostra `UI_ALONE`.
+- Sprites: padrão 63 = cursor, 62 = seta amarela sobre o personagem selecionado (só aparece com outro
+  jogável na sala; `MARKER` no `game.py` troca o desenho). Costumes usam os padrões 0–61.

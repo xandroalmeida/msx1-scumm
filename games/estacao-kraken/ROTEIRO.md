@@ -52,19 +52,19 @@ música (PSG) e também mecânica de jogo.
 Não há cronômetro real. A ARGO anuncia o tempo a cada grande avanço: **6 h → 4 h → 2 h → 40 min → 10 min**.
 É só dramático: o jogador pode explorar com calma.
 
-## Mapa (13 salas)
+## Mapa (14 salas + epílogo)
 
 ```
-                  [8 MARGEM DO KRAKEN MARE]──[9 TORRE DE ANTENA]
-                             │ (eclusa)
-[1 LAB. ISOLAMENTO]──[2 CORREDOR CENTRAL (largo)]──[6 OFICINA / ECLUSA]
-        │               │       │       │                │ (duto: só o FAÍSCA)
-[3 ENFERMARIA]  [4 ALOJAMENTOS] │  [5 HIDROPÔNICA]   [10 MÓDULO DE COMANDO]
-                                │                         │
-                    [12 CONTROLE DO REATOR]──[7 REATOR]   [11 CENTRAL DE DADOS]
-                                │                         (Sentinela)
-                    [13 DOCA DE EVACUAÇÃO]
+[LAB]──[CORREDOR CENTRAL]──[HIDROPÔNICA]
+              │
+         [ANEL LESTE]──[ENFERMARIA] [ALOJAMENTOS] [OFICINA]──(eclusa)──[MARGEM]──[TORRE]
+              │                                       │ (duto: só o FAÍSCA)
+              ├──[COMANDO]──[CENTRAL DE DADOS]────────┘
+              │                (Sentinela)
+              └──[CONTROLE DO REATOR]──[REATOR] (só o FAÍSCA)
+                         └──[DOCA DE EVACUAÇÃO]
 ```
+O epílogo (um campo na Terra) é uma sala só de cena.
 
 ## Roteiro
 
@@ -127,10 +127,11 @@ Mesmo com tudo consertado, a sobrecarga não cai. A ARGO avisa: *"OBJETO DESCONH
 REATOR."* Só o FAÍSCA aguenta a radiação. Lá dentro ele encontra o **ESPINHO**, um cristal negro cravado
 no núcleo, protegido por um campo que só cai com o reator desligado.
 
-- **O desligamento de emergência exige duas chaves giradas juntas:** a do **Bento**, no módulo de comando,
-  e a **reserva**, no controle do reator (está no armário do comandante, nos alojamentos). O Bento gira a
-  dele (*"CHAVE 1 GIRADA. ESPERANDO A SEGUNDA..."*), o jogador TROCA para a Iara e ela gira a outra. O
-  reator para e o campo cai.
+- **O desligamento de emergência exige duas chaves giradas juntas:** a do **Bento**, no console do
+  comando, e a **reserva**, no painel do controle do reator. Só o Bento abre o armário dele nos
+  alojamentos e pega a reserva; ele a DÁ à Iara. O Bento gira a dele (*"CHAVE 1 GIRADA. ESPERANDO A
+  SEGUNDA..."*), o jogador TROCA para a Iara e ela gira a outra (a ordem tanto faz). O reator para e o
+  campo cai.
 - A ARGO: *"DESLIGAMENTO DE EMERGÊNCIA. CONTENÇÃO INSTÁVEL. 40 MINUTOS."*
 - Dentro do reator, o FAÍSCA toca as 4 notas: o Espinho racha, mas não quebra (*"ELE GOSTOU DA
   MÚSICA."*). Ele precisa de mais volume.
@@ -141,11 +142,12 @@ no núcleo, protegido por um campo que só cai com o reator desligado.
 GENTE VAI EMBORA."*
 
 - **Ficar e lutar (final verdadeiro).**
-  - O FAÍSCA arranca o Espinho e o leva para a torre. A Iara religa o reator com as culturas protegidas,
-    e Bento aponta a antena para a nave que desce.
+  - O FAÍSCA arranca o Espinho, leva-o pela eclusa até a torre e o amarra no mastro, na frente da
+    antena. O Bento, no console do comando, aponta a antena para a nave que desce.
   - O FAÍSCA toca as 4 notas, amplificadas pela antena. O Espinho estilhaça e, com ele, o casco de
     cristal da nave, que racha de ponta a ponta. A nave sobe em espiral e some na neblina.
-  - A ARGO: *"CONTENÇÃO ESTÁVEL. NENHUMA FALHA PREVISTA."* FAÍSCA: *"POSSO TOCAR DE NOVO?"*
+  - A ARGO: *"CONTENÇÃO ESTÁVEL. NENHUMA FALHA PREVISTA."* FAÍSCA: *"POSSO TOCAR DE NOVO?"* A Iara
+    religa o reator; as culturas estão salvas.
   - **Epílogo:** uma nave de suprimentos leva as culturas para a Terra. Um campo verde sob um céu ainda
     cinzento. Tema final (as 4 notas, agora num arranjo em tom maior).
 
@@ -153,7 +155,7 @@ GENTE VAI EMBORA."*
   - Bento pilota, e a estação explode atrás deles. Os dados chegam à Terra, mas as culturas vivas se
     perderam: *"SEM A CEPA, A RAIZ NÃO PASSA DE UMA RECEITA SEM SEMENTE."*
   - Em Titã, a nave de cristal pousa sobre a cratera e começa a colher.
-  - Tela de *FIM?* com a senha de antes da escolha, para tentar ficar.
+  - Tela de *FIM?*. O jogo volta para a doca, antes da escolha (F1 mostra a senha), para tentar ficar.
 
 ## Itens
 

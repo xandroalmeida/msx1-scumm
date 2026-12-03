@@ -590,6 +590,174 @@ def paint_escotilha(c, s):
         c.rect(226, 38, 24, 3, HAZARD)
 
 
+# ====================================================================== 12 CONTROLE DO REATOR
+def radiation_door(c, x):
+    import math
+    c.rect(x - 3, 31, 38, 65, '#16161e')
+    c.panel(x, 34, 34, 61, '#c0a020', bevel=2)
+    for k in range(5):
+        c.poly([(x, 40 + k * 12), (x + 34, 34 + k * 12), (x + 34, 40 + k * 12), (x, 46 + k * 12)], '#1a1a1a')
+    cx = x + 17
+    c.ellipse(cx, 64, 10, 10, '#f0d020'); c.ellipse(cx, 64, 2.5, 2.5, '#101010')
+    for a0, a1 in ((-20, 40), (100, 160), (220, 280)):
+        pts = [(cx, 64)] + [(cx + 9 * math.cos(math.radians(a)), 64 + 9 * math.sin(math.radians(a)))
+                            for a in range(a0, a1 + 1, 10)]
+        c.poly(pts, '#101010')
+    c.ellipse(cx, 64, 3.5, 3.5, '#f0d020'); c.ellipse(cx, 64, 2, 2, '#101010')
+
+
+def core(c, cx, top, bottom, r, hot=True):
+    """nucleo do reator: coluna de vidro com o plasma ciano."""
+    c.cylinder(cx - r - 4, top, 2 * r + 8, bottom - top, '#5a6066')
+    c.vgrad(cx - r, top + 4, 2 * r, bottom - top - 8, '#a0ffff' if hot else '#406080', '#2080c0')
+    c.cylinder(cx - r, top + 4, 2 * r, bottom - top - 8, '#40c0e0', alpha=0.45)
+    if hot:
+        c.glow(cx, (top + bottom) / 2, r * 3, '#40e0ff', 0.45)
+    for y in (top + 2, bottom - 6):
+        c.rect(cx - r - 6, y, 2 * r + 12, 4, '#8a9096')
+
+
+def paint_controle(c):
+    interior(c, lights=(40, 216))
+    slide_door(c, 8, 34, 32, 61, 1, inside='#141444', light='#6070ff')   # volta para o anel
+    # visor blindado com o nucleo ao fundo
+    c.rect(66, 10, 92, 58, '#0a0a14')
+    c.vgrad(70, 14, 84, 50, '#040814', '#0a1830')
+    core(c, 112, 16, 62, 9)
+    c.rect(70, 38, 84, 1, '#40e0ff', 0.25)
+    c.rect(69, 13, 86, 2, '#c8cdd2', 0.5)
+    radiation_door(c, 166)                                               # porta do nucleo
+    door_sign(c, 166, 34, '#ffe020')
+    slide_door(c, 214, 34, 32, 61, 1, inside='#201008', light='#ff9040') # doca de evacuacao
+    door_sign(c, 214, 32, '#30ff60')
+
+
+def post_controle(c):
+    c.vignette(0.25)
+
+
+def paint_painel_chave(c, s):
+    c.panel(88, 70, 48, 24, '#2a3048', bevel=1.5)
+    c.rect(92, 73, 40, 8, '#020408')
+    c.rect(95, 75, 34 if s else 12, 3, '#30ff60' if s else '#ff3030')
+    c.glow(112, 77, 18, '#30ff60' if s else '#ff3030', 0.3)
+    c.ellipse(112, 87, 4, 4, '#c8cdd2'); c.ellipse(112, 87, 2.5, 2.5, '#303030')
+    if s:                                                                # chave reserva girada
+        c.line(112, 87, 118, 83, '#f0d040', 2)
+        c.ellipse(119, 82, 2.5, 2.5, '#f0d040')
+
+
+# ====================================================================== 13 REATOR (nucleo)
+def paint_reator(c):
+    c.vgrad(0, 0, 256, 96, '#040410', '#101030')
+    for x in range(0, 256, 32):                                           # costelas da camara
+        c.cylinder(x + 2, 0, 10, 96, '#3a3c50')
+    c.rect(0, 94, 256, 3, '#0a0a18')
+    c.vgrad(0, 97, 256, 31, '#30304a', '#06060c')
+    core(c, 128, 0, 98, 22)
+    slide_door(c, 8, 34, 32, 61, 1, inside='#141444', light='#6070ff')
+    c.glow(128, 110, 60, '#40e0ff', 0.25)
+
+
+def post_reator(c):
+    c.vignette(0.3)
+
+
+def paint_campo(c, s):
+    if s == 0:                                         # campo de forca dos Silenciosos: anel magenta
+        for k, a in ((0, 0.9), (3, 0.6), (6, 0.35)):
+            c.ellipse(128, 44, 34 + k, 34 + k, '#ff40ff', 0)
+            c.line(94 - k, 44, 128, 8 - k, '#ff60ff', 1.5, a)
+            c.line(128, 8 - k, 162 + k, 44, '#ff60ff', 1.5, a)
+            c.line(162 + k, 44, 128, 80 + k, '#ff60ff', 1.5, a)
+            c.line(128, 80 + k, 94 - k, 44, '#ff60ff', 1.5, a)
+        c.glow(128, 44, 40, '#ff40ff', 0.3)
+
+
+def paint_espinho(c, s):
+    if s == 0:                                         # cristal negro cravado no nucleo
+        c.poly([(128, 28), (134, 44), (131, 62), (125, 62), (122, 44)], '#101018',
+               grad=('#3a2a4a', '#050508'))
+        c.line(128, 30, 129, 58, '#ff60ff', 1, 0.6)
+        c.glow(128, 46, 10, '#ff40ff', 0.3)
+
+
+# ====================================================================== 14 DOCA de evacuacao
+def paint_doca(c):
+    c.vgrad(0, 0, 256, 96, '#2a1608', '#5a3014')
+    for x in range(0, 256, 40):
+        c.cylinder(x + 4, 0, 8, 96, '#6a6a70')
+    c.rect(0, 0, 256, 8, '#100804')
+    c.rect(0, 94, 256, 3, '#100804')
+    c.vgrad(0, 97, 256, 31, '#5a4a40', '#0c0806')
+    for x in range(20, 256, 24):
+        c.rect(x, 100, 12, 2, HAZARD, 0.7)
+    slide_door(c, 8, 34, 32, 61, 1, inside='#141444', light='#6070ff')
+    # tubo de lancamento (direita, para cima)
+    c.rect(150, 0, 90, 30, '#0a0604')
+    c.vgrad(156, 0, 78, 26, '#e8a040', '#6a3008')
+    c.glow(196, 10, 40, '#ffb060', 0.3)
+    for x in (150, 236):
+        c.rect(x, 0, 4, 96, '#8a8a90')
+    c.panel(60, 50, 40, 40, '#4a4a58', bevel=1.5)                         # painel da doca
+    c.rect(64, 54, 32, 14, '#041008'); c.rect(67, 58, 20, 2, '#30ff60'); c.rect(67, 62, 14, 2, '#30ff60')
+    c.glow(80, 61, 18, '#30ff60', 0.25)
+    paint_capsula_fuga(c)
+
+
+def post_doca(c):
+    c.vignette(0.25)
+
+
+def paint_capsula_fuga(c):
+    c.shadow(196, 98, 44, 4, 0.6)
+    c.panel(166, 86, 60, 8, '#5a5a60', bevel=1)                         # berco
+    c.poly([(176, 84), (176, 40), (186, 28), (206, 28), (216, 40), (216, 84)], '#d8d8e0',
+           grad=('#f0f0f8', '#8a8a98'))                                 # capsula em pe, bico para o tubo
+    c.cylinder(176, 40, 40, 44, '#e0e0e8')
+    c.poly([(176, 40), (186, 28), (206, 28), (216, 40)], '#c0c0c8', grad=('#f0f0f8', '#a0a0a8'))
+    c.rect(176, 62, 40, 3, '#c02020')
+    c.rect(186, 44, 20, 12, '#0a1830'); c.rect(188, 46, 8, 3, '#80c0ff', 0.6)
+    c.line(196, 28, 196, 2, '#8a8a90', 2)
+
+
+# ====================================================================== 15 EPILOGO (a Terra)
+def paint_epilogo(c):
+    c.vgrad(0, 0, 256, 64, '#686868', '#b0b0a8')                         # ceu ainda cinzento
+    c.glow(196, 22, 40, '#fff0c0', 0.3)
+    c.sphere(196, 22, 8, '#fff4d0', light=(0, 0))
+    c.poly([(0, 58), (50, 50), (110, 56), (170, 48), (256, 54), (256, 70), (0, 70)], '#2a6a2a',
+           grad=('#3a8a3a', '#1a4a1a'))
+    c.vgrad(0, 66, 256, 62, '#40b040', '#104010')                         # o campo verde
+    for i, y in enumerate(range(70, 128, 6)):                             # fileiras de brotos
+        c.rect(0, y, 256, 2, '#80e060', 0.3 + i * 0.05)
+    c.glow(60, 90, 50, '#a0ff80', 0.2)
+    # nave de suprimentos subindo
+    c.line(30, 60, 92, 22, '#ffffff', 2, 0.5)
+    c.poly([(92, 22), (108, 14), (104, 26)], '#e8e8f0')
+    c.glow(92, 22, 8, '#ffffff', 0.5)
+
+
+def post_epilogo(c):
+    c.vignette(0.2)
+
+
+# ====================================================================== nave e espinho na TORRE
+def paint_nave(c, s):
+    if s:                                              # a nave de cristal dos Silenciosos descendo
+        c.glow(56, 18, 50, '#ff40ff', 0.35)
+        c.poly([(20, 22), (56, 6), (92, 22), (56, 34)], '#c040ff', grad=('#ff80ff', '#6020a0'))
+        c.poly([(44, 18), (56, 10), (68, 18), (56, 26)], '#40e0ff', grad=('#c0ffff', '#2080c0'))
+        c.line(20, 22, 92, 22, '#ffffff', 1, 0.6)
+
+
+def paint_espinho_ant(c, s):
+    if s:                                              # o Espinho amarrado ao mastro
+        c.line(136, 64, 152, 64, '#909098', 1.5)
+        c.poly([(144, 58), (149, 70), (146, 82), (142, 82), (139, 70)], '#101018', grad=('#3a2a4a', '#050508'))
+        c.glow(144, 70, 12, '#ff40ff', 0.35)
+
+
 FLOOR = [(16, 100, 247, 124)]
 ROOMS = [
     dict(name='LAB', width=32, paint=paint_lab, post=post_lab, boxes=FLOOR, spawn=(64, 108)),
@@ -605,6 +773,10 @@ ROOMS = [
     dict(name='TORRE', width=32, paint=paint_torre, post=post_torre, boxes=[(8, 106, 247, 124)], spawn=(24, 112)),
     dict(name='COMANDO', width=32, paint=paint_comando, post=post_comando, boxes=FLOOR, spawn=(200, 108)),
     dict(name='DADOS', width=32, paint=paint_dados, post=post_dados, boxes=FLOOR, spawn=(32, 108)),
+    dict(name='CONTROLE', width=32, paint=paint_controle, post=post_controle, boxes=FLOOR, spawn=(32, 108)),
+    dict(name='REATOR', width=32, paint=paint_reator, post=post_reator, boxes=FLOOR, spawn=(32, 108)),
+    dict(name='DOCA', width=32, paint=paint_doca, post=post_doca, boxes=FLOOR, spawn=(32, 108)),
+    dict(name='EPILOGO', width=32, paint=paint_epilogo, post=post_epilogo, boxes=FLOOR, spawn=(64, 112)),
 ]
 
 # rect = (coluna, linha, largura, altura) em tiles; item=True -> inventario (rotulo <= 9)
@@ -703,7 +875,32 @@ OBJECTS = [
     dict(name='LEITOR', label='LEITOR DE MÃO', room='DADOS', rect=(18, 9, 3, 2), walk=(154, 104)),
     dict(name='ESCOTILHA', label='ESCOTILHA', room='DADOS', rect=(27, 4, 5, 6), walk=(228, 104),
          paint=paint_escotilha, images=(0, 1)),
+    # ---- CONTROLE DO REATOR
+    dict(name='SAIDA_CTRL', label='ANEL LESTE', room='CONTROLE', rect=(0, 3, 6, 9), walk=(28, 104)),
+    dict(name='VISOR', label='VISOR DO NÚCLEO', room='CONTROLE', rect=(8, 1, 12, 7), walk=(112, 104)),
+    dict(name='PAINEL_CHAVE', label='PAINEL DE DESLIGAMENTO', room='CONTROLE', rect=(11, 8, 6, 4),
+         walk=(112, 104), paint=paint_painel_chave, images=(0, 1)),
+    dict(name='PORTA_NUCLEO', label='NÚCLEO', room='CONTROLE', rect=(20, 3, 6, 9), walk=(182, 104)),
+    dict(name='PORTA_DOCA', label='DOCA DE EVACUAÇÃO', room='CONTROLE', rect=(26, 3, 6, 9), walk=(230, 104)),
+    # ---- REATOR
+    dict(name='SAIDA_REATOR', label='CONTROLE', room='REATOR', rect=(0, 3, 6, 9), walk=(28, 104)),
+    dict(name='NUCLEO', label='NÚCLEO', room='REATOR', rect=(12, 0, 8, 12), walk=(128, 104)),
+    dict(name='CAMPO', label='CAMPO DE FORÇA', room='REATOR', rect=(11, 0, 10, 11), walk=(128, 104),
+         paint=paint_campo, images=(0,)),
+    dict(name='ESPINHO', label='ESPINHO', room='REATOR', rect=(15, 3, 2, 5), walk=(128, 104), item=True,
+         paint=paint_espinho, images=(0,), context={'CAMPO': 1}),
+    # ---- DOCA
+    dict(name='SAIDA_DOCA', label='CONTROLE', room='DOCA', rect=(0, 3, 6, 9), walk=(28, 104)),
+    dict(name='PAINEL_DOCA', label='PAINEL', room='DOCA', rect=(7, 6, 6, 5), walk=(80, 104)),
+    dict(name='CAPSULA_FUGA', label='CÁPSULA DE FUGA', room='DOCA', rect=(20, 3, 10, 9), walk=(160, 106)),
+    dict(name='TUBO', label='TUBO DE LANÇAMENTO', room='DOCA', rect=(19, 0, 11, 3), walk=(196, 104)),
+    # ---- TORRE (ato 3)
+    dict(name='NAVE', label='NAVE DE CRISTAL', room='TORRE', rect=(2, 0, 11, 5), walk=(60, 112),
+         paint=paint_nave, images=(1,), hidden=True),
+    dict(name='ESPINHO_ANT', label='ESPINHO', room='TORRE', rect=(17, 7, 2, 4), walk=(144, 110),
+         paint=paint_espinho_ant, images=(1,), hidden=True),
     # ---- itens sem lugar no cenario
+    dict(name='RESERVA', label='RESERVA', room=None, item=True, rect=(0, 0, 1, 1)),
     dict(name='FRAGMENTO', label='FRAGMENTO', room=None, item=True, rect=(0, 0, 1, 1)),
     dict(name='SINAL', label='SINAL', room=None, item=True, rect=(0, 0, 1, 1)),
     # ---- atores
@@ -838,6 +1035,9 @@ SOUNDS = {
     'ECLUSA': [(None, 8 + i // 4, 12) for i in range(30)] + [(None, 16, v) for v in range(11, 0, -2)],
     'MACACO': [(300 - i * 8, None, 11) for i in range(20)] + [(60, 3, 14), (60, 3, 10), (None, 2, 6)],
     'BIP': [(56, None, 12)] * 4 + [(None, None, 0)] * 2 + [(42, None, 12)] * 6,
+    'CHAVE': [(None, 6, 12), (90, None, 13), (90, None, 10), (None, None, 0), (70, None, 12), (70, None, 6)],
+    'DESLIGA': [(100 + i * 18, None, 14 - i // 4) for i in range(40)] + [(None, None, 0)],
+    'EXPLOSAO': [(None, 31 - i // 3, 15 - i // 6) for i in range(80)] + [(None, None, 0)],
 }
 
 MUSIC = {
@@ -847,6 +1047,10 @@ MUSIC = {
                     'e5:6 g5:2 fs5:4 b4:4 c6:6 b5:2 a5:4 fs5:4 g5:4 e5:4 ds5:4 fs5:4 e5:16',
                   b='e2:4 e3:4 e2:4 e3:4 c2:4 c3:4 c2:4 c3:4 d2:4 d3:4 d2:4 d3:4 b1:4 b2:4 b1:4 b2:4 '
                     'e2:4 e3:4 e2:4 e3:4 a1:4 a2:4 a1:4 a2:4 b1:4 b2:4 b1:4 b2:4 e2:4 e3:4 e2:4 e3:4'),
+    # final: o motivo de 4 notas em Mi maior, devagar e luminoso
+    'FINAL': dict(unit=8, loop=False,
+                  a='e5:8 b5:8 cs6:8 fs5:8 gs5:12 a5:4 b5:16 e5:8 b5:8 cs6:8 ds6:8 e6:24 r:8',
+                  b='e3:8 gs3:8 a3:8 fs3:8 e3:8 cs3:8 b2:16 a2:8 gs2:8 fs2:8 b2:8 e3:24 r:8'),
 }
 
 # ====================================================================== senha
@@ -861,6 +1065,10 @@ SAVE = [
     ('owner', 'FRAGMENTO', 3), ('owner', 'SINAL', 3), ('owner', 'CAPSULA', 3), ('owner', 'MACACO', 3),
     ('owner', 'AQUECEDOR', 3), ('owner', 'CHAVE', 3), ('owner', 'MACACO_POS', 2),
     ('room', 'IARA', 4), ('room', 'FAISCA', 4), ('room', 'BENTO', 4), ('ego', '', 2),
+    # ato 3
+    ('var', 'RES_PEGA', 1), ('var', 'CHAVE1', 1), ('var', 'CHAVE2', 1), ('var', 'RACHADO', 1), ('var', 'MIRA', 1),
+    ('state', 'PAINEL_CHAVE', 1), ('state', 'CAMPO', 1), ('state', 'NAVE', 1), ('state', 'ESPINHO_ANT', 1),
+    ('owner', 'RESERVA', 3), ('owner', 'ESPINHO', 3),
 ]
 
 CURSOR = [

@@ -5,12 +5,11 @@ história passam pelo usuário (e atualize o ROTEIRO quando a implementação di
 
 ## Estado
 
-- Ato 1 (LAB, CORREDOR, HIDRO) e ato 2 (ANEL, ENFERMARIA, ALOJAMENTOS, OFICINA, MARGEM, TORRE,
-  COMANDO, DADOS) prontos e cobertos pelo `play.py`.
-- **Falta o ato 3**: CONTROLE DO REATOR, REATOR (só o FAÍSCA), DOCA DE EVACUAÇÃO; desligamento com duas
-  chaves (Bento no comando + Iara com a CHAVE RESERVA do armário do Bento), o ESPINHO, a volta dos
-  Silenciosos e a escolha final (ficar = final verdadeiro; fugir = final incompleto com senha).
-  O `script progresso` hoje termina com "FIM DO ATO 2" — é o gancho para o ato 3.
+- Jogo completo: ato 1 (LAB, CORREDOR, HIDRO), ato 2 (ANEL, ENFERMARIA, ALOJAMENTOS, OFICINA, MARGEM,
+  TORRE, COMANDO, DADOS) e ato 3 (CONTROLE, REATOR, DOCA, EPILOGO), com os dois finais; tudo coberto
+  pelo `play.py`.
+- Salas: 15 (o campo `room` da senha tem 4 bits: **não cabe uma 16ª sala** sem aumentar esses campos).
+  Senha: 91 de 96 bits (19 caracteres).
 
 ## Decisões fixas
 
@@ -29,10 +28,15 @@ história passam pelo usuário (e atualize o ROTEIRO quando a implementação di
 - Helpers do jogo: `interior()`, `slide_door()`, `saturn_window()`, `titan_sky()`, `door_sign()`.
 - Objeto com imagem cobre o retângulo inteiro (`rect`): pinte dentro dele; objetos sobrepostos são
   compostos em ordem de id.
-- ~9–12 KB por sala (uma por banco); a ROM está em 256 KB e pode ir a 512 KB.
+- ~9–12 KB por sala (uma por banco); a ROM já está em 512 KB (o máximo).
 
 ## Teste
 
-`make test GAME=estacao-kraken` joga os atos 1 e 2, confere VRAM das salas bitmap, som e as senhas
-(ato 1 e fim do ato 2). Ao acrescentar o ato 3, estenda o `play.py` e mantenha a checagem de senha
-no fim.
+`make test GAME=estacao-kraken` joga os três atos e os dois finais, confere a VRAM das salas bitmap, o som
+e as senhas (ato 1, fim do ato 2 e antes da escolha final).
+
+## Página de solução
+
+`solucao/index.html` (estática, abre direto no navegador) usa as imagens de `solucao/img/`: as salas
+pintadas em cor real e as prévias do MSX1. Mudou arte ou sala? `make GAME=estacao-kraken` e
+`.venv/bin/python games/estacao-kraken/solucao/gerar.py`; mudou a solução? edite o HTML.

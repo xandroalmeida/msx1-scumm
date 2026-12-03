@@ -80,6 +80,7 @@ enum { UI_PW_PROMPT, UI_PW_BAD, UI_PW_OK, UI_PW_LABEL, UI_WITH, UI_TO, UI_THANKS
 #define TILE_HLNUM  185          /* banco 2: digitos 1..6 do inventario (186..191) */
 #define HL_COLOR    0x1B          /* preto sobre amarelo claro: letra invertida */
 #define CURSOR_PAT 63
+#define MARKER_PAT 62            /* seta sobre o personagem selecionado */
 #define NAMETBL 0x1800
 #define SAT     0x1B00
 #define SPRPAT  0x3800
@@ -624,6 +625,15 @@ static void update_sprites(void)
     else {
         uint8_t hx = U8(H_CURHOT), hy = U8(H_CURHOT + 1);
         spr(cur_y - hy - 1, cur_x < hx ? 0 : cur_x - hx, CURSOR_PAT, 15);
+        /* mais de um jogavel na sala: seta sobre a cabeca de quem esta selecionado */
+        for (i = 1; i <= nact; i++)
+            if (i != ego && (actors[i].flags & AF_PLAYABLE) && actors[i].room == cur_room) {
+                Actor *e = &actors[ego];
+                int16_t mx = (int16_t)e->x - (int16_t)((uint16_t)camx << 3) - 8;
+                uint8_t top = ROOM_Y + e->y - (U8(cos_off(e->cos) + 1) == 2 ? 30 : 14);
+                if (mx >= 0 && mx <= 240) spr(top - 16 - ((frame_count >> 3) & 2), mx, MARKER_PAT, 11);
+                break;
+            }
     }
     for (i = 1; i <= nact; i++)
         if (actors[i].room == cur_room && cur_room) {

@@ -7,7 +7,7 @@ só conteúdo (`game.py` + `script.scu`) e o teste dele (`play.py`). Todo jogo s
 
 | Jogo | O que é |
 |---|---|
-| `games/estacao-kraken` | *Estação Kraken — Contagem Regressiva em Titã* ([roteiro](games/estacao-kraken/ROTEIRO.md)): salas bitmap pintadas em cor real; atos 1 e 2 (11 salas, 3 personagens jogáveis) |
+| `games/estacao-kraken` | *Estação Kraken — Contagem Regressiva em Titã* ([roteiro](games/estacao-kraken/ROTEIRO.md), [solução](games/estacao-kraken/solucao/index.html)): salas bitmap pintadas em cor real; 3 atos e 2 finais (15 salas, 3 personagens jogáveis) |
 | [`games/serra-fria`](games/serra-fria/README.md) | *Serra Fria — Rádio Fantasma*: 8 salas, 2 personagens jogáveis, NPCs, som, senha |
 | `games/demo` | a demo do POC (HALL → GARDEN, capacho/chave/porta), portada para o engine v2 |
 
