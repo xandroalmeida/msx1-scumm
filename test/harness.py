@@ -93,11 +93,39 @@ def verify_screen():
         expect = m
     camx = msx.peek('camx')
     bad = 0
+    if lay.get('bitmap') and expect is not None:
+        bad += verify_bitmap(r, lay)
     for row in range(16):
         for col in range(32):
             got = msx.vram[0x1800 + (row + 2) * 32 + col]
             want = 0 if expect is None else expect[row * w + camx + col]
             bad += got != want
+    return bad
+
+
+def verify_bitmap(r, lay):
+    """sala bitmap: padroes e cores da VRAM = fundo + imagens dos objetos presentes (em ordem de id)."""
+    pat, col = bytearray.fromhex(lay['pat']), bytearray.fromhex(lay['col'])
+    for oid in sorted(OBJD, key=int):
+        o = OBJD[oid]
+        imgs = LAY.get('bmimg', {}).get(o['name'])
+        if not imgs or o['actor'] or o['room'] != r or owner(o['name']) != 0:
+            continue
+        img = imgs.get(str(1 if msx.peek('obj_state', int(oid)) else 0))
+        if not img:
+            continue
+        ip, ic = bytes.fromhex(img[0]), bytes.fromhex(img[1])
+        x, y, ow, oh = o['rect']
+        k = 0
+        for yy in range(y, y + oh):
+            for xx in range(x, x + ow):
+                t = (yy * 32 + xx) * 8
+                pat[t:t + 8], col[t:t + 8] = ip[k:k + 8], ic[k:k + 8]
+                k += 8
+    bad = 0
+    for t in range(512):
+        a = t * 8 if t < 192 else 0x800 + (t - 192) * 8 if t < 448 else 0x1000 + (t - 448) * 8
+        bad += msx.vram[a:a + 8] != pat[t * 8:t * 8 + 8] or msx.vram[0x2000 + a:0x2000 + a + 8] != col[t * 8:t * 8 + 8]
     return bad
 
 
@@ -252,18 +280,29 @@ def press(k, frames=2):
 
 def read_password():
     press('f1')
-    m = msg()
+    m = None
+    for _ in range(30):                          # o F1 pode levar alguns frames numa sala cheia
+        msx.run_frames(1)
+        if msg() == m and m.startswith('SENHA:'):
+            break
+        m = msg()
     if not m.startswith('SENHA:'):
         raise RuntimeError(f'F1 nao mostrou a senha: "{m}"')
     return m.split(':', 1)[1].replace(' ', '')
 
 
 def type_password(pw):
-    press('f2')
+    for _ in range(5):                           # o laco do jogo pode estar ocupado (carga de sala)
+        press('f2')
+        if 'DIGITE' in msg():
+            break
     for ch in pw:
         press(ch)
     press('ret')
-    msx.run_frames(3)
+    for _ in range(120):                         # carregar uma sala bitmap leva alguns frames
+        msx.run_frames(1)
+        if 'DIGITE' not in msg():
+            break
 
 
 def go(door, expect_room):

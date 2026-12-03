@@ -18,6 +18,8 @@ import sys
 import zlib
 from collections import Counter, deque
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # tools/bitmap.py, tools/paint.py
+
 PALETTE = [(0, 0, 0), (0, 0, 0), (33, 200, 66), (94, 220, 120), (84, 85, 237), (125, 118, 252),
            (212, 82, 77), (66, 235, 245), (252, 85, 84), (255, 121, 120), (212, 193, 84),
            (230, 206, 128), (33, 176, 59), (201, 91, 186), (204, 204, 204), (255, 255, 255)]
@@ -32,7 +34,7 @@ BANK_SIZE = 0x4000
 BASE = 0x8000
 MAX_ROOM_TILES = 172            # 172-191 no banco 2: letras destacadas dos atalhos
 ROOM_ROWS = 16
-MAX_OBJ = 64
+MAX_OBJ = 96
 MAX_ACT = 6
 MAX_BOX = 8
 MAX_VARS = 63
@@ -49,7 +51,7 @@ OP = dict(END=0, BREAK=1, DELAY=2, SAY=3, WAITMSG=4, WALK=5, WAITWALK=6, SETSTAT
           PICKUP=9, IFNOTOWNED=10, DESTROY=11, SETVAR=12, IFVARNE=13, JUMP=14, CUTSCENE=15, FACE=16,
           START=17, PUT=18, INCVAR=19, IFOWNED=20, IFSTATEEQ=21, IFVAREQ=22, IFNOTEGO=23, IFNOTNEAR=24,
           LIGHTS=25, IFNOTINROOM=26, SETEGO=27, STARTGLOBAL=28, IFEGO=29, IFINROOM=30, IFNEAR=31, GIVE=32,
-          SOUND=33, MUSIC=34)
+          SOUND=33, MUSIC=34, SAYB=35)
 SAVE_KINDS = {'var': 0, 'state': 1, 'owner': 2, 'room': 3, 'ego': 4}
 PSG_CLOCK = 1789772.5
 NOTE_NAMES = {'c': 0, 'cs': 1, 'd': 2, 'ds': 3, 'e': 4, 'f': 5, 'fs': 6, 'g': 7, 'gs': 8, 'a': 9, 'as': 10, 'b': 11}
@@ -374,6 +376,18 @@ class ScriptCompiler:
         self.sounds, self.music = list(sounds), list(music)
         self.vars = {}
         self.n = 0
+        self.texts, self.textsym = [], {}
+
+    def say(self, b, who, s):
+        """falas vao para bancos de texto (fora do banco GLOBAL): SAYB quem, banco, ponteiro"""
+        if s not in self.textsym:
+            sym = f'txt:{len(self.texts)}'
+            T = Blob(b.L)
+            T.label(sym); T.text(s)
+            self.texts.append(T)
+            self.textsym[s] = sym
+        sym = self.textsym[s]
+        b.u8(OP['SAYB']); b.u8(who); b.refbank(sym); b.ref(sym)
 
     def oid(self, name):
         if name not in self.obj:
@@ -388,6 +402,8 @@ class ScriptCompiler:
         return self.actors[name]
 
     def rid(self, name):
+        if name == 'NENHUMA':                     # put ATOR NENHUMA 0 0: tira o ator de cena
+            return 0
         if name not in self.rooms:
             raise BuildError(f'sala desconhecida {name}')
         return self.rooms[name]
@@ -441,12 +457,10 @@ class ScriptCompiler:
 
     def stmt(self, t, stack):
         b, op = self.b, t[0]
-        if op == 'say':
-            b.u8(OP['SAY']); b.u8(0); b.text(t[1])
-        elif op == 'sayas':
-            b.u8(OP['SAY']); b.u8(self.aid(t[1])); b.text(t[2])
-        elif op == 'narrate':
-            b.u8(OP['SAY']); b.u8(NARRATOR); b.text(t[1])
+        if op in ('say', 'sayas', 'narrate'):
+            who, s = {'say': (0, t[-1]), 'sayas': (self.aid(t[1]) if op == 'sayas' else 0, t[-1]),
+                      'narrate': (NARRATOR, t[-1])}[op]
+            self.say(b, who, s)
         elif op == 'waitmsg':
             b.u8(OP['WAITMSG'])
         elif op == 'walk':
@@ -578,6 +592,85 @@ def parse_scu(path):
 
 
 # ------------------------------------------------------------------ build
+def bitmap_room(gamedir, outdir, ri, room, robjs, init, L, report, layout, obj_imgs):
+    """Sala pintada/fotografica: cada celula 8x8 tem padrao proprio (conversor do msx1-image).
+    room['paint'](cv) pinta o fundo num tools/paint.Canvas (coordenadas 256x128, pintado 4x maior);
+    room['image'] = PNG fotografico (pode ter 'paint' por cima). Objetos com 'images' sao pintados por
+    o['paint'](cv, estado) so nas imagens deles; objetos sem 'images' fazem parte do fundo."""
+    import bitmap
+    from PIL import Image
+    if room['width'] != 32:
+        raise BuildError(f'sala bitmap {room["name"]}: largura precisa ser 32 (sem rolagem)')
+    import paint
+
+    def render(states, only=None):
+        if room.get('image'):
+            cv = paint.Canvas.from_image(os.path.join(gamedir, room['image']))
+        else:
+            cv = paint.Canvas()
+        if room.get('paint'):
+            room['paint'](cv)
+        for o in robjs:
+            if o.get('paint') and (not o.get('images') or o['name'] in (only or ())):
+                o['paint'](cv, states[o['name']])
+        if room.get('post'):
+            room['post'](cv)                # luz/vinheta finais, por cima de tudo
+        return cv.image()
+
+    jobs = [render(init)]
+    keys = []
+    for o in robjs:
+        x, y, ow, oh = o['rect']
+        if x + ow > 32 or y + oh > ROOM_ROWS:
+            raise BuildError(f'{o["name"]}: retangulo fora da sala')
+        for s in o.get('images', ()):
+            st = dict(init); st.update(o.get('context', {})); st[o['name']] = s
+            ctx = [n for n in o.get('context', {})] + [o['name']]
+            jobs.append(render(st, ctx))
+            keys.append((o, s))
+    vrams = bitmap.encode_many(jobs, room.get('method', 'spatial'), os.path.join(outdir, 'sc2cache'))
+    pat, col = bitmap.cells(vrams[0])
+    B = Blob(L)
+    B.label(f'roompat:{ri}'); B.raw(pat)
+    B.label(f'roomcol:{ri}'); B.raw(col)
+    B.label(f'roommap:{ri}'); B.raw(bytes(bitmap.names()))
+    shot = bitmap.decode(pat, col, PALETTE)
+    for (o, s), vram in zip(keys, vrams[1:]):
+        x, y, ow, oh = o['rect']
+        p2, c2 = bitmap.cells(vram)
+        ts = [(yy * 32 + xx) * 8 for yy in range(y, y + oh) for xx in range(x, x + ow)]
+        B.label(f'img:{o["name"]}:{s}')
+        ip, ic = b''.join(p2[t:t + 8] for t in ts), b''.join(c2[t:t + 8] for t in ts)
+        B.raw(ip); B.raw(ic)
+        obj_imgs[(o['name'], s)] = None
+        layout.setdefault('bmimg', {}).setdefault(o['name'], {})[s] = [ip.hex(), ic.hex()]
+        if s == init[o['name']]:
+            part = bitmap.decode(p2, c2, PALETTE).crop((x * 8, y * 8, (x + ow) * 8, (y + oh) * 8))
+            shot.paste(part, (x * 8, y * 8))
+    name = room['name'].lower()
+    jobs[0].resize((512, 256), Image.LANCZOS).save(os.path.join(outdir, f'source_{name}.png'))
+    shot.resize((512, 256), Image.NEAREST).save(os.path.join(outdir, f'preview_{name}.png'))
+    boxes, nexthop, gates = compile_boxes(room)
+    B.label(f'boxes:{ri}')
+    for x1, y1, x2, y2 in boxes:
+        B.u16(x1); B.u16(x2); B.u8(y1); B.u8(y2)
+    B.label(f'nexthop:{ri}')
+    for row in nexthop:
+        for v in row: B.u8(v)
+    B.label(f'gates:{ri}')
+    for row in gates:
+        for gxx, gyy in row: B.u16(gxx); B.u8(gyy)
+    B.label(f'room:{ri}')
+    B.u8(32); B.u8(0); B.ref(f'roompat:{ri}'); B.ref(f'roomcol:{ri}'); B.ref(f'roommap:{ri}')
+    B.u8(len(boxes)); B.ref(f'boxes:{ri}'); B.ref(f'nexthop:{ri}'); B.ref(f'gates:{ri}')
+    B.ref(f'enter:{ri}' if room.get('enter') else None)
+    layout['rooms'][ri] = {'name': room['name'], 'w': 32, 'map': bitmap.names(), 'bitmap': True,
+                           'pat': pat.hex(), 'col': col.hex()}
+    report.append(f'sala {ri:d} {room["name"]:<12} 32x{ROOM_ROWS}  bitmap 512 tiles  boxes {len(boxes)}  '
+                  f'{len(B.b)} bytes')
+    return B
+
+
 def build(gamedir, outdir):
     spec = importlib.util.spec_from_file_location('game', os.path.join(gamedir, 'game.py'))
     game = importlib.util.module_from_spec(spec)
@@ -631,6 +724,9 @@ def build(gamedir, outdir):
                     o['draw'](cv, states[o['name']])
             return cv
 
+        if room.get('paint') or room.get('image'):
+            room_blobs.append(bitmap_room(gamedir, outdir, ri, room, robjs, init, L, report, layout, obj_imgs))
+            continue
         ts = TileSet(room['name'])
         base = render(init)
         cmap = [ts.cell(base, x, y) for y in range(ROOM_ROWS) for x in range(w)]
@@ -678,20 +774,21 @@ def build(gamedir, outdir):
         B.ref(f'enter:{ri}' if room.get('enter') else None)
         room_blobs.append(B)
 
-    # empacota salas nos bancos (first fit)
-    banks = [[] for _ in range(7)]
-    used = [0] * 7
+    # empacota salas nos bancos (first fit); a MegaROM cresce ate 512 KB conforme precisar
+    NB = 30
+    banks = [[] for _ in range(NB)]
+    used = [0] * NB
     for B in room_blobs:
         if len(B.b) > BANK_SIZE:
             raise BuildError('sala maior que um banco de 16 KB')
-        for i in range(7):
+        for i in range(NB):
             if used[i] + len(B.b) <= BANK_SIZE:
                 B.offset = used[i]
                 used[i] += len(B.b)
                 banks[i].append(B)
                 break
         else:
-            raise BuildError('salas nao cabem na MegaROM de 128 KB')
+            raise BuildError('salas nao cabem na MegaROM de 512 KB')
     for i, bl in enumerate(banks):
         for B in bl:
             B.bank = i + 2
@@ -794,7 +891,7 @@ def build(gamedir, outdir):
 
     G.label('actors')
     for a in game.ACTORS:
-        G.u8(cos_ids[a['costume']]); G.u8(rooms[a['room']]); G.u16(a['x']); G.u8(a['y'])
+        G.u8(cos_ids[a['costume']]); G.u8(rooms.get(a['room'], 0)); G.u16(a['x']); G.u8(a['y'])
         G.u8(1 if a.get('dir') == 'left' else 0); G.u8(a['color'])
         G.u8((1 if a.get('playable') else 0) | (2 if a.get('slow') else 0))
 
@@ -888,7 +985,7 @@ def build(gamedir, outdir):
             raise BuildError(f'SAVE: tipo invalido {kind}')
         G.u8(SAVE_KINDS[kind]); G.u8(idx); G.u8(bits)
         save_bits += bits
-    if save_bits > 64:
+    if save_bits > 96:
         raise BuildError(f'senha grande demais: {save_bits} bits')
     if len(rooms) >= 16 and any(b < 5 for k, _, b in game.SAVE if k == 'room'):
         raise BuildError('salas demais para 4 bits')
@@ -903,6 +1000,20 @@ def build(gamedir, outdir):
 
     if len(G.b) > BANK_SIZE:
         raise BuildError(f'banco GLOBAL estourou: {len(G.b)} bytes')
+    # falas: no espaco que sobrou nos bancos das salas (first fit), depois em bancos novos
+    ntext = sum(len(T.b) for T in sc.texts)
+    for T in sc.texts:
+        for i in range(NB):
+            if used[i] + len(T.b) <= BANK_SIZE:
+                T.offset = used[i]
+                used[i] += len(T.b)
+                banks[i].append(T)
+                T.bank = i + 2
+                for sym, off in T.local.items():
+                    L.syms[sym] = (i + 2, BASE + T.offset + off)
+                break
+        else:
+            raise BuildError('falas nao cabem na MegaROM de 512 KB')
     G.place(1)
     # fixups relativos ('@', offset dentro do proprio blob global)
     for blob, pos, sym, kind in list(L.fix):
@@ -950,9 +1061,11 @@ def build(gamedir, outdir):
     print(f'banco 1 GLOBAL: {len(G.b)} de {BANK_SIZE} bytes (scripts: {sc.n}, vars: {len(sc.vars)}, '
           f'objetos: {len(objs)}, sprites: {len(blocks)} blocos, {npats} de {CURSOR_PAT} padroes, '
           f'senha: {save_bits} bits = {(save_bits + 4) // 5} caracteres)')
+    print(f'falas: {len(sc.texts)} ({ntext} bytes) nos bancos de dados')
     for i, bl in enumerate(banks):
         if bl:
-            print(f'banco {i + 2}: salas {[game.ROOMS[room_blobs.index(B)]["name"] for B in bl]} '
+            names = [game.ROOMS[room_blobs.index(B)]['name'] for B in bl if B in room_blobs]
+            print(f'banco {i + 2}: salas {names} + {sum(1 for B in bl if B not in room_blobs)} falas, '
                   f'{sum(len(B.b) for B in bl)} bytes')
 
 

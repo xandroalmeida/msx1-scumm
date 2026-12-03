@@ -1,0 +1,937 @@
+# Estação Kraken - Contagem Regressiva em Titã | scripts (atos 1 e 2)
+# Falas: ate 2 linhas de 32 (quebra automatica; '|' forca quebra).
+# Atores: IARA FAISCA (ego = personagem controlado). A ARGO (IA da base) fala como narrador.
+# Variaveis: ATO FAISCA_ON ANALISE REFRIG BENTO_OXI BENTO_LIVRE ESC_LIB SENTINELA_FORA CODIGO
+#            DADOS_OK DADOS_ENV FEITOS
+
+script boot
+  put IARA LAB 140 112
+  cutscene on
+  music INTRO
+  delay 40
+  narrate "TITÃ, LUA DE SATURNO. 2134.|ESTAÇÃO KRAKEN."
+  waitmsg
+  sound SIRENE
+  narrate "ARGO: FALHA DO REATOR EM 6 HORAS|EVACUAÇÃO CONCLUÍDA."
+  waitmsg
+  sayas IARA "CONCLUÍDA?! E EU?"
+  waitmsg
+  sayas IARA "A PORTA ESTÁ SELADA. MALDITA QUARENTENA."
+  waitmsg
+  narrate "(SETAS MOVEM A MIRA, ESPAÇO|CLICA, A LETRA ACESA É O VERBO)"
+  waitmsg
+  music off
+  cutscene off
+end
+
+# ====================================================================== padroes
+default OLHAR
+  say "NADA DE ESPECIAL."
+end
+default PEGAR
+  say "NÃO PRECISO DISSO."
+end
+default ABRIR FECHAR
+  say "NÃO DÁ."
+end
+default USAR MOVER LIGAR TOCAR
+  say "ISSO NÃO FUNCIONA."
+end
+default FALAR
+  say "NÃO RESPONDE."
+end
+default DAR
+  say "NÃO VAI ADIANTAR."
+end
+
+# ====================================================================== personagens
+on OLHAR IARA
+  say "A DRA. IARA. SABE O NOME DE TODA BACTÉRIA DE TITÃ."
+end
+on FALAR IARA
+  sayas IARA "AGORA NÃO, FAÍSCA. O REATOR."
+end
+on OLHAR FAISCA
+  say "O FAÍSCA. OTIMISTA DE FÁBRICA."
+end
+on FALAR FAISCA
+  sayas FAISCA "SIM, IARA? ESTOU 100% CARREGADO.|QUER DIZER, 61%."
+end
+
+# ====================================================================== itens
+on OLHAR BISTURI
+  say "BISTURI A LASER. CORTA QUASE TUDO."
+end
+on OLHAR CELULA
+  say "UMA CÉLULA DE ENERGIA. IGUAL À DO FAÍSCA!"
+end
+
+# ====================================================================== LAB (isolamento)
+on OLHAR PORTA_LAB
+  if state PORTA_LAB 0
+    say "SELADA PELA QUARENTENA. NÃO ABRE NEM POR DENTRO."
+  else
+    say "ABERTA. DÁ NO CORREDOR CENTRAL."
+  endif
+end
+on ABRIR PORTA_LAB
+  if state PORTA_LAB 0
+    say "TRAVADA. TEM UM PAINEL DA TRAVA AO LADO."
+  else
+    say "JÁ ESTÁ ABERTA."
+  endif
+end
+on ANDAR PORTA_LAB
+  if state PORTA_LAB 1
+    put ego CORREDOR 28 108
+  endif
+end
+on OLHAR PAINEL
+  if state PAINEL 0
+    say "O PAINEL DA TRAVA. A TAMPA É PARAFUSADA."
+  else
+    say "A ALAVANCA DA TRAVA MANUAL."
+  endif
+end
+on ABRIR PAINEL
+  if state PAINEL 0
+    say "SEM FERRAMENTA, ESSA TAMPA NÃO SAI."
+  else
+    say "JÁ ESTÁ ABERTO."
+  endif
+end
+on USAR PAINEL with BISTURI
+  if state PAINEL 0
+    sound TRAVA
+    say "O LASER CORTA OS PARAFUSOS..."
+    state PAINEL 1
+    waitmsg
+    say "LÁ ESTÁ A ALAVANCA DA TRAVA MANUAL."
+  else
+    say "A TAMPA JÁ SAIU."
+  endif
+end
+on USAR PAINEL
+  if state PAINEL 0
+    say "PRIMEIRO PRECISO TIRAR A TAMPA."
+  else
+    if state PORTA_LAB 0
+      sound PORTA
+      state PORTA_LAB 1
+      say "TRAVA MANUAL LIBERADA. ENFIM!"
+    else
+      say "A PORTA JÁ ESTÁ ABERTA."
+    endif
+  endif
+end
+on MOVER PAINEL
+  if state PAINEL 0
+    say "PRIMEIRO PRECISO TIRAR A TAMPA."
+  else
+    if state PORTA_LAB 0
+      sound PORTA
+      state PORTA_LAB 1
+      say "TRAVA MANUAL LIBERADA. ENFIM!"
+    else
+      say "A PORTA JÁ ESTÁ ABERTA."
+    endif
+  endif
+end
+on OLHAR CULTURAS
+  say "AS CULTURAS DA RAIZ. TRÊS ANOS|DE TRABALHO NESSES TUBOS."
+  waitmsg
+  say "SE A ESTAÇÃO EXPLODIR, A TERRA PERDE A ÚLTIMA CHANCE."
+end
+on PEGAR CULTURAS
+  say "FORA DA ESTUFA ELAS MORREM. FICAM AQUI."
+end
+on OLHAR MICROSCOPIO
+  say "MEU MICROSCÓPIO. AGORA NÃO É HORA."
+end
+on USAR MICROSCOPIO
+  say "DEPOIS. PRIMEIRO, SAIR DAQUI."
+end
+on OLHAR GAVETA
+  if state GAVETA 0
+    say "A GAVETA DAS MINHAS FERRAMENTAS."
+  else
+    say "ABERTA."
+  endif
+end
+on ABRIR GAVETA
+  if state GAVETA 0
+    sound GAVETA
+    state GAVETA 1
+    state BISTURI 1
+    say "MEU BISTURI A LASER!"
+  else
+    say "JÁ ESTÁ ABERTA."
+  endif
+end
+on FECHAR GAVETA
+  say "DEIXA ABERTA. ESTOU COM PRESSA."
+end
+on PEGAR BISTURI
+  pickup BISTURI
+  say "BISTURI A LASER. CORTA QUASE TUDO."
+end
+on OLHAR JANELA_LAB
+  say "SATURNO SOBRE A NEBLINA DE TITÃ.|NUNCA CANSO DESSA VISTA."
+end
+on OLHAR ALARME
+  say "ARGO, DESLIGA ESSE ALARME!"
+  waitmsg
+  narrate "ARGO: NEGATIVO. ALARME|OBRIGATÓRIO EM EMERGÊNCIAS."
+end
+
+# ====================================================================== CORREDOR
+on ANDAR PORTA_ISO
+  put ego LAB 40 108
+end
+on OLHAR PORTA_ISO
+  say "O LABORATÓRIO DE ISOLAMENTO."
+end
+on OLHAR JANELAO
+  say "O KRAKEN MARE. UM MAR INTEIRO|DE METANO, A 180 GRAUS ABAIXO."
+end
+on OLHAR INTERFONE
+  say "O INTERFONE DO COMANDO.|A LUZ ESTÁ PISCANDO."
+end
+on USAR INTERFONE
+  start interfone
+end
+on FALAR INTERFONE
+  start interfone
+end
+script interfone
+  cutscene on
+  say "ALÔ? TEM ALGUÉM AÍ?"
+  waitmsg
+  narrate "VOZ: SE FOR UM DELES, DESLIGUE.|...ESPERA. ELES NÃO FALAM."
+  waitmsg
+  say "COMANDANTE BENTO?! O SENHOR FICOU?"
+  waitmsg
+  narrate "BENTO: NÃO SAIO SEM OS DADOS. E|SOLDARAM A PORTA DO COMANDO."
+  waitmsg
+  say "AGUENTE FIRME. VOU ACHAR UM JEITO."
+  waitmsg
+  cutscene off
+end
+on OLHAR PASSAGEM
+  say "ANEL LESTE: OFICINA, ENFERMARIA,|ALOJAMENTOS, COMANDO, REATOR."
+end
+on ANDAR PASSAGEM
+  put ego ANEL 24 108
+end
+on ANDAR PORTA_HIDRO
+  put ego HIDRO 36 108
+end
+on OLHAR PORTA_HIDRO
+  say "A HIDROPÔNICA. LUZ ROXA SAI DE LÁ."
+end
+on OLHAR FAISCA_OFF
+  say "O FAÍSCA, ROBÔ DE MANUTENÇÃO.|ESTÁ SEM A CÉLULA DE ENERGIA."
+  waitmsg
+  say "ELES LEVARAM TODAS AS CÉLULAS?"
+end
+on LIGAR FAISCA_OFF
+  say "SEM CÉLULA DE ENERGIA ELE NÃO LIGA."
+end
+on FALAR FAISCA_OFF
+  say "FAÍSCA? ACORDA!"
+  waitmsg
+  say "NADA. ESTÁ SEM ENERGIA."
+end
+on USAR FAISCA_OFF with CELULA
+  cutscene on
+  destroy CELULA
+  sound ROBO
+  destroy FAISCA_OFF
+  put FAISCA CORREDOR 128 112
+  setvar FAISCA_ON 1
+  setvar ATO 1
+  delay 30
+  sayas FAISCA "BOM DIA! DETECTO 1 HUMANA, 0 CAFÉ E 1 REATOR EXPLODINDO."
+  waitmsg
+  sayas FAISCA "POR ONDE COMEÇAMOS?"
+  waitmsg
+  narrate "ARGO: SISTEMAS SABOTADOS:|REFRIGERAÇÃO, DADOS E RÁDIO."
+  waitmsg
+  sayas IARA "VOCÊ AGUENTA O FRIO LÁ FORA, FAÍSCA. EU CUIDO DAQUI."
+  waitmsg
+  narrate "(USE 'TROCAR' PARA ALTERNAR|ENTRE A IARA E O FAÍSCA.)"
+  waitmsg
+  cutscene off
+end
+
+# ====================================================================== HIDROPONICA
+on ANDAR SAIDA_HIDRO
+  put ego CORREDOR 188 108
+end
+on OLHAR PLANTAS
+  say "ALFACES HIDROPÔNICAS. O JANTAR DE AMANHÃ, SE HOUVER AMANHÃ."
+end
+on PEGAR PLANTAS
+  say "NÃO É HORA DE SALADA."
+end
+on OLHAR LUZES
+  if state LUZES 0
+    say "LUZES DE CRESCIMENTO. AS ALFACES ADORAM."
+  else
+    say "APAGADAS. DESCULPEM, ALFACES."
+  endif
+end
+on OLHAR BOMBA
+  if state LUZES 0
+    say "A BOMBA DE IRRIGAÇÃO. USA UMA CÉLULA IGUAL À DO FAÍSCA!"
+  else
+    say "PARADA. A CÉLULA ESTÁ COMIGO."
+  endif
+end
+on PEGAR CELULA
+  pickup CELULA
+  sound APAGA
+  state LUZES 1
+  say "AS LUZES SE APAGARAM..."
+  waitmsg
+  say "DESCULPEM, ALFACES."
+end
+
+# ###################################################################### ATO 2
+# ====================================================================== personagens e itens novos
+on OLHAR BENTO
+  say "O COMANDANTE BENTO. RESMUNGA, MAS NÃO DESISTE."
+end
+on FALAR BENTO
+  if ego IARA
+    sayas BENTO "DOUTORA, SE SAIRMOS VIVOS, O CAFÉ É POR MINHA CONTA."
+  else
+    sayas BENTO "AGORA NÃO, LATINHA."
+  endif
+end
+on OLHAR BENTO_PRESO
+  say "O COMANDANTE BENTO, PRESO NO COMANDO."
+end
+on FALAR BENTO_PRESO
+  if var BENTO_OXI 0
+    sayas BENTO_PRESO "UM ROBÔ? ÓTIMO. SABE ARRUMAR AR?|O OXIGÊNIO DAQUI ESTÁ NO FIM."
+  else
+    sayas BENTO_PRESO "A SOLDA CEDE COM O MACACO|HIDRÁULICO DA OFICINA."
+  endif
+end
+on DAR BENTO_PRESO with CAPSULA
+  cutscene on
+  destroy CAPSULA
+  setvar BENTO_OXI 1
+  sayas BENTO_PRESO "AHH... AR DE VERDADE.|OBRIGADO, LATINHA."
+  waitmsg
+  sayas BENTO_PRESO "A PORTA FOI SOLDADA. O MACACO|HIDRÁULICO DA OFICINA ABRE ELA."
+  waitmsg
+  sayas FAISCA "ENTENDIDO! ADORO UM MACACO."
+  waitmsg
+  cutscene off
+end
+on OLHAR SENTINELA
+  say "UM DRONE DE CRISTAL. FICOU DE GUARDA DEPOIS QUE ELES FORAM."
+end
+on FALAR SENTINELA
+  say "OLÁ? ...NADA. ELES NÃO FALAM."
+end
+on OLHAR MACARICO
+  say "UM MAÇARICO DE PLASMA. DERRETE AÇO."
+end
+on OLHAR FRAGMENTO
+  say "UM CACO DO CRISTAL AZUL. ESTÁ MORNO."
+end
+on USAR MICROSCOPIO with FRAGMENTO
+  if var ANALISE 0
+    cutscene on
+    sound BIP
+    setvar ANALISE 1
+    say "O CRISTAL VIBRA EM QUATRO|FREQUÊNCIAS... COMO NOTAS."
+    waitmsg
+    say "UMA MÚSICA CERTA PODE QUEBRAR|ESSE CRISTAL. QUE MÚSICA?"
+    waitmsg
+    cutscene off
+  else
+    say "QUATRO NOTAS. JÁ ANOTEI."
+  endif
+end
+on OLHAR SINAL
+  say "A GRAVAÇÃO DO SINAL DELES.|QUATRO NOTAS."
+end
+on OLHAR CAPSULA
+  say "UMA CÁPSULA DE OXIGÊNIO PORTÁTIL."
+end
+on OLHAR MACACO
+  say "UM MACACO HIDRÁULICO. LEVANTA UM CAMINHÃO."
+end
+on OLHAR AQUECEDOR
+  if state AQUECEDOR 0
+    say "UM AQUECEDOR PORTÁTIL. DESLIGADO."
+  else
+    say "O AQUECEDOR, LIGADO NO MÁXIMO."
+  endif
+end
+on LIGAR AQUECEDOR
+  if state AQUECEDOR 0
+    state AQUECEDOR 1
+    say "LIGADO. ESQUENTA RAPIDINHO."
+  else
+    say "JÁ ESTÁ LIGADO."
+  endif
+end
+on OLHAR CHAVE
+  say "UMA CHAVE INGLESA DAS GRANDES."
+end
+
+# ====================================================================== ANEL (corredor leste)
+on ANDAR SAIDA_ANEL
+  put ego CORREDOR 232 108
+end
+on ANDAR PORTA_ENF
+  put ego ENFERMARIA 36 108
+end
+on ANDAR PORTA_ALOJ
+  put ego ALOJAMENTOS 36 108
+end
+on ANDAR PORTA_OFIC
+  put ego OFICINA 36 108
+end
+on OLHAR PORTA_CMD
+  if state PORTA_CMD 0
+    say "A PORTA DO COMANDO. SOLDARAM|ELA POR FORA!"
+  else
+    say "ABERTA. O COMANDO."
+  endif
+end
+on ABRIR PORTA_CMD
+  if state PORTA_CMD 0
+    say "SOLDADA. NEM SE MEXE."
+  else
+    say "JÁ ESTÁ ABERTA."
+  endif
+end
+on ANDAR PORTA_CMD
+  if state PORTA_CMD 1
+    put ego COMANDO 36 108
+  endif
+end
+on USAR PORTA_CMD with MACARICO
+  say "O MAÇARICO SÓ IA SOLDAR MAIS."
+end
+on USAR PORTA_CMD with MACACO
+  if ego FAISCA
+    destroy MACACO
+    sound MACACO
+    state MACACO_POS 1
+    sayas FAISCA "ENCAIXADO! MAS MEUS BRAÇOS NÃO|TÊM FORÇA PARA A ALAVANCA."
+    walk FAISCA 236 112
+  else
+    say "PESADO DEMAIS PARA MIM."
+  endif
+end
+on OLHAR MACACO_POS
+  say "O MACACO, ENCAIXADO NA PORTA."
+end
+on USAR MACACO_POS
+  start abre_comando
+end
+on MOVER MACACO_POS
+  start abre_comando
+end
+script abre_comando
+  if ego FAISCA
+    say "BRAÇOS FRACOS. PRECISO DE UMA HUMANA."
+    walk FAISCA 236 112
+    stop
+  endif
+  cutscene on
+  sound MACACO
+  say "FORÇA... MAIS UM POUCO..."
+  waitmsg
+  destroy MACACO_POS
+  sound PORTA
+  state PORTA_CMD 1
+  setvar BENTO_LIVRE 1
+  put BENTO_PRESO NENHUMA 0 0
+  put BENTO ANEL 188 106
+  delay 20
+  sayas BENTO "OBRIGADO. AGORA ME DIGAM QUE O|REATOR ESTÁ SOB CONTROLE."
+  waitmsg
+  say "NÃO ESTÁ."
+  waitmsg
+  sayas BENTO "IMAGINEI. OS DADOS FICAM NA|CENTRAL, ATRÁS DO COMANDO."
+  waitmsg
+  narrate "(AGORA O 'TROCAR' TAMBÉM|CONTROLA O BENTO.)"
+  waitmsg
+  cutscene off
+end
+on OLHAR PORTA_REATOR
+  say "O REATOR. RADIAÇÃO DEMAIS PARA|ENTRAR AGORA."
+end
+on ANDAR PORTA_REATOR
+  say "COM ESSA RADIAÇÃO? NEM PENSAR."
+end
+
+# ====================================================================== ENFERMARIA
+on ANDAR SAIDA_ENF
+  put ego ANEL 44 108
+end
+on OLHAR MACA
+  say "A MACA DA ENFERMARIA. VAZIA, AINDA BEM."
+end
+on OLHAR MONITOR
+  say "O MONITOR AINDA MOSTRA UM|BATIMENTO. DE QUEM?"
+end
+on OLHAR ARMARIO_ENF
+  say "SUPRIMENTOS MÉDICOS. LEVARAM QUASE TUDO."
+end
+on PEGAR CAPSULA
+  pickup CAPSULA
+  say "UMA CÁPSULA DE OXIGÊNIO. PODE SALVAR ALGUÉM."
+end
+
+# ====================================================================== ALOJAMENTOS
+on ANDAR SAIDA_ALOJ
+  put ego ANEL 92 108
+end
+on OLHAR BELICHES
+  say "OS BELICHES. A TRIPULAÇÃO SAIU COM A ROUPA DO CORPO."
+end
+on OLHAR POSTER
+  say "A TERRA. AZUL COMO JÁ FOI UM DIA."
+end
+on OLHAR ARMARIO_B
+  say "O ARMÁRIO DO COMANDANTE. TRANCADO."
+end
+on ABRIR ARMARIO_B
+  if ego BENTO
+    say "MEU UNIFORME DE GALA...|E A CHAVE RESERVA DO REATOR."
+  else
+    say "TRANCADO. SÓ O BENTO TEM A SENHA."
+  endif
+end
+on PEGAR AQUECEDOR
+  pickup AQUECEDOR
+  say "UM AQUECEDOR PORTÁTIL."
+end
+
+# ====================================================================== OFICINA
+on ANDAR SAIDA_OFIC
+  put ego ANEL 140 108
+end
+on OLHAR DUTO
+  say "O DUTO DE VENTILAÇÃO. VAI ATÉ O COMANDO."
+end
+on ANDAR DUTO
+  if ego FAISCA
+    put FAISCA COMANDO 220 108
+  else
+    if ego BENTO
+      say "COM ESTA PERNA? NEM PENSAR."
+    else
+      say "NÃO CABE NEM MEU OMBRO."
+    endif
+  endif
+end
+on OLHAR FERRAMENTAS
+  say "O PAINEL DE FERRAMENTAS. LEVARAM|AS MELHORES."
+end
+on PEGAR MACARICO
+  pickup MACARICO
+  say "UM MAÇARICO DE PLASMA."
+end
+on PEGAR CHAVE
+  pickup CHAVE
+  say "UMA CHAVE INGLESA."
+end
+on PEGAR MACACO
+  if ego FAISCA
+    if var BENTO_OXI 0
+      sayas FAISCA "PARA QUE EU QUERERIA UM MACACO HIDRÁULICO?"
+    else
+      pickup MACACO
+      sayas FAISCA "ARRASTANDO... ARRASTANDO..."
+    endif
+  else
+    say "PESADO DEMAIS. O FAÍSCA AGUENTA."
+  endif
+end
+on OLHAR TRAJE
+  say "MEU TRAJE EVA. RASGARAM DE PONTA|A PONTA. NADA DE SAIR."
+end
+on USAR TRAJE
+  say "RASGADO. LÁ FORA EU CONGELO EM SEGUNDOS."
+end
+on OLHAR ECLUSA
+  say "A ECLUSA PARA O LADO DE FORA.|180 GRAUS NEGATIVOS."
+end
+on ANDAR ECLUSA
+  if ego FAISCA
+    sound ECLUSA
+    put FAISCA MARGEM 56 110
+  else
+    say "SEM TRAJE? LÁ FORA EU VIRO PICOLÉ."
+  endif
+end
+
+# ====================================================================== MARGEM (fora)
+room MARGEM enter
+  if var ATO 1
+    setvar ATO 2
+    sayas FAISCA "UAU! CÉU LARANJA, MAR DE METANO.|E NENHUMA FERRUGEM."
+  endif
+end
+on ANDAR ECLUSA_EXT
+  sound ECLUSA
+  put ego OFICINA 212 108
+end
+on OLHAR BOMBA_MET
+  if state LACRE 0
+    say "A BOMBA QUE GELA O REATOR.|A ENTRADA ESTÁ TAMPADA."
+  else
+    say "A BOMBA DE METANO, BOMBEANDO DE NOVO."
+  endif
+end
+on OLHAR LACRE
+  say "UM CRISTAL AZUL TAMPA A BOMBA.|FORAM ELES."
+end
+on USAR LACRE with MACARICO
+  say "NEM UM ARRANHÃO. QUE GROSSERIA."
+end
+on PEGAR LACRE
+  if var FRAGMENTO_PEGO 0
+    setvar FRAGMENTO_PEGO 1
+    give FRAGMENTO ego
+    sound CRISTAL
+    say "ARRANQUEI UM FRAGMENTO. A IARA VAI QUERER ANALISAR."
+  else
+    say "O RESTO NÃO SAI."
+  endif
+end
+on TOCAR LACRE
+  start toca_lacre
+end
+on USAR LACRE with SINAL
+  start toca_lacre
+end
+script toca_lacre
+  if not owned SINAL
+    say "TOCAR O QUÊ? NÃO SEI NENHUMA MÚSICA."
+    stop
+  endif
+  if var ANALISE 0
+    say "TOCAR MÚSICA PARA UM CRISTAL?|A IARA IA RIR DE MIM."
+    stop
+  endif
+  cutscene on
+  sound SINAL
+  say "AS QUATRO NOTAS, NO VOLUME MÁXIMO!"
+  waitmsg
+  sound CRISTAL
+  state LACRE 1
+  setvar REFRIG 1
+  delay 20
+  sayas FAISCA "CRAC! QUE MÚSICA LINDA."
+  waitmsg
+  narrate "ARGO: REFRIGERAÇÃO RESTAURADA."
+  waitmsg
+  start progresso
+  cutscene off
+end
+on TOCAR MAR
+  say "O MAR NÃO APLAUDE."
+end
+on OLHAR MAR
+  say "O KRAKEN MARE. METANO LÍQUIDO ATÉ O HORIZONTE."
+end
+on ANDAR CAMINHO
+  put ego TORRE 24 112
+end
+
+# ====================================================================== TORRE
+on ANDAR VOLTA_TORRE
+  put ego MARGEM 232 108
+end
+on OLHAR MASTRO
+  say "O MASTRO DA ANTENA DE COMUNICAÇÃO."
+end
+on OLHAR ANTENA
+  if state ANTENA 0
+    say "A ANTENA ESTÁ VIRADA PRO CHÃO.|ELES TORCERAM O SUPORTE."
+  else
+    say "APONTADA PARA A TERRA."
+  endif
+end
+on MOVER ANTENA
+  say "O SUPORTE ESTÁ TRAVADO. PRECISO DE UMA FERRAMENTA."
+end
+on USAR ANTENA with CHAVE
+  if state ANTENA 0
+    cutscene on
+    sound MACACO
+    state ANTENA 1
+    say "GIRA... GIRA... PRONTO! APONTADA PARA A TERRA."
+    waitmsg
+    start transmite
+    cutscene off
+  else
+    say "JÁ ESTÁ ALINHADA."
+  endif
+end
+on OLHAR REGISTRADOR
+  say "O REGISTRADOR DE SINAIS. GUARDOU O SOM DA CHEGADA DELES."
+end
+on USAR REGISTRADOR
+  start registrador
+end
+on LIGAR REGISTRADOR
+  start registrador
+end
+script registrador
+  cutscene on
+  sound SINAL
+  narrate "(QUATRO NOTAS GRAVES, ESTRANHAS.)"
+  waitmsg
+  if not owned SINAL
+    give SINAL ego
+    sayas FAISCA "QUE MÚSICA ESTRANHA. GRAVEI NO MEU ALTO-FALANTE!"
+    waitmsg
+  endif
+  cutscene off
+end
+
+# ====================================================================== COMANDO
+room COMANDO enter
+  if var BENTO_LIVRE 1
+    put BENTO_PRESO NENHUMA 0 0
+  endif
+end
+on OLHAR PORTA_CMD_IN
+  if state PORTA_CMD 0
+    say "A PORTA, SOLDADA POR FORA."
+  else
+    say "ABERTA. O ANEL LESTE."
+  endif
+end
+on ANDAR PORTA_CMD_IN
+  if state PORTA_CMD 1
+    put ego ANEL 188 108
+  else
+    say "SOLDADA."
+  endif
+end
+on OLHAR JANELA_CMD
+  say "SATURNO. LINDO E INDIFERENTE."
+end
+on OLHAR CONSOLE
+  say "OS CONSOLES DO COMANDO.|METADE ESTÁ APAGADA."
+end
+on USAR CONSOLE
+  if ego BENTO
+    if var ESC_LIB 0
+      sound BIP
+      setvar ESC_LIB 1
+      sayas BENTO "LIBERADA A ESCOTILHA DE DESCARTE|DA CENTRAL. QUEM SABE AJUDA."
+    else
+      sayas BENTO "A ESCOTILHA JÁ ESTÁ LIBERADA."
+    endif
+  else
+    say "PEDE O CÓDIGO DO COMANDANTE."
+  endif
+end
+on OLHAR DUTO_CMD
+  say "A SAÍDA DO DUTO DE VENTILAÇÃO."
+end
+on ANDAR DUTO_CMD
+  if ego FAISCA
+    put FAISCA OFICINA 64 108
+  else
+    say "NÃO CABE."
+  endif
+end
+on OLHAR PORTA_DADOS
+  say "A CENTRAL DE DADOS. FAZ 40 GRAUS|NEGATIVOS LÁ DENTRO."
+end
+on ANDAR PORTA_DADOS
+  put ego DADOS 36 108
+end
+
+# ====================================================================== CENTRAL DE DADOS
+room DADOS enter
+  if var SENTINELA_FORA 1
+    put SENTINELA NENHUMA 0 0
+    stop
+  endif
+  start sentinela_ronda
+  if not ego FAISCA
+    start expulsa
+  endif
+end
+script sentinela_ronda
+  loop
+    if var SENTINELA_FORA 1
+      stop
+    endif
+    walk SENTINELA 90 106
+    waitwalk SENTINELA
+    delay 30
+    walk SENTINELA 200 106
+    waitwalk SENTINELA
+    delay 30
+  endloop
+end
+script expulsa
+  cutscene on
+  delay 25
+  sound CHOQUE
+  narrate "A SENTINELA SENTE O CALOR|E DISPARA UM CHOQUE DE LUZ!"
+  waitmsg
+  put ego COMANDO 210 108
+  if ego IARA
+    say "FUI EXPULSA POR UM LUSTRE."
+  else
+    say "MAS QUE LUSTRE MAL-EDUCADO."
+  endif
+  waitmsg
+  if var SENTINELA_VISTA 0
+    setvar SENTINELA_VISTA 1
+    sayas FAISCA "ELA NÃO ME VIU. EU SOU FRIO!"
+  endif
+  cutscene off
+end
+on ANDAR SAIDA_DADOS
+  put ego COMANDO 210 108
+end
+on OLHAR SERVIDORES
+  say "OS SERVIDORES COM OS DADOS DA RAIZ."
+end
+on OLHAR TERMINAL
+  if var DADOS_OK 0
+    say "APAGAMENTO EM CURSO: 23%. PEDE|CÓDIGO DE COMANDO E BIOMETRIA."
+  else
+    say "APAGAMENTO CANCELADO. OS DADOS ESTÃO SALVOS."
+  endif
+end
+on USAR TERMINAL
+  if var DADOS_OK 1
+    say "OS DADOS JÁ ESTÃO SALVOS."
+    stop
+  endif
+  if ego BENTO
+    sound BIP
+    setvar CODIGO 1
+    sayas BENTO "CÓDIGO DE COMANDO ACEITO.|FALTA A BIOMETRIA DA IARA."
+  else
+    say "PEDE O CÓDIGO DE COMANDO. SÓ O BENTO SABE."
+  endif
+end
+on FALAR TERMINAL
+  if ego BENTO
+    sound BIP
+    setvar CODIGO 1
+    sayas BENTO "COMANDANTE OKAFOR, CÓDIGO|KRAKEN-7. FALTA A BIOMETRIA."
+  else
+    say "O TERMINAL NÃO CONVERSA."
+  endif
+end
+on OLHAR LEITOR
+  say "O LEITOR DE MÃO DA BIOMETRIA."
+end
+on USAR LEITOR
+  if var DADOS_OK 1
+    say "OS DADOS JÁ ESTÃO SALVOS."
+    stop
+  endif
+  if not ego IARA
+    say "SÓ A MÃO DA IARA ESTÁ CADASTRADA."
+    stop
+  endif
+  if var CODIGO 0
+    say "PRIMEIRO O CÓDIGO DE COMANDO.|O BENTO PRECISA DIGITAR."
+    stop
+  endif
+  cutscene on
+  sound BIP
+  setvar DADOS_OK 1
+  narrate "ARGO: APAGAMENTO CANCELADO.|DADOS DA RAIZ PRESERVADOS."
+  waitmsg
+  start transmite
+  cutscene off
+end
+on OLHAR ESCOTILHA
+  if state ESCOTILHA 0
+    say "A ESCOTILHA DE DESCARTE. ATIRA|LIXO QUENTE PARA FORA DA BASE."
+  else
+    say "ABERTA. LÁ NO FUNDO, O AQUECEDOR."
+  endif
+end
+on ABRIR ESCOTILHA
+  if var ESC_LIB 0
+    say "TRAVADA. SÓ O COMANDO LIBERA."
+  else
+    say "ABRE, MAS ATIRAR O QUÊ?"
+  endif
+end
+on USAR ESCOTILHA with AQUECEDOR
+  if var ESC_LIB 0
+    say "TRAVADA. SÓ O COMANDO LIBERA."
+    stop
+  endif
+  if state AQUECEDOR 0
+    say "DESLIGADO, ELE NÃO CHAMA A ATENÇÃO DE NINGUÉM."
+    stop
+  endif
+  cutscene on
+  destroy AQUECEDOR
+  sound ECLUSA
+  state ESCOTILHA 1
+  say "UM PETISCO QUENTINHO, SENTINELA..."
+  waitmsg
+  setvar SENTINELA_FORA 1
+  walk SENTINELA 226 96
+  waitwalk SENTINELA
+  put SENTINELA NENHUMA 0 0
+  sound ECLUSA
+  state ESCOTILHA 0
+  sayas FAISCA "FECHA! TCHAU, LUSTRE!"
+  waitmsg
+  narrate "A SENTINELA FOI PARAR NO|MAR DE METANO."
+  waitmsg
+  cutscene off
+end
+
+# ====================================================================== progresso do ato 2
+script transmite
+  if var DADOS_OK 0
+    stop
+  endif
+  if state ANTENA 0
+    narrate "ARGO: TRANSMISSÃO PARA A TERRA|EXIGE A ANTENA ALINHADA."
+    waitmsg
+    stop
+  endif
+  if var DADOS_ENV 1
+    stop
+  endif
+  setvar DADOS_ENV 1
+  sound BIP
+  narrate "ARGO: TRANSMITINDO OS DADOS DA|RAIZ PARA A TERRA..."
+  waitmsg
+  start progresso
+end
+script progresso
+  incvar FEITOS
+  if var FEITOS 1
+    narrate "ARGO: TEMPO PARA FALHA DO|REATOR: 4 HORAS."
+    waitmsg
+  else
+    narrate "ARGO: TEMPO PARA FALHA DO|REATOR: 2 HORAS."
+    waitmsg
+    narrate "ARGO: A SOBRECARGA NÃO CAI.|OBJETO ESTRANHO NO REATOR."
+    waitmsg
+    narrate "(FIM DO ATO 2. O ATO 3 VEM|NA PRÓXIMA FASE.)"
+    waitmsg
+  endif
+end

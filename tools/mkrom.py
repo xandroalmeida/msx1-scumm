@@ -22,7 +22,10 @@ def main(ihx, builddir, out, size_kb=128):
     banks = sorted(glob.glob(os.path.join(builddir, 'bank*.bin')))
     for b in banks:
         rom += open(b, 'rb').read()
-    total = size_kb * 1024
+    total = int(size_kb) * 1024
+    while len(rom) > total and total < 512 * 1024:
+        total *= 2                       # MegaROM ASCII16: 128, 256 ou 512 KB
+    size_kb = total // 1024
     if len(rom) > total:
         sys.exit('mkrom: dados nao cabem na MegaROM')
     rom += bytes([0xFF] * (total - len(rom)))

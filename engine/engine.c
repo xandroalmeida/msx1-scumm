@@ -64,7 +64,7 @@ enum { UI_PW_PROMPT, UI_PW_BAD, UI_PW_OK, UI_PW_LABEL, UI_WITH, UI_TO, UI_THANKS
 #define OWN_GONE 0xFF
 #define NARRATOR 0xFE
 
-#define MAXOBJ    64
+#define MAXOBJ    96
 #define MAXACT    6
 #define MAXBOX    8
 #define NTHREADS  8
@@ -94,7 +94,7 @@ enum {
     OP_PICKUP, OP_IFNOTOWNED, OP_DESTROY, OP_SETVAR, OP_IFVARNE, OP_JUMP, OP_CUTSCENE, OP_FACE,
     OP_START, OP_PUT, OP_INCVAR, OP_IFOWNED, OP_IFSTATEEQ, OP_IFVAREQ, OP_IFNOTEGO, OP_IFNOTNEAR,
     OP_LIGHTS, OP_IFNOTINROOM, OP_SETEGO, OP_STARTGLOBAL, OP_IFEGO, OP_IFINROOM, OP_IFNEAR, OP_GIVE,
-    OP_SOUND, OP_MUSIC
+    OP_SOUND, OP_MUSIC, OP_SAYB
 };
 
 #define SFX_PEGAR 1             /* efeitos tocados pelo proprio engine */
@@ -129,6 +129,8 @@ uint8_t  sentence_busy, verb;
 
 static uint8_t  nobj, nact, room_w, room_bank, nbox, need_redraw, cam_target, cam_moved;
 static uint16_t room_map;
+static uint8_t  room_bitmap;            /* sala bitmap: 512 tiles unicos (linha*32+coluna), sem rolagem */
+static uint16_t room_pat, room_col;
 static uint16_t bx1[MAXBOX], bx2[MAXBOX];
 static uint8_t  by1[MAXBOX], by2[MAXBOX];
 static uint8_t  nexthop[MAXBOX * MAXBOX];
@@ -142,6 +144,7 @@ static Thread  *cur_thread;
 static uint8_t  obj1, obj2, with_wait, hover, pending;
 static uint8_t  prev_in, hold;
 static char     sbuf[48];
+static char     msgtxt[80];            /* fala copiada do banco de textos */
 
 static void map(uint8_t b) { MAPPER_P2 = b; }
 
@@ -347,6 +350,34 @@ static void draw_inventory(void)
 }
 
 /* ------------------------------------------------------------------ sala */
+/* Sala bitmap: o tile t = linha*32 + coluna (linhas 0-15 da sala = linhas 2-17 da tela) tem padrao proprio.
+   Linhas 0-5 -> banco 0 da VRAM (tiles 0-191; 192-255 = fonte), 6-13 -> banco 1, 14-15 -> banco 2 (0-63). */
+static uint16_t bm_addr(uint16_t t)
+{
+    if (t < 192) return t << 3;
+    if (t < 448) return 0x800 + ((t - 192) << 3);
+    return 0x1000 + ((t - 448) << 3);
+}
+
+/* copia celulas para a VRAM com a tela ligada (vdp_write em C e lento o bastante p/ o TMS9918).
+   base: origem = padroes da sala (indice t); senao = imagem do objeto (celulas em ordem, w*h). */
+static void bm_cells(uint8_t x, uint8_t y, uint8_t w, uint8_t h, uint16_t pat, uint16_t col, uint8_t base)
+{
+    uint8_t i, j;
+    uint16_t t, a, s, k = 0;
+    map(room_bank);
+    for (j = 0; j < h; j++)
+        for (i = 0; i < w; i++) {
+            t = ((uint16_t)(y + j) << 5) + x + i;
+            a = bm_addr(t);
+            s = base ? t << 3 : k;
+            k += 8;
+            vdp_write(a, (const uint8_t *)(pat + s), 8);
+            vdp_write(a + 0x2000, (const uint8_t *)(col + s), 8);
+        }
+    map(GBANK);
+}
+
 static uint8_t blit_obj(uint8_t id)
 {
     uint16_t o = obj_off(id), img;
@@ -357,6 +388,10 @@ static uint8_t blit_obj(uint8_t id)
     if (!img) return 0;
     rw = room_w;                /* copia local: contorna bug do SDCC 4.6 com IY */
     w = U8(o + 3); h = U8(o + 4);
+    if (room_bitmap) {
+        bm_cells(U8(o + 1), U8(o + 2), w, h, img, img + ((uint16_t)w * h << 3), 0);
+        return 1;
+    }
     dst = roommap + (uint16_t)U8(o + 2) * rw + U8(o + 1);
     src = (const uint8_t *)img;
     map(room_bank);
@@ -377,6 +412,26 @@ static void rebuild_map(void)
         if (obj_owner[id] == OWN_ROOM && !(U8(obj_off(id) + 5) & OF_ACTOR)) blit_obj(id);
     }
     need_redraw = 1;
+}
+
+/* sala bitmap: devolve o fundo sob o objeto e redesenha os objetos presentes que o cruzam */
+static void bm_refresh(uint8_t id)
+{
+    uint16_t o = obj_off(id), p;
+    uint8_t x = U8(o + 1), y = U8(o + 2), w = U8(o + 3), h = U8(o + 4), i, k;
+    bm_cells(x, y, w, h, room_pat, room_col, 1);
+    for (i = 0; i < nrobj; i++) {
+        k = robj[i];
+        p = obj_off(k);
+        if (obj_owner[k] != OWN_ROOM || (U8(p + 5) & OF_ACTOR) || U8(p) != cur_room) continue;
+        if (U8(p + 1) < x + w && x < U8(p + 1) + U8(p + 3) && U8(p + 2) < y + h && y < U8(p + 2) + U8(p + 4))
+            blit_obj(k);
+    }
+}
+
+static void refresh_obj(uint8_t id)
+{
+    if (room_bitmap) bm_refresh(id); else rebuild_map();
 }
 
 static void draw_room(void)
@@ -503,7 +558,17 @@ static void load_room(uint8_t room)
     nn = nbox * nbox;
     for (i = 0; i < nn; i++) { nexthop[i] = U8(nh + i); gx[i] = U16(gt); gy[i] = U8(gt + 2); gt += 3; }
     vdp_reg(1, 0x82);
-    for (bank = 0; bank < 3; bank++) {
+    room_bitmap = !n;
+    room_pat = pat; room_col = col;
+    if (room_bitmap) {
+        vdp_waddr(0x0000); vdp_otir((const uint8_t *)pat, 1536);
+        vdp_waddr(0x0800); vdp_otir((const uint8_t *)(pat + 1536), 2048);
+        vdp_waddr(0x1000); vdp_otir((const uint8_t *)(pat + 3584), 512);
+        vdp_waddr(0x2000); vdp_otir((const uint8_t *)col, 1536);
+        vdp_waddr(0x2800); vdp_otir((const uint8_t *)(col + 1536), 2048);
+        vdp_waddr(0x3000); vdp_otir((const uint8_t *)(col + 3584), 512);
+    }
+    else for (bank = 0; bank < 3; bank++) {
         vdp_waddr((uint16_t)bank << 11);
         vdp_otir((const uint8_t *)pat, (uint16_t)n << 3);
         vdp_waddr(0x2000 + ((uint16_t)bank << 11));
@@ -542,7 +607,7 @@ static void set_state(uint8_t id, uint8_t v)
 {
     obj_state[id] = v;
     if (U8(obj_off(id)) != cur_room || obj_owner[id] != OWN_ROOM) return;
-    if (!blit_obj(id)) rebuild_map();
+    if (!blit_obj(id)) refresh_obj(id);
 }
 
 /* ------------------------------------------------------------------ sprites */
@@ -706,7 +771,7 @@ static void switch_ego(void)
     uint8_t n = ego, i;
     for (i = 0; i < nact; i++) {
         n = n % nact + 1;
-        if ((actors[n].flags & AF_PLAYABLE) && n != ego) { set_ego(n); return; }
+        if ((actors[n].flags & AF_PLAYABLE) && n != ego && actors[n].room) { set_ego(n); return; }  /* sala 0 = fora de cena */
     }
 }
 
@@ -862,6 +927,18 @@ static void run_thread(Thread *t)
             show_msg(a, PTR(pc));
             pc += strlen(PTR(pc)) + 1;
             break;
+        case OP_SAYB: {                            /* fala guardada num banco de textos: quem, banco, ponteiro */
+            const char *src;
+            char *d = msgtxt;
+            a = U8(pc); src = PTR(U16(pc + 2));
+            map(U8(pc + 1));
+            while ((*d++ = *src++) && d < msgtxt + sizeof(msgtxt) - 1) ;
+            *d = 0;
+            map(GBANK);
+            pc += 4;
+            show_msg(a, msgtxt);
+            break;
+        }
         case OP_WAITMSG: t->wait = W_MSG; t->pc = pc; return;
         case OP_WALK:
             a = U8(pc); x = U16(pc + 1); b = U8(pc + 3); pc += 4;
@@ -883,7 +960,7 @@ static void run_thread(Thread *t)
             c = obj_owner[a];
             obj_owner[a] = b;
             if (op == OP_PICKUP) { obj_state[a] = 0; play_sfx(SFX_PEGAR); }
-            if (c == OWN_ROOM && U8(obj_off(a)) == cur_room) rebuild_map();
+            if (c == OWN_ROOM && U8(obj_off(a)) == cur_room) refresh_obj(a);
             draw_inventory();
             break;
         case OP_SETVAR: a = U8(pc++); vars[a] = U8(pc++); break;
@@ -975,8 +1052,8 @@ static void reset_world(void)
    Os bits de dados sao embaralhados por um LFSR semeado pelo checksum; 5 bits por caractere. */
 enum { SV_VAR, SV_STATE, SV_OWNER, SV_ROOM, SV_EGO };
 static const char PWCHARS[] = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-static uint8_t pw[8], pwbit, pwlen;
-static char    pwin[14];                 /* caracteres digitados */
+static uint8_t pw[12], pwbit, pwlen;     /* ate 96 bits (20 caracteres) */
+static char    pwin[20];                 /* caracteres digitados */
 
 static void pw_put(uint8_t v, uint8_t n)
 {
@@ -993,7 +1070,8 @@ static uint8_t pw_get(uint8_t n)
 static uint8_t pw_check(void)
 {
     uint8_t c = 0x3C, i;
-    for (i = 1; i < 8; i++) c = (uint8_t)(((c << 1) | (c >> 7)) + pw[i]);
+    uint8_t end = pwlen > 13 ? 12 : 8;          /* senhas de ate 64 bits: calculo original */
+    for (i = 1; i < end; i++) c = (uint8_t)(((c << 1) | (c >> 7)) + pw[i]);
     return c;
 }
 
@@ -1044,7 +1122,7 @@ static void show_password(void)
     if (!U8(H_NSAVE)) return;
     p = cat(sbuf, UI(UI_PW_LABEL));
     for (pwbit = 0, i = 0; i < pwlen; i++) {
-        if (i == 5) *p++ = ' ';
+        if (i && !(i % 5)) *p++ = ' ';
         *p++ = PWCHARS[pw_get(5)];
     }
     *p = 0;
@@ -1108,7 +1186,7 @@ static void enter_password(void)
     show_msg(NARRATOR, UI(UI_PW_PROMPT));
     for (;;) {
         p = sbuf;
-        for (i = 0; i < pwlen; i++) { if (i == 5) *p++ = ' '; *p++ = i < n ? pwin[i] : '-'; }
+        for (i = 0; i < pwlen; i++) { if (i && !(i % 5)) *p++ = ' '; *p++ = i < n ? pwin[i] : '-'; }
         *p = 0;
         print_line(ROW_MSG + 1, sbuf);
         do { wait_vblank(); sound_frame(); k = scan_key(); if (k != last) { last = k; if (k) break; } } while (1);
@@ -1128,7 +1206,7 @@ static void enter_password(void)
     if (ok) {
         pw_scramble();
         ok = pw_check() == pw[0];
-        for (i = pwlen * 5; ok && i < 64; i++) if (pw[i >> 3] & (1 << (i & 7))) ok = 0;   /* sobra = 0 */
+        for (i = pwlen * 5; ok && i < 96; i++) if (pw[i >> 3] & (1 << (i & 7))) ok = 0;   /* sobra = 0 */
     }
     if (!ok) { show_msg(NARRATOR, UI(UI_PW_BAD)); return; }
     load_password();

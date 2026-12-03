@@ -7,6 +7,7 @@ só conteúdo (`game.py` + `script.scu`) e o teste dele (`play.py`). Todo jogo s
 
 | Jogo | O que é |
 |---|---|
+| `games/estacao-kraken` | *Estação Kraken — Contagem Regressiva em Titã* ([roteiro](games/estacao-kraken/ROTEIRO.md)): salas bitmap pintadas em cor real; atos 1 e 2 (11 salas, 3 personagens jogáveis) |
 | [`games/serra-fria`](games/serra-fria/README.md) | *Serra Fria — Rádio Fantasma*: 8 salas, 2 personagens jogáveis, NPCs, som, senha |
 | `games/demo` | a demo do POC (HALL → GARDEN, capacho/chave/porta), portada para o engine v2 |
 
@@ -36,7 +37,9 @@ inventário. F1 mostra a senha e F2 carrega uma, nos jogos que declaram `SAVE`.
 |---|---|
 | `engine/engine.c`, `engine/crt0.s` | engine v2: VM de scripts com threads, salas com walkboxes, objetos, vários atores, verbos com atalhos, inventário por personagem, som PSG, senha; I/O direto no hardware |
 | `tools/sfc.py` | compilador de recursos: arte (Python ou PNG) → tiles Screen 2 com relatório de *color clash*, sprites com padrões compartilhados, scripts → bytecode, som/música, tabela da senha; empacota em bancos de 16 KB |
-| `tools/mkrom.py` | engine (banco 0) + bancos de dados → MegaROM ASCII16 |
+| `tools/bitmap.py`, `tools/paint.py` | salas bitmap: pintura em alta resolução (gradiente, luz, brilho, sombra) ou PNG → 512 tiles únicos |
+| `tools/screen2.mjs`, `tools/sc2enc.mjs` | conversor de imagens reais para Screen 2 do projeto msx1-image (rodado pelo Node) |
+| `tools/mkrom.py` | engine (banco 0) + bancos de dados → MegaROM ASCII16 (128, 256 ou 512 KB) |
 | `test/msxsim.py` | MSX headless (Z80 + TMS9918 + PPI + PSG + mapper ASCII16) com screenshot em PNG |
 | `test/harness.py` | funções comuns dos testes: estado da VM, VRAM vs. composição esperada, cursor, verbos, atalhos, senha, som |
 | `games/<jogo>/game.py` | arte, salas, objetos, atores, costumes, fonte, verbos (e papéis: andar/usar/dar/trocar), sons, música, senha, textos da interface |
@@ -56,3 +59,14 @@ engine precisa saber vem de `game.py`:
 - opcionais: `SOUNDS`, `MUSIC`, `ENGINE_SOUNDS` (pickup/door) e `SAVE`.
 
 Depois: `make GAME=<nome>`, e acrescente o jogo ao mapa `GAMES` de `web/index.html`.
+
+### Salas bitmap
+
+Uma sala com `paint=` (função que pinta num `tools/paint.Canvas`, em coordenadas 256×128) ou `image=`
+(PNG/foto 2:1) vira bitmap: a imagem é convertida pelo conversor do msx1-image (método `method=`,
+padrão `spatial`) e cada célula 8×8 ganha padrão próprio (192 tiles no banco 0 da VRAM, 256 no banco
+1, 64 no banco 2). Objetos com `images` são pintados por `o['paint'](cv, estado)` e o engine copia as
+células deles para a VRAM; os sem `images` fazem parte do fundo. Limites: largura 32 (sem rolagem),
+sem `lights off`, ~11 KB por sala (uma sala por banco). Precisa do Node.js (`node`) no PATH; as
+conversões ficam em cache em `build/<jogo>/sc2cache`. Paleta: azuis, ciano, verde, magenta e laranja
+convertem bem; cinza azulado vira ruído.

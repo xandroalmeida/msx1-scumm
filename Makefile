@@ -8,7 +8,8 @@
 #
 # Tudo que o projeto precisa fica DENTRO desta pasta:
 #   .tools/sdcc-4.6.0  compilador Z80 (bottle do Homebrew extraido, sem `brew install`)
-#   .venv              Python p/ o teste headless (z80, pillow)
+#   .venv              Python do build e do teste (z80, pillow, numpy)
+# Salas bitmap usam o Node.js (node) do sistema para o conversor tools/screen2.mjs.
 #   web/wmsx.js        WebMSX p/ rodar no navegador
 # `make setup` baixa tudo; `make distclean` apaga tudo (deixa so o codigo-fonte).
 
@@ -46,7 +47,7 @@ $(SDCC):
 
 $(PY):
 	python3 -m venv $(VENV)
-	$(VENV)/bin/pip -q install z80 pillow
+	$(VENV)/bin/pip -q install z80 pillow numpy
 
 $(WMSX):
 	curl -sSfL -o $@ $(WMSX_URL)
@@ -61,9 +62,9 @@ $(EB)/engine.rel: engine/engine.c | $(SDCC)
 	$(SDCC) $(CFLAGS) -c $< -o $@
 
 # ------------------------------------------------------------------ jogo: dados (bancos 1+) + engine (banco 0)
-$(B)/bank01.bin: tools/sfc.py $(G)/game.py $(G)/script.scu
+$(B)/bank01.bin: $(wildcard tools/*.py tools/*.mjs $(G)/*.py $(G)/art/*) $(G)/script.scu | $(PY)
 	@mkdir -p $(B)
-	python3 tools/sfc.py $(G) $(B)
+	$(PY) tools/sfc.py $(G) $(B)
 
 $(ROM): $(EB)/crt0.rel $(EB)/engine.rel $(B)/bank01.bin tools/mkrom.py
 	$(SDCC) -mz80 --no-std-crt0 --code-loc 0x4010 --data-loc 0xC000 -o $(B)/engine.ihx \
