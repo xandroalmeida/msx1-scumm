@@ -32,6 +32,15 @@ Jogos: `demo` (POC, salas tile, inglês), `serra-fria` (salas tile, 2 jogáveis)
 7. Acrescente o jogo ao mapa `GAMES` de `web/index.html`, escreva o `play.py` cobrindo a solução
    inteira + senha, e rode `make test-all`.
 
+## Tela de abertura e menu (opcional)
+
+- Uma sala bitmap com `title=True` (e `music='...'`), **a última de `ROOMS`**: fica fora da senha e não
+  muda os ids das outras. O engine mostra a imagem com `UI['title']` na linha 0 e o menu INICIAR /
+  AJUDA embaixo, antes do script `boot`. Sem essa sala o jogo começa direto, como antes.
+- `HELP = ['página|linha|...', ...]`: páginas da ajuda, até 21 linhas de 31 caracteres. Não use
+  `# $ % & * + ; < = > @ [` (são acentos na fonte).
+- No `play.py`, chame `title_menu(help_pages=(...))` antes do resto.
+
 ## Arte
 
 - Salas tile: desenho no `Canvas` do sfc com paleta TMS9918 (1–15), alinhado a 8 px; o build gera

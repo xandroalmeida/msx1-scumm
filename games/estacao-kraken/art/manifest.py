@@ -143,6 +143,16 @@ ROOMS = {
              'open doorway on the left, a launch control panel with a green screen, and an upright white '
              'escape capsule with a round window under a launch tube opening to the orange sky.',
         base={}, variants=[]),
+    'TITULO': dict(
+        desc='Title screen, NOT a room interior: an exterior wide establishing shot, like a photograph taken '
+             'from a nearby ridge, of the Kraken research station on the shore of the Kraken Mare methane sea '
+             'on Titan, at dusk. Thick orange haze sky, a big pale Saturn with its rings at the top right. '
+             'The station: a low central dome with a glowing green greenhouse window on top, two boxy '
+             'habitat modules (left with warm yellow lit windows, right with cyan lit windows) linked by '
+             'tubes, a tall lattice antenna mast with a red beacon on the left, hazard-striped landing pad. '
+             'Dark purple liquid methane sea behind the station, rust-brown rocky ground in front. Lonely, '
+             'epic, a little ominous; no spaceship, no people.',
+        base={}, variants=[]),
     'EPILOGO': dict(
         desc='Earth, months later: a wide green field of young sprouts in rows under a still-gray sky with '
              'a pale sun; a white supply spaceship climbing in the distance leaving a trail.',

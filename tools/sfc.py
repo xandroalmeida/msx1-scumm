@@ -27,10 +27,13 @@ PALETTE = [(0, 0, 0), (0, 0, 0), (33, 200, 66), (94, 220, 120), (84, 85, 237), (
 VERBS = []                               # preenchida por build() a partir de game.VERB_LAYOUT
 VERB_ROLES = ('walk', 'use', 'give', 'switch')     # papeis que o engine conhece (game.VERB_ROLES)
 ENGINE_SOUNDS = ('pickup', 'door')       # ids 1 e 2, tocados pelo proprio engine (game.ENGINE_SOUNDS)
-UI_KEYS = ('pw_prompt', 'pw_bad', 'pw_ok', 'pw_label', 'with', 'to', 'thanks', 'alone')
+UI_KEYS = ('pw_prompt', 'pw_bad', 'pw_ok', 'pw_label', 'with', 'to', 'thanks', 'alone',
+           'title', 'start', 'help', 'menu_keys', 'help_keys')         # 5 ultimos: tela de abertura
 UI_DEFAULT = dict(pw_prompt='DIGITE A SENHA (RETURN/ESC):', pw_bad='SENHA INVÁLIDA.', pw_ok='JOGO CARREGADO.',
                   pw_label='SENHA: ', with_=' COM', to=' PARA', thanks='VALEU!',
-                  alone='NÃO HÁ OUTRO PERSONAGEM AINDA.')
+                  alone='NÃO HÁ OUTRO PERSONAGEM AINDA.', title='', start='INICIAR JOGO',
+                  help='AJUDA E HISTÓRIA', menu_keys='SETAS E ESPAÇO ESCOLHEM',
+                  help_keys='ESPAÇO: SEGUE    ESC: VOLTA')
 BANK_SIZE = 0x4000
 BASE = 0x8000
 MAX_ROOM_TILES = 172            # 172-191 no banco 2: letras destacadas dos atalhos
@@ -689,7 +692,7 @@ def build(gamedir, outdir):
     game.encode = encode
     os.makedirs(outdir, exist_ok=True)
     # opcionais com padrao
-    for name, val in (('SOUNDS', {}), ('MUSIC', {}), ('SAVE', []), ('ENGINE_SOUNDS', {}), ('UI', {}),
+    for name, val in (('SOUNDS', {}), ('MUSIC', {}), ('SAVE', []), ('ENGINE_SOUNDS', {}), ('UI', {}), ('HELP', []),
                       ('CURSOR_HOT', (0, 0)), ('NARRATOR_COLOR', 14), ('UI_COLOR', 11)):
         if not hasattr(game, name):
             setattr(game, name, val)
@@ -817,6 +820,26 @@ def build(gamedir, outdir):
         G.u8(VERBS.index(roles[r]) + 1 if r in roles else 0)
     G.u8(game.CURSOR_HOT[0]); G.u8(game.CURSOR_HOT[1])
     G.ref('ui')
+    # tela de abertura: sala com title=True (a ultima, fora da senha), musica e paginas de ajuda
+    titles = [ri for ri, r in enumerate(game.ROOMS, 1) if r.get('title')]
+    if titles and (len(titles) > 1 or titles[0] != len(game.ROOMS)):
+        raise BuildError('a sala de abertura (title=True) tem de ser uma so e a ultima de ROOMS')
+    title = game.ROOMS[-1] if titles else {}
+    G.u8(titles[0] if titles else 0)
+    G.u8(list(game.MUSIC).index(title['music']) + 1 if title.get('music') else 0)
+    G.ref('help')
+    G.label('help')
+    for i in range(len(game.HELP)):
+        G.ref(f'help:{i}')
+    G.u16(0)
+    for i, page in enumerate(game.HELP):
+        bad = set(page) & set(ACCENTS.values())
+        if bad:
+            raise BuildError(f'HELP pagina {i + 1}: {"".join(sorted(bad))} sao acentos na fonte; use outro sinal')
+        lines = page.split('|')
+        if len(lines) > 21 or any(len(encode(l, wrap=False)) > 31 for l in lines):
+            raise BuildError(f'HELP pagina {i + 1}: maximo 21 linhas de 31 caracteres')
+        G.label(f'help:{i}'); G.text(page, wrap=False)
 
     ui = dict(UI_DEFAULT)
     for k, v in game.UI.items():
@@ -999,7 +1022,7 @@ def build(gamedir, outdir):
         save_bits += bits
     if save_bits > 96:
         raise BuildError(f'senha grande demais: {save_bits} bits')
-    if len(rooms) >= 16 and any(b < 5 for k, _, b in game.SAVE if k == 'room'):
+    if len(rooms) - bool(titles) >= 16 and any(b < 5 for k, _, b in game.SAVE if k == 'room'):
         raise BuildError('salas demais para 4 bits')
 
     G.label('verbs')

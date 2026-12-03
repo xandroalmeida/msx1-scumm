@@ -135,9 +135,9 @@ def check(cond, what):
         fails.append(what)
 
 
-def shot(name):
-    bads = []
-    for _ in range(3):
+def shot(name, room_view=True):
+    bads = [0]
+    for _ in range(3 if room_view else 0):
         msx.run_frames(1)
         bads.append(verify_screen())
         if not bads[-1]:
@@ -307,6 +307,37 @@ def type_password(pw):
         last = m
         if still >= 10 and 'DIGITE' not in m:
             break
+
+
+def title_menu(start=True, help_pages=()):
+    """Tela de abertura (sala com title=True): confere o menu, percorre a ajuda e inicia o jogo."""
+    for _ in range(600):
+        msx.run_frames(1)
+        if 'INICIAR' in text(19):
+            break
+    msx.run_frames(20)
+    check(room() == ROOM['TITULO'] and 'INICIAR' in text(19), f'menu da abertura ("{text(19)}")')
+    shot('titulo')
+    if help_pages:
+        press('down'); press('space')
+        for i, head in enumerate(help_pages):
+            for _ in range(120):                 # a pagina termina com a linha 23 (teclas)
+                msx.run_frames(1)
+                if head in text(1) and text(23):
+                    break
+            msx.run_frames(3)
+            check(head in text(1), f'ajuda pagina {i + 1}: {head} ("{text(1)}")')
+            shot(f'ajuda_{i + 1}', room_view=False)
+            press('space')
+        for _ in range(300):
+            msx.run_frames(1)
+            if 'INICIAR' in text(19):
+                break
+        check('INICIAR' in text(19), 'ajuda volta ao menu')
+        msx.run_frames(20)
+        press('up')
+    if start:
+        press('space')
 
 
 def go(door, expect_room):

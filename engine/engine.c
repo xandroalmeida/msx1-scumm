@@ -50,8 +50,12 @@ __sfr __at 0xAA PPI_C;
 #define H_VROLES   (HDR + 33)   /* ids dos verbos com papel no engine: andar, usar, dar, trocar */
 #define H_CURHOT   (HDR + 37)   /* ponto ativo da mira (x, y) dentro do sprite */
 #define H_UI       (HDR + 39)   /* textos da interface (tabela de ponteiros, ver UI_*) */
+#define H_TITLE    (HDR + 41)   /* sala da tela de abertura (0 = sem), musica dela, paginas de ajuda */
+#define H_TMUSIC   (HDR + 42)
+#define H_HELP     (HDR + 43)
 #define ROOM_ENT   6            /* banco, ponteiro, spawn x (u16), spawn y */
-enum { UI_PW_PROMPT, UI_PW_BAD, UI_PW_OK, UI_PW_LABEL, UI_WITH, UI_TO, UI_THANKS, UI_ALONE };
+enum { UI_PW_PROMPT, UI_PW_BAD, UI_PW_OK, UI_PW_LABEL, UI_WITH, UI_TO, UI_THANKS, UI_ALONE,
+       UI_TITLE, UI_START, UI_HELP, UI_MENUKEYS, UI_HELPKEYS };
 #define UI(i) PTR(U16(U16(H_UI) + ((i) << 1)))
 
 #define OBJ_SIZE 20
@@ -1225,9 +1229,91 @@ static void enter_password(void)
 }
 
 /* ------------------------------------------------------------------ main */
+/* ------------------------------------------------------------------ abertura e menu */
+static void load_font(uint8_t color)        /* fonte nos 3 bancos; banco 2 na cor da interface */
+{
+    uint8_t bank;
+    for (bank = 0; bank < 3; bank++) {
+        vdp_write(((uint16_t)bank << 11) + TILE_SPACE * 8, (const uint8_t *)U16(H_FONT), 64 * 8);
+        vdp_fill(0x2000 + ((uint16_t)bank << 11) + TILE_SPACE * 8, bank == 2 ? U8(H_UICOLOR) : color, 64 * 8);
+    }
+}
+
+/* teclas do menu: 1 cima, 2 baixo, 16 espaco/return/disparo, 32 esc */
+static uint8_t menu_in(void)
+{
+    uint8_t in = read_input() & 0x13, k = scan_key();
+    return in | (k == 13 ? 16 : k == 27 ? 32 : 0);
+}
+
+/* espera uma tecla nova (a que ja estava apertada na entrada nao conta) */
+static uint8_t menu_key(void)
+{
+    uint8_t in, k;
+    prev_in = menu_in();
+    for (;;) {
+        wait_vblank();
+        sound_frame();
+        in = menu_in();
+        k = in & ~prev_in;
+        prev_in = in;
+        if (k) return k;
+    }
+}
+
+static void show_help(void)
+{
+    uint16_t pg;
+    const char *s;
+    uint8_t r;
+    load_font(U8(H_UICOLOR));
+    for (pg = U16(H_HELP); U16(pg); pg += 2) {
+        vdp_fill(NAMETBL, TILE_SPACE, 768);
+        for (s = PTR(U16(pg)), r = 1; s; r++) {
+            print_at(r, 1, s);
+            while (*s && *s != '|') s++;
+            s = *s ? s + 1 : 0;
+        }
+        print_line(23, UI(UI_HELPKEYS));
+        if (menu_key() & 32) break;
+    }
+}
+
+static void title_screen(void)
+{
+    static const uint8_t arrow[8] = { 0x00, 0x60, 0x78, 0x7E, 0x78, 0x60, 0x00, 0x00 };
+    uint8_t sel = 0, k, i;
+    if (!U8(H_TITLE)) return;
+    play_music(U8(H_TMUSIC));
+    for (;;) {
+        load_room(U8(H_TITLE));
+        vdp_write(0x1000 + TILE_HLNUM * 8, arrow, 8);           /* seta do menu (padrao livre do banco 2) */
+        vdp_fill(0x3000 + TILE_HLNUM * 8, U8(H_UICOLOR), 8);
+        vdp_fill(0x2000 + TILE_SPACE * 8, U8(H_UICOLOR), 64 * 8);  /* titulo na cor da interface */
+        for (i = 18; i < 24; i++) clear_row(i);
+        print_line(0, UI(UI_TITLE));
+        print_at(ROW_VERB, 10, UI(UI_START));
+        print_at(ROW_VERB + 1, 10, UI(UI_HELP));
+        print_line(23, UI(UI_MENUKEYS));
+        do {
+            vdp_waddr(NAMETBL + ((uint16_t)ROW_VERB << 5) + 8); VDP_DATA = sel ? TILE_SPACE : TILE_HLNUM;
+            vdp_waddr(NAMETBL + ((uint16_t)(ROW_VERB + 1) << 5) + 8); VDP_DATA = sel ? TILE_HLNUM : TILE_SPACE;
+            k = menu_key();
+            if (k & 3) sel = !sel;
+        } while (!(k & 16));
+        if (!sel) break;
+        show_help();
+    }
+    play_music(0);
+    prev_in = 0xFF;
+    vdp_reg(1, 0x82);
+    vdp_fill(NAMETBL, TILE_SPACE, 768);
+    load_font(0xF1);
+}
+
 void main(void)
 {
-    uint8_t id, bank;
+    uint8_t id;
     for (id = 0; id < 8; id++) {
         static const uint8_t regs[8] = { 0x02, 0x82, 0x06, 0xFF, 0x03, 0x36, 0x07, 0x01 };
         vdp_reg(id, regs[id]);
@@ -1243,10 +1329,7 @@ void main(void)
     pw_len();
     psg(7, 0xBC);
     psg(8, 0); psg(9, 0); psg(10, 0);
-    for (bank = 0; bank < 3; bank++) {
-        vdp_write(((uint16_t)bank << 11) + TILE_SPACE * 8, (const uint8_t *)U16(H_FONT), 64 * 8);
-        vdp_fill(0x2000 + ((uint16_t)bank << 11) + TILE_SPACE * 8, bank == 2 ? U8(H_UICOLOR) : 0xF1, 64 * 8);
-    }
+    load_font(0xF1);
     for (id = 1; id <= U8(H_NVERBS); id++) {     /* letras de atalho em destaque (so no banco 2) */
         uint16_t e = verb_entry(id);
         uint8_t ch = PTR(U16(e + 2))[U8(e + 5)];
@@ -1259,6 +1342,7 @@ void main(void)
     }
     vdp_write(SPRPAT, (const uint8_t *)U16(H_SPRITES), (uint16_t)U8(H_NSPR) * 32);
     vdp_fill(NAMETBL, TILE_SPACE, 768);
+    title_screen();
     draw_verbs();
     update_sentence();
     draw_inventory();

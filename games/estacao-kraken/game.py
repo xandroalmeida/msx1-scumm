@@ -17,7 +17,8 @@ CURSOR_HOT = (7, 5)
 VERB_ROLES = dict(walk='ANDAR', use='USAR', give='DAR', switch='TROCAR')
 ENGINE_SOUNDS = dict(pickup='PEGAR', door='PORTA')
 UI = dict(pw_prompt='DIGITE A SENHA (RETURN/ESC):', pw_bad='SENHA INVÁLIDA.', pw_ok='JOGO CARREGADO.',
-          pw_label='SENHA: ', to=' PARA', thanks='OBRIGADA!', **{'with': ' COM'})
+          pw_label='SENHA: ', to=' PARA', thanks='OBRIGADA!', title='E S T A Ç Ã O   K R A K E N',
+          **{'with': ' COM'})
 
 # ====================================================================== cores de pintura
 WALL_T, WALL_B = '#1c1d60', '#3c3eb0'          # parede: azul (converte limpo para 4/5 + preto)
@@ -448,6 +449,40 @@ def paint_margem(c):
     c.poly([(196, 100), (256, 94), (256, 104), (206, 108)], '#9a6a3a', 0.6)
 
 
+def paint_titulo(c):
+    """Abertura: a estacao vista de fora, na margem do Kraken Mare (referencia de composicao)."""
+    c.vgrad(0, 0, 256, 72, '#5a2806', '#f0a848')
+    c.glow(120, 60, 130, '#ffc070', 0.25)
+    c.sphere(206, 26, 18, '#f0d8a0', alpha=0.8)                      # Saturno e os aneis
+    c.line(166, 38, 248, 12, '#fff0c8', 2, 0.6)
+    c.poly([(0, 60), (50, 50), (100, 56), (150, 48), (200, 56), (256, 50), (256, 70), (0, 70)], '#5a2a10',
+           grad=('#7a4018', '#3a1a08'))
+    c.vgrad(0, 68, 256, 22, '#2a2050', '#0a0818')                     # o mar de metano
+    for i in range(4):
+        c.rect(0, 71 + i * 5, 256, 1, '#7a60b0', 0.45 - i * 0.08)
+    c.poly([(0, 86), (256, 82), (256, 128), (0, 128)], '#4a2a14', grad=('#7a4a24', '#1a0c04'))
+    # modulos da estacao: cupula central, dois blocos, tubos, janelas acesas
+    c.shadow(128, 104, 100, 6, 0.6)
+    c.panel(40, 74, 58, 28, '#8a8a98', bevel=1.5)
+    c.panel(158, 70, 64, 32, '#8a8a98', bevel=1.5)
+    c.ellipse(128, 88, 36, 26, '#9a9aa8'); c.rect(92, 88, 72, 14, '#7a7a88')
+    c.cylinder(96, 92, 64, 6, '#6a6a78', horizontal=True)
+    for x in range(46, 96, 10):
+        c.rect(x, 82, 6, 4, '#ffd060'); c.glow(x + 3, 84, 6, '#ffb040', 0.3)
+    for x in range(164, 220, 10):
+        c.rect(x, 78, 6, 4, '#60e0ff'); c.glow(x + 3, 80, 6, '#40c0ff', 0.3)
+    c.ellipse(128, 76, 16, 8, '#40e080', 0.8); c.glow(128, 76, 22, '#60ff90', 0.35)   # estufa da RAIZ
+    c.rect(26, 40, 3, 62, '#5a5a68')                                   # torre de antena
+    c.line(20, 42, 34, 36, '#c8c8d0', 2)
+    c.glow(27, 38, 6, '#ff3030', 0.8)
+    c.glow(222, 70, 5, '#ff3030', 0.7)
+    c.rect(0, 100, 256, 2, HAZARD, 0.5)
+
+
+def post_titulo(c):
+    c.vignette(0.25)
+
+
 def post_margem(c):
     c.vignette(0.2)
 
@@ -777,6 +812,55 @@ ROOMS = [
     dict(name='REATOR', width=32, paint=paint_reator, post=post_reator, boxes=FLOOR, spawn=(32, 108)),
     dict(name='DOCA', width=32, paint=paint_doca, post=post_doca, boxes=FLOOR, spawn=(32, 108)),
     dict(name='EPILOGO', width=32, paint=paint_epilogo, post=post_epilogo, boxes=FLOOR, spawn=(64, 112)),
+    # tela de abertura (menu do engine): sempre a ultima sala, fica fora da senha
+    dict(name='TITULO', width=32, paint=paint_titulo, post=post_titulo, boxes=FLOOR, title=True, music='INTRO'),
+]
+
+# paginas da ajuda (menu da abertura): '|' separa linhas, ate 21 linhas de 31 caracteres
+HELP = [
+    'A HISTÓRIA|'
+    '|'
+    '2134. A TERRA ESTÁ PERDENDO O|'
+    'AR RESPIRÁVEL. EM TITÃ, LUA DE|'
+    'SATURNO, A ESTAÇÃO KRAKEN|'
+    'CULTIVA A RAIZ: UM MICRÓBIO|'
+    'QUE TRANSFORMA CARBONO EM|'
+    'OXIGÊNIO.|'
+    '|'
+    'UMA NAVE DE CRISTAL POUSOU. OS|'
+    'SILENCIOSOS SABOTARAM O|'
+    'REATOR, CORTARAM O RÁDIO E|'
+    'DEIXARAM O ESPINHO NO NÚCLEO.|'
+    '|'
+    'A TRIPULAÇÃO FUGIU. FICARAM A|'
+    'DRA. IARA, SELADA NO|'
+    'LABORATÓRIO, FAÍSCA, O ROBÔ|'
+    'DESLIGADO, E O COMANDANTE|'
+    'BENTO, PRESO NO COMANDO.|'
+    'SALVE A RAIZ E OS DADOS ANTES|'
+    'QUE A ESTAÇÃO EXPLODA.',
+
+    'COMANDOS|'
+    '|'
+    'SETAS OU JOYSTICK: MOVEM A MIRA|'
+    'ESPAÇO OU BOTÃO: CLICA|'
+    '|'
+    'CLIQUE NUM VERBO E DEPOIS NUM|'
+    'OBJETO OU PERSONAGEM. NO CHÃO,|'
+    'O PERSONAGEM ANDA ATÉ LÁ.|'
+    '|'
+    'A LETRA ACESA DE CADA VERBO É|'
+    'O SEU ATALHO NO TECLADO.|'
+    '1 A 6: ITENS DO INVENTÁRIO|'
+    'T: TROCA DE PERSONAGEM (A SETA|'
+    'MOSTRA QUEM ESTÁ NO CONTROLE)|'
+    '|'
+    'ESPAÇO: PULA UMA FALA|'
+    'F1: MOSTRA A SENHA DO PONTO|'
+    'F2: DIGITA UMA SENHA|'
+    '|'
+    'ANOTE A SENHA PARA CONTINUAR|'
+    'DE ONDE PAROU.',
 ]
 
 # rect = (coluna, linha, largura, altura) em tiles; item=True -> inventario (rotulo <= 9)
