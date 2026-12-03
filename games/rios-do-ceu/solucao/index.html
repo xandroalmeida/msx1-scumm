@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Os Rios do Céu — Solução</title>
+<style>
+  :root {
+    --bg: #07060d; --panel: #110f1c; --line: #2a2540;
+    --text: #e6e2ef; --dim: #9a93b0;
+    --titan: #f0a030; --titan2: #c86a20; --argo: #50e0f0; --crystal: #e060e0; --ok: #30ff60;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  a { color: var(--argo); }
+  img { display: block; max-width: 100%; }
+
+  /* ---------------------------------------------------------------- capa */
+  header.hero {
+    position: relative; min-height: 78vh; display: flex; align-items: flex-end;
+    background: url(img/flores.jpg) center 40% / cover no-repeat;
+  }
+  header.hero::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(7,6,13,0) 30%, rgba(7,6,13,.75) 70%, var(--bg) 100%);
+  }
+  .hero-inner { position: relative; z-index: 1; padding: 0 6vw 7vh; max-width: 1100px; }
+  .kicker { font: 600 13px var(--mono); letter-spacing: .35em; color: var(--titan); text-transform: uppercase; }
+  h1 {
+    margin: .2em 0 .1em; font: 800 clamp(40px, 8vw, 92px)/1 var(--mono); letter-spacing: .04em;
+    color: #fff; text-shadow: 0 0 30px rgba(232,160,64,.55);
+  }
+  .sub { font: 500 clamp(16px, 2.2vw, 22px) var(--mono); color: var(--titan); letter-spacing: .12em; }
+  .spoiler { margin-top: 18px; color: var(--dim); max-width: 560px; }
+
+  /* ---------------------------------------------------------------- navegacao */
+  nav.top {
+    position: sticky; top: 0; z-index: 10; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    padding: 10px 6vw; background: rgba(7,6,13,.86); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); font: 600 13px var(--mono); letter-spacing: .08em;
+  }
+  nav.top a {
+    color: var(--text); text-decoration: none; padding: 6px 10px; border-radius: 4px; text-transform: uppercase;
+  }
+  nav.top a:hover { background: var(--panel); color: var(--titan); }
+  .toggle {
+    margin-left: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden;
+  }
+  .toggle button {
+    font: inherit; letter-spacing: inherit; border: 0; padding: 6px 12px; cursor: pointer;
+    background: transparent; color: var(--dim);
+  }
+  .toggle button[aria-pressed="true"] { background: var(--titan); color: #1a0c04; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 0 6vw 80px; }
+  section { padding-top: 64px; }
+  h2 {
+    font: 800 clamp(26px, 4vw, 40px)/1.1 var(--mono); letter-spacing: .05em; margin: 0 0 6px; text-transform: uppercase;
+  }
+  h2 .n { color: var(--titan); }
+  .lead { color: var(--dim); margin: 0 0 28px; max-width: 760px; }
+  h3 {
+    font: 700 18px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--argo);
+    margin: 40px 0 12px;
+  }
+
+  /* ---------------------------------------------------------------- imagens das salas */
+  .shot { position: relative; margin: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #000; }
+  .shot img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+  .shot img.msx { display: none; image-rendering: pixelated; }
+  body.msx .shot img.real { display: none; }
+  body.msx .shot img.msx { display: block; }
+  .shot figcaption {
+    position: absolute; left: 0; bottom: 0; padding: 4px 10px; font: 700 12px var(--mono); letter-spacing: .14em;
+    text-transform: uppercase; background: rgba(7,6,13,.75); color: var(--titan);
+  }
+
+  .step { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 28px; align-items: start; margin: 26px 0; }
+  .step.flip .shot { order: 2; }
+  @media (max-width: 820px) { .step { grid-template-columns: 1fr; } .step.flip .shot { order: 0; } }
+  ol.walk { margin: 0; padding-left: 0; list-style: none; counter-reset: s; }
+  ol.walk li { counter-increment: s; position: relative; padding: 0 0 12px 40px; }
+  ol.walk li::before {
+    content: counter(s); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center; font: 700 13px var(--mono); background: var(--panel);
+    border: 1px solid var(--titan2); color: var(--titan);
+  }
+  .who {
+    display: inline-block; font: 700 11px var(--mono); letter-spacing: .1em; padding: 1px 7px; border-radius: 3px;
+    vertical-align: 2px; margin-right: 4px;
+  }
+  .who.dalva { background: #f0f0f0; color: #111; }
+  .who.lia { background: #d060d0; color: #fff; }
+  .who.tatu { background: #a8a8a8; color: #111; }
+  .v { font: 700 .92em var(--mono); color: var(--titan); letter-spacing: .03em; }
+  .o { font: 700 .92em var(--mono); color: #fff; letter-spacing: .03em; }
+  q { font-family: var(--mono); font-size: .9em; color: var(--argo); quotes: "“" "”"; }
+  .note {
+    border-left: 3px solid var(--crystal); background: rgba(255,64,255,.06); padding: 10px 14px; margin: 16px 0;
+    color: var(--dim); border-radius: 0 4px 4px 0;
+  }
+  .note b { color: var(--text); }
+
+  /* ---------------------------------------------------------------- spoiler por ato */
+  details.act { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); margin-top: 18px; }
+  details.act > summary {
+    cursor: pointer; list-style: none; padding: 18px 22px; font: 700 15px var(--mono); letter-spacing: .08em;
+    text-transform: uppercase; display: flex; justify-content: space-between; align-items: center;
+  }
+  details.act > summary::-webkit-details-marker { display: none; }
+  details.act > summary::after { content: "MOSTRAR ▾"; color: var(--titan); font-size: 12px; }
+  details.act[open] > summary::after { content: "ESCONDER ▴"; }
+  details.act > .body { padding: 0 22px 22px; }
+
+  /* ---------------------------------------------------------------- personagens */
+  .cast { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: flex; gap: 16px; }
+  .card img { width: 56px; height: auto; image-rendering: pixelated; flex: none; align-self: flex-start; }
+  .card h4 { margin: 0 0 4px; font: 800 16px var(--mono); letter-spacing: .08em; }
+  .card p { margin: 0; color: var(--dim); font-size: 14px; }
+  .card .can { color: var(--ok); } .card .cant { color: #ff8080; }
+
+  /* ---------------------------------------------------------------- controles, mapa, tabela */
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; }
+  .keys div { display: flex; gap: 12px; align-items: baseline; }
+  kbd {
+    font: 700 12px var(--mono); padding: 2px 7px; border-radius: 4px; background: #1d1930; border: 1px solid #3a3358;
+    border-bottom-width: 3px; color: var(--titan); white-space: nowrap;
+  }
+  .verbs { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 22px; font: 600 14px var(--mono); margin: 12px 0 0; }
+  .verbs b { color: #1a0c04; background: var(--titan); padding: 0 3px; }
+  pre.map {
+    font: 13px/1.45 var(--mono); color: var(--argo); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 8px; padding: 18px; overflow-x: auto;
+  }
+  .rooms { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 18px; }
+  .rooms .shot figcaption { font-size: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font: 700 12px var(--mono); letter-spacing: .12em; color: var(--titan); text-transform: uppercase; }
+  td:first-child { font: 700 14px var(--mono); color: #fff; white-space: nowrap; }
+
+  .ending { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 820px) { .ending { grid-template-columns: 1fr; } }
+  .ending > div { background: #0c0b16; border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+  .ending h4 { margin: 0 0 10px; font: 800 16px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  .ending .good h4 { color: var(--ok); } .ending .bad h4 { color: #ff8080; }
+
+  footer { border-top: 1px solid var(--line); color: var(--dim); text-align: center; padding: 30px 6vw 50px; font-size: 14px; }
+  .argo { font: 600 14px var(--mono); color: var(--argo); letter-spacing: .06em; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="kicker">MSX1 · Aventura point-and-click · Guia completo</div>
+    <h1>OS RIOS DO CÉU</h1>
+    <div class="sub">UMA ODISSEIA PELO PORTAL DE TRITÃO</div>
+    <p class="spoiler">Chapada Diamantina, 2091. Seis anos sem chuva. Do outro lado de um portal perto de Netuno
+      cresce uma árvore que faz chover, e lá cada hora custa sete anos aqui. Este guia tem a solução inteira:
+      cada ato fica escondido até você abrir.</p>
+  </div>
+</header>
+
+<nav class="top">
+  <a href="#personagens">Personagens</a>
+  <a href="#controles">Controles</a>
+  <a href="#mapa">Mapa</a>
+  <a href="#ato1">Ato 1</a>
+  <a href="#ato2">Ato 2</a>
+  <a href="#ato3">Ato 3</a>
+  <a href="#itens">Itens</a>
+  <span class="toggle" role="group" aria-label="Imagens">
+    <button type="button" data-mode="real" aria-pressed="true">Pintura</button>
+    <button type="button" data-mode="msx" aria-pressed="false">No MSX1</button>
+  </span>
+</nav>
+
+<main>
+
+<!-- ======================================================================= personagens -->
+<section id="personagens">
+  <h2>Mãe, filha e um tatu</h2>
+  <p class="lead">Três jogáveis, em lugares e datas diferentes. Os puzzles nascem do que cada um pode e não
+    pode fazer, e no ato 3 eles cooperam através de 23 anos.</p>
+  <div class="cast">
+    <div class="card"><img src="img/sprite_dalva.png" alt="Sprite da Dalva">
+      <div><h4>DALVA</h4><p>Pilota de avião semeador e ex-astronauta. Seca nas palavras, carinhosa sem dizer.</p>
+        <p class="can">Pilotar, força, ler instrumentos, tocar a caixinha.</p>
+        <p class="cant">Passar por buraco pequeno, andar no gelo liso.</p></div></div>
+    <div class="card"><img src="img/sprite_lia.png" alt="Sprite da Lia menina">
+      <div><h4>LIA, 10 ANOS</h4><p>Radioamadora. Fica na Terra com a promessa da mãe: <q>VOLTO QUANDO CHOVER.</q></p>
+        <p class="can">Rádio, antenas, convencer gente.</p>
+        <p class="cant">Ir ao espaço.</p></div></div>
+    <div class="card"><img src="img/sprite_lia2.png" alt="Sprite da Lia adulta">
+      <div><h4>LIA, 33 ANOS</h4><p>Engenheira em 2114. Nunca deixou de mandar mensagens.</p>
+        <p class="can">Consoles de Alcântara, rádio, o apito da mãe.</p></div></div>
+    <div class="card"><img src="img/sprite_tatu.png" alt="Sprite do TATU">
+      <div><h4>TATU</h4><p>Robô de sondagem em forma de tatu-bola. Medroso, cita o manual.</p>
+        <p class="can">Vácuo, frio, escotilhas pequenas, rolar no gelo, boiar no rio de luz.</p>
+        <p class="cant">Operar consoles: <q>MEU MANUAL DIZ: NÃO PILOTE.</q></p></div></div>
+  </div>
+  <h3>Quem mais aparece</h3>
+  <div class="cast">
+    <div class="card"><img src="img/npc_zefa.png" alt="Vó Zefa"><div><h4>VÓ ZEFA</h4><p>A avó que cuida da Lia. Tem um bilhete guardado.</p></div></div>
+    <div class="card"><img src="img/npc_ze.png" alt="Zé da Bomba"><div><h4>ZÉ DA BOMBA</h4><p>Frentista do quiosque Ferrão em 2091; velho vigia em 2114.</p></div></div>
+    <div class="card"><img src="img/npc_celeste.png" alt="Dra. Celeste"><div><h4>DRA. CELESTE</h4><p>Diretora da Agência Cruzeiro, em Alcântara.</p></div></div>
+    <div class="card"><img src="img/npc_ferrao_holo.png" alt="Otávio Ferrão"><div><h4>OTÁVIO FERRÃO</h4><p>O dono da água. Só aparece em holograma e outdoor.</p></div></div>
+    <div class="card"><img src="img/npc_rui.png" alt="Rui Tavares"><div><h4>RUI TAVARES</h4><p>Astronauta da JACI-1. Para ele passaram 90 minutos.</p></div></div>
+  </div>
+  <p class="note">A <b>ARACI</b>, a IA da nave, só fala, sem sprite. Às vezes fala com uma voz que não é
+    dela. Em Caapora ela anuncia o preço de cada passo: <q>+3 ANOS NA TERRA</q>. Não há cronômetro de
+    verdade. Ninguém morre e não há beco sem saída.</p>
+</section>
+
+<!-- ======================================================================= controles -->
+<section id="controles">
+  <h2>Controles</h2>
+  <p class="lead">Mire com as setas ou o joystick e clique com espaço. Cada verbo tem uma letra de atalho.</p>
+  <div class="keys">
+    <div><kbd>↑ ↓ ← →</kbd> move a mira</div>
+    <div><kbd>ESPAÇO</kbd> clica / pula a fala</div>
+    <div><kbd>1</kbd>–<kbd>6</kbd> item do inventário</div>
+    <div><kbd>F1</kbd> mostra a senha</div>
+    <div><kbd>F2</kbd> digita uma senha</div>
+    <div><kbd>T</kbd> TROCAR de personagem</div>
+  </div>
+  <div class="verbs">
+    <span><b>A</b>NDAR</span><span><b>O</b>LHAR</span><span><b>P</b>EGAR</span><span><b>T</b>ROCAR</span>
+    <span>A<b>B</b>RIR</span><span>FE<b>C</b>HAR</span><span><b>U</b>SAR</span><span><b>D</b>AR</span>
+    <span><b>M</b>OVER</span><span><b>F</b>ALAR</span><span><b>L</b>IGAR</span><span>TOCA<b>R</b></span>
+  </div>
+  <p class="note"><b>TROCAR</b> mostra onde e <b>quando</b> cada um está: <q>LIA — TERRA, 2114</q>,
+    <q>DALVA — IRAÚNA, 2093</q>. <b>DAR</b> um item a outro personagem só funciona com os dois na mesma sala.
+    A senha tem 19 caracteres; anote-a no fim de cada ato.</p>
+</section>
+
+<!-- ======================================================================= mapa -->
+<section id="mapa">
+  <h2>Duas datas, três mundos</h2>
+  <p class="lead">Dezessete salas, mais a abertura e o epílogo. A cabine da Iraúna é o centro do espaço:
+    pela janela se escolhe a boia, Maira ou Caapora.</p>
+<pre class="map">TERRA, 2091 (ato 1)
+  [QUARTO DA LIA]──[HANGAR]──[VILA SECA]
+                      │ (avião)
+               [ALCÂNTARA: PLATAFORMA]
+                      │ (lançamento)
+ESPAÇO, 2093 (atos 2 e 3: Dalva e TATU)
+  [CABINE DA IRAÚNA]──[PORÃO-LABORATÓRIO]──[CAMARINHA]
+         │                  └─(eclusa: só o TATU)──[BOIA DO PORTAL]
+         ├──[MAIRA: MAR DE VIDRO]──[GRUTA AZUL]             (tempo normal)
+         └──[CAAPORA: CLAREIRA]──[RIO DE LUZ]──[ORVALHEIRA]  (1 h = 7 anos)
+TERRA, 2114 (ato 3: Lia adulta)
+  [QUARTO, 2114]──[VILA, 2114]──[ALCÂNTARA: CONTROLE]
+TERRA, 2116 (final)
+  [HANGAR, 2116]──[EPÍLOGO]</pre>
+  <div class="rooms" id="rooms"></div>
+</section>
+
+<!-- ======================================================================= ato 1 -->
+<section id="ato1">
+  <h2><span class="n">Ato 1</span> — A despedida</h2>
+  <p class="lead">Tutorial: a Lia no quarto, depois a Dalva no hangar. Usa todos os verbos.</p>
+  <details class="act"><summary>Solução do ato 1</summary><div class="body">
+
+    <div class="step">
+      <figure class="shot" data-room="quarto"><figcaption>Quarto da Lia</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who lia">LIA</span> <span class="v">LIGAR</span> <span class="o">RÁDIO</span>: só chiado, falta antena.</li>
+        <li><span class="v">PEGAR</span> <span class="o">CAIXINHA</span> de música (dá para <span class="v">TOCAR</span>: é a cantiga de cinco notas).</li>
+        <li><span class="v">ABRIR</span> <span class="o">ARMÁRIO</span> e <span class="v">PEGAR</span> <span class="o">VARA</span> de pescar.</li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="antena"><figcaption>A vara vira antena</figcaption></figure>
+      <ol class="walk">
+        <li><span class="v">USAR</span> <span class="o">VARA</span> com a <span class="o">JANELA</span>: <q>AGORA SIM.</q></li>
+        <li><span class="v">LIGAR</span> <span class="o">RÁDIO</span>: a Agência Cruzeiro chama a Dalva.</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="hangar"><figcaption>Hangar</figcaption></figure>
+      <ol class="walk">
+        <li>Saia pelo <span class="o">QUINTAL</span> para o hangar e <span class="v">FALAR</span> com a <span class="o">DALVA</span>: ela recusa a missão.</li>
+        <li><span class="v">TROCAR</span> para a Dalva não adianta ainda: ela não sai do hangar sem decidir.</li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="vila"><figcaption>Vila seca</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who lia">LIA</span> Pela saída <span class="o">VILA</span>, no hangar, vá à vila. <span class="v">FALAR</span> com a <span class="o">VÓ ZEFA</span>: ela entrega o <span class="o">BILHETE</span>.</li>
+        <li>No hangar, <span class="v">DAR</span> <span class="o">BILHETE</span> para a <span class="o">DALVA</span>. Ela vai.</li>
+        <li><span class="who dalva">DALVA</span> <span class="v">PEGAR</span> <span class="o">IODETO</span> (o cilindro). Na vila, <span class="v">DAR</span> <span class="o">IODETO</span> para o <span class="o">ZÉ DA BOMBA</span>: ele troca por <span class="o">QUEROSENE</span>.</li>
+        <li>No hangar, <span class="v">USAR</span> <span class="o">QUEROSENE</span> com o <span class="o">BEIJA-FLOR</span> e <span class="v">ANDAR</span> até ele.</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="hangar"><figcaption>A despedida</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who dalva">DALVA</span> <span class="v">TOCAR</span> <span class="o">APITO</span> e <span class="v">DAR</span> <span class="o">APITO</span> para a Lia: <q>PRA VOCÊ ME CHAMAR.</q></li>
+        <li><span class="who lia">LIA</span> <span class="v">DAR</span> <span class="o">CAIXINHA</span> para a Dalva: <q>EU MONTEI. TOCA A NOSSA.</q></li>
+        <li><span class="who dalva">DALVA</span> <span class="v">ANDAR</span> até o <span class="o">BEIJA-FLOR</span>: <q>VOLTO QUANDO CHOVER.</q></li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="plataforma"><figcaption>Alcântara</figcaption></figure>
+      <ol class="walk">
+        <li>Em Alcântara, <span class="v">FALAR</span> com o <span class="o">HOLOGRAMA</span> do Ferrão (opcional) e com a <span class="o">DRA. CELESTE</span>: o briefing.</li>
+        <li><span class="v">ANDAR</span> até a <span class="o">TORRE DE SERVIÇO</span>. Lançamento.</li>
+      </ol>
+    </div>
+  </div></details>
+</section>
+
+<!-- ======================================================================= ato 2 -->
+<section id="ato2">
+  <h2><span class="n">Ato 2</span> — Do outro lado</h2>
+  <p class="lead">A Dalva e o TATU na nave Iraúna. Em Maira o tempo corre normal; em Caapora, cada passo
+    grande custa anos na Terra.</p>
+  <details class="act"><summary>Solução do ato 2</summary><div class="body">
+
+    <h3>O TATU</h3>
+    <div class="step">
+      <figure class="shot" data-room="porao"><figcaption>Porão-laboratório</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who dalva">DALVA</span> Da cabine, vá ao <span class="o">PORÃO</span>. <span class="v">OLHAR</span> <span class="o">MÓDULO</span>: uma caixa lacrada do Consórcio Ferrão (dá choque).</li>
+        <li><span class="v">PEGAR</span> <span class="o">TANQUE</span> e <span class="v">PEGAR</span> <span class="o">FRASCO</span> criogênico.</li>
+        <li>O <span class="o">ROBÔ</span> está enrolado de medo. <span class="v">TOCAR</span> <span class="o">CAIXINHA</span>: a cantiga acorda o TATU.</li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="boia"><figcaption>Boia do portal</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who dalva">DALVA</span> Na cabine, <span class="v">USAR</span> <span class="o">CONSOLE</span>: o salto precisa de autorização da boia.</li>
+        <li><span class="who tatu">TATU</span> Pela <span class="o">ECLUSA</span> do porão (só ele aguenta o vácuo), <span class="v">ABRIR</span> <span class="o">BOIA</span>: pega a <span class="o">CARTA</span> do portal.</li>
+        <li>Na cabine, <span class="v">DAR</span> <span class="o">CARTA</span> para a Dalva.</li>
+        <li><span class="who dalva">DALVA</span> <span class="v">USAR</span> <span class="o">CARTA</span> com o <span class="o">CONSOLE</span>: o salto.</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="boitata"><figcaption>O Boitatá pela janela</figcaption></figure>
+      <p>Do outro lado, a janela mostra o <b>Boitatá</b>, a estrela de nêutrons, e os dois planetas. Clique em
+        <span class="o">MAIRA</span> ou <span class="o">CAAPORA</span> na janela para pousar. <b>Aperte F1</b>: boa hora para anotar a senha.</p>
+    </div>
+
+    <h3>Maira: o hélio</h3>
+    <div class="step flip">
+      <figure class="shot" data-room="maira"><figcaption>Maira: mar de vidro</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who dalva">DALVA</span> <span class="v">ABRIR</span> <span class="o">DESTROÇOS DA JACI-1</span>: o <span class="o">DIÁRIO</span> do Rui.</li>
+        <li><span class="v">PEGAR</span> <span class="o">BROCA</span>: <q>ESCORREGUEI.</q> O gelo é liso demais para ela.</li>
+        <li><span class="who tatu">TATU</span> <span class="v">PEGAR</span> <span class="o">BROCA</span> (rolando) e <span class="v">DAR</span> para a Dalva.</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="gruta"><figcaption>Gruta azul</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who dalva">DALVA</span> Na <span class="o">GRUTA</span>, <span class="v">USAR</span> <span class="o">BROCA</span> com o <span class="o">VEIO DE HÉLIO</span>: tanque cheio.</li>
+        <li>Pelo <span class="o">MÓDULO DE POUSO</span>, de volta à nave: <span class="v">USAR</span> <span class="o">TANQUE</span> com o <span class="o">CONSOLE</span>. Combustível a cem por cento.</li>
+      </ol>
+    </div>
+
+    <h3>Caapora: a Orvalheira</h3>
+    <div class="step flip">
+      <figure class="shot" data-room="clareira"><figcaption>Caapora: clareira</figcaption></figure>
+      <ol class="walk">
+        <li>Clique em <span class="o">CAAPORA</span> na janela. <q>+2 ANOS NA TERRA.</q></li>
+        <li><span class="who dalva">DALVA</span> <span class="v">FALAR</span> com o <span class="o">RUI</span>: ele quer saber se o Bahia subiu, e empresta o <span class="o">CABO</span>.</li>
+        <li><span class="v">DAR</span> <span class="o">DIÁRIO</span> para o Rui: ele lê sobre a sombra e entrega o <span class="o">PARAQUEDAS</span>.</li>
+        <li><span class="v">DAR</span> <span class="o">CABO</span> e <span class="o">PARAQUEDAS</span> para o TATU.</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="rio_corda"><figcaption>Rio de luz</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who tatu">TATU</span> Pela <span class="o">TRILHA</span>, <span class="v">USAR</span> <span class="o">CABO</span> com o <span class="o">RIO DE LUZ</span>: ele boia até a outra margem e amarra o cabo.</li>
+        <li>A Dalva não nada no rio de luz, mas agora atravessa pela corda.</li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="flores"><figcaption>A Orvalheira na sombra</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who tatu">TATU</span> <span class="v">USAR</span> <span class="o">PARAQUEDAS</span> com a <span class="o">ORVALHEIRA</span>: na sombra, as flores abrem.</li>
+        <li><span class="who dalva">DALVA</span> Pela <span class="o">OUTRA MARGEM</span>, <span class="v">PEGAR</span> <span class="o">FLORES</span>: o frasco guarda os <span class="o">ESPOROS</span>. <q>CHUVA VIVA.</q></li>
+        <li>Volte à <span class="o">CLAREIRA</span> (o Rui vem junto) e entre no <span class="o">MÓDULO DE POUSO</span>. Na Terra já passaram 23 anos.</li>
+      </ol>
+    </div>
+    <p class="note">Os passos grandes em Caapora custam anos (+2, +11, +10), mas é só drama: não há limite de tempo.</p>
+  </div></details>
+</section>
+
+<!-- ======================================================================= ato 3 -->
+<section id="ato3">
+  <h2><span class="n">Ato 3</span> — Duas datas</h2>
+  <p class="lead">O módulo do Ferrão trava a volta. A Dalva continua em 2093; a Lia, agora com 33 anos,
+    está em 2114. O <span class="v">TROCAR</span> alterna entre as duas datas.</p>
+  <details class="act"><summary>Solução do ato 3</summary><div class="body">
+
+    <h3>As mensagens</h3>
+    <div class="step">
+      <figure class="shot" data-room="camarinha"><figcaption>Camarinha</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who dalva">DALVA</span> A ARACI avisa das mensagens. No porão, entre na <span class="o">CAMARINHA</span>.</li>
+        <li><span class="v">LIGAR</span> <span class="o">MONITOR</span>: 23 anos de mensagens da Lia, crescendo na tela. A última diz que o Ferrão bloqueou a volta.</li>
+        <li>O jogo passa para a Lia, em 2114, com o <span class="o">APITO</span> da mãe.</li>
+      </ol>
+    </div>
+
+    <h3>Lia, 2114</h3>
+    <div class="step flip">
+      <figure class="shot" data-room="antena2"><figcaption>Quarto, 2114</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who lia">LIA</span> <span class="v">LIGAR</span> <span class="o">RÁDIO</span>: falta antena de novo.</li>
+        <li><span class="v">PEGAR</span> <span class="o">VARAL</span>: o arame vira antena pela janela.</li>
+        <li><span class="v">LIGAR</span> <span class="o">RÁDIO</span>: chega a caixinha da mãe, tocando no espaço. A Lia grava na <span class="o">FITA</span>.</li>
+      </ol>
+    </div>
+    <div class="step">
+      <figure class="shot" data-room="vila2"><figcaption>Vila, 2114</figcaption></figure>
+      <ol class="walk">
+        <li>Pela <span class="o">RUA</span>, vá à vila. No quiosque abandonado, <span class="v">PEGAR</span> <span class="o">CRACHÁ</span>, o do Zé.</li>
+        <li>Siga a estrada para <span class="o">ALCÂNTARA</span>.</li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="controle"><figcaption>Alcântara: controle</figcaption></figure>
+      <ol class="walk">
+        <li>O <span class="o">ZÉ</span>, agora vigia do Ferrão, barra o <span class="o">CONSOLE</span>: <q>ORDENS.</q></li>
+        <li><span class="v">DAR</span> <span class="o">CRACHÁ</span> para o Zé: ele lembra quem era.</li>
+        <li><span class="v">DAR</span> <span class="o">FITA</span> para o Zé: ele ouve a Dalva viva e libera o console.</li>
+        <li><span class="v">USAR</span> <span class="o">CONSOLE</span>: para abrir o canal, falta o número de série do módulo.</li>
+      </ol>
+    </div>
+
+    <h3>O número de série</h3>
+    <div class="step">
+      <figure class="shot" data-room="porao"><figcaption>O módulo do Ferrão</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who dalva">DALVA</span> No porão, <span class="v">OLHAR</span> <span class="o">MÓDULO</span>: número de série <b>FX-0413</b>.</li>
+        <li>Na cabine, <span class="v">FALAR</span> com a <span class="o">ARACI</span>: ela manda o número para a Terra.</li>
+        <li><span class="who lia">LIA</span> <span class="v">USAR</span> <span class="o">CONSOLE</span>: canal aberto.</li>
+      </ol>
+    </div>
+
+    <h3>A cantiga nas duas pontas</h3>
+    <div class="step flip">
+      <figure class="shot" data-room="porao_apagado"><figcaption>O módulo apagado</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who dalva">DALVA</span> No porão, <span class="v">TOCAR</span> <span class="o">CAIXINHA</span>: o módulo treme, falta a outra ponta.</li>
+        <li><span class="who lia">LIA</span> Em Alcântara, <span class="v">TOCAR</span> <span class="o">APITO</span> na antena.</li>
+        <li>A mesma cantiga, em 2093 e em 2114: o módulo apaga e a Iraúna volta para casa. A ordem tanto faz.</li>
+      </ol>
+    </div>
+
+    <h3>O reencontro</h3>
+    <div class="step">
+      <figure class="shot" data-room="hangar2"><figcaption>Hangar, 2116</figcaption></figure>
+      <ol class="walk">
+        <li><span class="who dalva">DALVA</span> No quintal, em 2116, <span class="v">USAR</span> <span class="o">ESPOROS</span> com o <span class="o">BEIJA-FLOR</span>.</li>
+        <li><span class="who lia">LIA</span> <span class="v">LIGAR</span> <span class="o">BEIJA-FLOR</span>: agora é ela quem leva a mãe.</li>
+      </ol>
+    </div>
+    <div class="step flip">
+      <figure class="shot" data-room="epilogo"><figcaption>Epílogo</figcaption></figure>
+      <p><b>A primeira gota.</b> O avião semeia os esporos sobre a chapada, e chove.<br>
+        <q>FIM. OBRIGADO POR JOGAR!</q></p>
+    </div>
+  </div></details>
+</section>
+
+<!-- ======================================================================= itens -->
+<section id="itens">
+  <h2>Itens</h2>
+  <p class="lead">Onde fica cada um, quem usa e para quê. Spoiler leve.</p>
+  <table>
+    <thead><tr><th>Item</th><th>Onde</th><th>Quem</th><th>Para quê</th></tr></thead>
+    <tbody>
+      <tr><td>VARA</td><td>armário do quarto</td><td>Lia</td><td>antena do rádio no ato 1</td></tr>
+      <tr><td>CAIXINHA</td><td>quarto da Lia</td><td>Lia → Dalva</td><td>acordar o TATU; a cantiga no espaço</td></tr>
+      <tr><td>BILHETE</td><td>Vó Zefa</td><td>Lia → Dalva</td><td>convencer a Dalva a ir</td></tr>
+      <tr><td>IODETO</td><td>hangar</td><td>Dalva → Zé</td><td>trocar por querosene</td></tr>
+      <tr><td>QUEROSENE</td><td>Zé da Bomba</td><td>Dalva</td><td>abastecer o Beija-Flor</td></tr>
+      <tr><td>APITO</td><td>Dalva</td><td>Dalva → Lia</td><td>a cantiga na Terra, no ato 3</td></tr>
+      <tr><td>TANQUE</td><td>porão</td><td>Dalva</td><td>trazer o hélio de Maira</td></tr>
+      <tr><td>FRASCO</td><td>porão</td><td>Dalva</td><td>guardar os esporos vivos</td></tr>
+      <tr><td>CARTA</td><td>boia do portal</td><td>TATU → Dalva</td><td>salto manual pelo portal</td></tr>
+      <tr><td>DIÁRIO</td><td>destroços da JACI-1</td><td>Dalva → Rui</td><td>a dica da sombra</td></tr>
+      <tr><td>BROCA</td><td>fenda no gelo</td><td>TATU → Dalva</td><td>furar o veio de hélio</td></tr>
+      <tr><td>CABO</td><td>Rui</td><td>TATU</td><td>atravessar o rio de luz</td></tr>
+      <tr><td>PARAQUEDAS</td><td>Rui</td><td>TATU</td><td>sombra na Orvalheira</td></tr>
+      <tr><td>ESPOROS</td><td>Orvalheira</td><td>Dalva</td><td>a chuva, no final</td></tr>
+      <tr><td>FITA</td><td>rádio, 2114</td><td>Lia → Zé</td><td>provar que a Dalva está viva</td></tr>
+      <tr><td>CRACHÁ</td><td>quiosque abandonado</td><td>Lia → Zé</td><td>o Zé volta a ser o Zé</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  Os Rios do Céu — jogo original para MSX1 (Screen 2, MegaROM ASCII16), feito com o engine MSX1-SCUMM.<br>
+  Imagens: as pinturas das salas antes da conversão; o botão <b>No MSX1</b> mostra o resultado na paleta do TMS9918.
+</footer>
+
+<script>
+  const ROOMS = [
+    ['quarto', 'Quarto da Lia'], ['hangar', 'Hangar'], ['vila', 'Vila seca'], ['plataforma', 'Alcântara'],
+    ['cabine', 'Cabine da Iraúna'], ['porao', 'Porão'], ['camarinha', 'Camarinha'], ['boia', 'Boia do portal'],
+    ['maira', 'Maira'], ['gruta', 'Gruta azul'], ['clareira', 'Caapora'], ['rio', 'Rio de luz'],
+    ['orvalheira', 'Orvalheira'], ['quarto2', 'Quarto, 2114'], ['vila2', 'Vila, 2114'],
+    ['controle_livre', 'Controle, 2114'], ['hangar2', 'Hangar, 2116'], ['epilogo', 'Epílogo'],
+  ];
+  const grid = document.getElementById('rooms');
+  for (const [id, name] of ROOMS) {
+    const f = document.createElement('figure');
+    f.className = 'shot'; f.dataset.room = id;
+    f.innerHTML = `<figcaption>${name}</figcaption>`;
+    grid.appendChild(f);
+  }
+  // cada figura: a pintura + a previa convertida para o MSX1 (mesma cena)
+  for (const f of document.querySelectorAll('figure.shot')) {
+    const room = f.dataset.room;
+    const cap = f.querySelector('figcaption');
+    const a = new Image(); a.className = 'real'; a.loading = 'lazy'; a.src = `img/${room}.jpg`; a.alt = cap.textContent;
+    const b = new Image(); b.className = 'msx'; b.loading = 'lazy'; b.src = `img/msx_${room}.png`; b.alt = cap.textContent + ' no MSX1';
+    f.prepend(a, b);
+  }
+  for (const btn of document.querySelectorAll('.toggle button')) {
+    btn.addEventListener('click', () => {
+      document.body.classList.toggle('msx', btn.dataset.mode === 'msx');
+      for (const o of document.querySelectorAll('.toggle button')) o.setAttribute('aria-pressed', o === btn);
+    });
+  }
+  // links do menu abrem o ato correspondente
+  for (const a of document.querySelectorAll('nav.top a[href^="#ato"]')) {
+    a.addEventListener('click', () => { document.querySelector(a.getAttribute('href') + ' details').open = true; });
+  }
+</script>
+</body>
+</html>
