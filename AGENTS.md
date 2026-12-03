@@ -1,0 +1,64 @@
+# AGENTS.md — MSX1-SCUMM
+
+Engine de aventura point-and-click estilo SCUMM para **MSX1** (Z80 3,58 MHz, TMS9918 Screen 2, PSG
+AY-3-8910, 64 KB) e os jogos feitos com ele. Saída: MegaROM **ASCII16** (128, 256 ou 512 KB).
+
+## Mapa
+
+| Pasta | O que é | Guia |
+|---|---|---|
+| `engine/` | engine em C (SDCC) + crt0: VM de scripts, salas, atores, som, senha | [engine/AGENTS.md](engine/AGENTS.md) |
+| `tools/` | compilador de recursos `sfc.py`, `mkrom.py`, salas bitmap, conversor de imagens | [tools/AGENTS.md](tools/AGENTS.md) |
+| `test/` | MSX headless (Z80 + VDP + PSG + mapper) e helpers dos playthroughs | [test/AGENTS.md](test/AGENTS.md) |
+| `games/<jogo>/` | conteúdo de cada jogo: `game.py`, `script.scu`, `play.py` | [games/AGENTS.md](games/AGENTS.md) |
+| `web/` | página do WebMSX (`index.html`, jogo por `?game=`); ROMs copiadas pelo `make run` | — |
+| `build/` | saídas (gerado; nunca editar) | — |
+
+Um engine só e um compilador só; cada jogo é só conteúdo. **Não copie o engine para dentro de um jogo.**
+
+## Skills
+
+Ficam em **`.agents/skills/<nome>/SKILL.md`** (formato Agent Skills: frontmatter `name`/`description` +
+instruções + `scripts/`). Codex e OpenCode leem `.agents/skills/`; `.claude/skills/` (Claude Code) e
+`.agent/skills/` (Antigravity) são links simbólicos para a mesma pasta. Agente sem suporte a skills: ao
+pegar uma tarefa da descrição abaixo, leia o `SKILL.md` e siga-o.
+
+| Skill | Quando usar |
+|---|---|
+| [arte-msx1](.agents/skills/arte-msx1/SKILL.md) | criar/revisar salas bitmap, objetos com imagem, telas de título ou qualquer arte para MSX1 no estilo da Estação Kraken (pintura em cor real + conversão Screen 2 do msx1-image, 4 métodos comparados) |
+
+Skill nova: crie em `.agents/skills/` e os links nas outras pastas (`ln -s ../../.agents/skills/X .claude/skills/X`).
+
+## Comandos
+
+```
+make setup                  # SDCC (.tools/), venv (.venv/), WebMSX (web/wmsx.js) — tudo dentro do projeto
+make [GAME=serra-fria]      # build/<jogo>/<jogo>.rom
+make test [GAME=...]        # playthrough completo no MSX emulado headless (games/<jogo>/play.py)
+make test-all               # todos os jogos — rode antes de dar algo por pronto
+make run                    # WebMSX em http://127.0.0.1:8765/index.html?game=<jogo>
+make clean | distclean      # apaga build/ | apaga também tudo que o setup baixou
+```
+
+## Regras do projeto
+
+- **Instale tudo dentro da pasta do projeto** (`.tools/`, `.venv/`, `web/`) e mantenha um alvo do
+  Makefile que limpe o que foi instalado (`distclean`). Nada de `brew install`, `pip install` global etc.
+  Exceção já aceita: o **Node.js do sistema** (`node`), usado pelo conversor das salas bitmap.
+- **Jogos originais**: não recrie jogos existentes (nomes, personagens, arte, música, fases).
+- Mudou o engine, o compilador ou o harness? Rode **`make test-all`**: todos os jogos precisam passar.
+  Senhas de jogos antigos devem continuar válidas (compatibilidade da senha de até 64 bits).
+- Textos dos jogos e documentação em **PT-BR**. Comentários de código em PT-BR **sem acento** (C/Python
+  existentes seguem isso); strings exibidas no jogo usam acentos via a tabela `ACCENTS` do `sfc.py`.
+- O usuário valida rodando no WebMSX antes de seguir para a próxima etapa: entregue o link
+  `http://127.0.0.1:8765/index.html?game=<jogo>` (copie a ROM nova para `web/`).
+- Respostas ao usuário: diretas e curtas.
+- Commit só quando pedido, na branch atual, com a linha `Co-Authored-By` indicada pela sessão.
+
+## Limites de hardware que guiam tudo
+
+- Screen 2: 256×192, **2 cores por linha de 8 px de um tile**; 3 bancos de 256 padrões (terços da tela).
+- Sprites 16×16 de **uma cor**, **4 por linha de varredura** (cada ator usa 2 sprites sobrepostos por linha;
+  3 atores na mesma altura + cursor = pisca).
+- Tela: linhas de tile 0–1 mensagens, 2–17 sala (16 linhas), 18 sentença, 19–21 verbos, 22–23 inventário.
+- Página 2 (0x8000–0xBFFF) mapeia o banco GLOBAL (1) ou o banco da sala/textos; banco 0 = engine (≤16 KB).

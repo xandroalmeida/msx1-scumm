@@ -132,7 +132,7 @@ VERB_ROLES = dict(walk='WALK', use='USE')
 NARRATOR_COLOR = 14
 UI_COLOR = 11
 CURSOR_HOT = (0, 0)                  # seta: ponta no canto
-UI = {'with': ' WITH', 'to': ' TO'}
+UI = {'with': ' WITH', 'to': ' TO', 'alone': 'NOBODY ELSE TO SWITCH TO.'}
 
 ACTORS = [dict(name='HERO', costume='HERO', room='HALL', x=120, y=106, color=7, playable=True)]
 

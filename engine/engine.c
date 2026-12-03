@@ -51,7 +51,7 @@ __sfr __at 0xAA PPI_C;
 #define H_CURHOT   (HDR + 37)   /* ponto ativo da mira (x, y) dentro do sprite */
 #define H_UI       (HDR + 39)   /* textos da interface (tabela de ponteiros, ver UI_*) */
 #define ROOM_ENT   6            /* banco, ponteiro, spawn x (u16), spawn y */
-enum { UI_PW_PROMPT, UI_PW_BAD, UI_PW_OK, UI_PW_LABEL, UI_WITH, UI_TO, UI_THANKS };
+enum { UI_PW_PROMPT, UI_PW_BAD, UI_PW_OK, UI_PW_LABEL, UI_WITH, UI_TO, UI_THANKS, UI_ALONE };
 #define UI(i) PTR(U16(U16(H_UI) + ((i) << 1)))
 
 #define OBJ_SIZE 20
@@ -773,6 +773,7 @@ static void switch_ego(void)
         n = n % nact + 1;
         if ((actors[n].flags & AF_PLAYABLE) && n != ego && actors[n].room) { set_ego(n); return; }  /* sala 0 = fora de cena */
     }
+    show_msg(NARRATOR, UI(UI_ALONE));          /* ninguem mais em cena ainda */
 }
 
 /* ------------------------------------------------------------------ entrada */

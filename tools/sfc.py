@@ -27,9 +27,10 @@ PALETTE = [(0, 0, 0), (0, 0, 0), (33, 200, 66), (94, 220, 120), (84, 85, 237), (
 VERBS = []                               # preenchida por build() a partir de game.VERB_LAYOUT
 VERB_ROLES = ('walk', 'use', 'give', 'switch')     # papeis que o engine conhece (game.VERB_ROLES)
 ENGINE_SOUNDS = ('pickup', 'door')       # ids 1 e 2, tocados pelo proprio engine (game.ENGINE_SOUNDS)
-UI_KEYS = ('pw_prompt', 'pw_bad', 'pw_ok', 'pw_label', 'with', 'to', 'thanks')
+UI_KEYS = ('pw_prompt', 'pw_bad', 'pw_ok', 'pw_label', 'with', 'to', 'thanks', 'alone')
 UI_DEFAULT = dict(pw_prompt='DIGITE A SENHA (RETURN/ESC):', pw_bad='SENHA INVÁLIDA.', pw_ok='JOGO CARREGADO.',
-                  pw_label='SENHA: ', with_=' COM', to=' PARA', thanks='VALEU!')
+                  pw_label='SENHA: ', with_=' COM', to=' PARA', thanks='VALEU!',
+                  alone='NÃO HÁ OUTRO PERSONAGEM AINDA.')
 BANK_SIZE = 0x4000
 BASE = 0x8000
 MAX_ROOM_TILES = 172            # 172-191 no banco 2: letras destacadas dos atalhos

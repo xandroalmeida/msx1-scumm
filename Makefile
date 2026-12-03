@@ -25,7 +25,7 @@ WMSX_URL  = https://raw.githubusercontent.com/ppeccin/WebMSX/master/release/stab
 PORT      = 8765
 
 GAME      ?= serra-fria
-GAMES     = $(notdir $(wildcard games/*))
+GAMES     = $(notdir $(patsubst %/script.scu,%,$(wildcard games/*/script.scu)))
 G         = games/$(GAME)
 B         = build/$(GAME)
 EB        = build/engine
